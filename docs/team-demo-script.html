@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusNest demo script</title>
+<meta name="claude:search" content="A step-by-step script for a three-person live demonstration of a student accommodation web app. It shows a coloured timeline of who presents which part, setup checklists, each demo step with actions and lines to say, troubleshooting, and likely viva questions with answers. Similar to a run sheet or presentation cue card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1716);--ink:light-dark(#13201e,#e6efed);--mute:light-dark(#51615e,#9fb1ad);--line:light-dark(#dbe5e3,#24312f);--card:light-dark(#f4f8f7,#16211f);--brand:light-dark(#0f766e,#3cc2b3);--d:light-dark(#0f766e,#3cc2b3);--s:light-dark(#3b5bdb,#7d95ff);--u:light-dark(#d9480f,#ff8a4c);--hero:light-dark(#0f766e,#0b2e2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 14px}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 10px}
+a{color:var(--brand)}
+.hero{background:var(--hero);color:#fff}
+.hero p{color:#d7efeb;max-width:68ch}
+.hero a{color:#fff}
+.tl{display:flex;gap:3px;margin:22px 0 10px;height:64px}
+.tl div{border-radius:8px;color:#fff;font-weight:700;font-size:14px;display:flex;align-items:flex-end;padding:6px 8px;overflow:hidden}
+.tl .D{background:#14a394}.tl .S{background:#5b7cfa}.tl .U{background:#f0712f}
+.who{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px;color:#e8f6f3}
+.who b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.must{margin-top:20px;background:rgba(255,255,255,.1);border-radius:12px;padding:14px 18px}
+.must ol{margin:6px 0 0;padding-left:20px}
+nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+nav .scroll{display:flex;gap:18px;padding:10px max(5vw,16px);white-space:nowrap}
+nav a{text-decoration:none;font-weight:600;font-size:15px}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.role{background:var(--card);border-radius:14px;padding:18px;border-top:5px solid var(--c)}
+.role ul{margin:8px 0 0;padding-left:18px}
+.role .req{color:var(--mute);font-size:14px}
+.note{border-left:4px solid var(--brand);background:var(--card);padding:12px 16px;border-radius:0 10px 10px 0;margin-top:18px}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;color:#fff}
+.chip.D{background:var(--d)}.chip.S{background:var(--s)}.chip.U{background:var(--u)}
+.step{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;border-left:6px solid var(--c)}
+.step header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline;margin-bottom:8px}
+.step header h3{margin:0;flex:1 1 260px}
+.meta{color:var(--mute);font-size:14px}
+.step ol{margin:0 0 10px;padding-left:20px}
+.say{background:var(--card);border-radius:10px;padding:10px 14px;font-style:italic}
+.say::before{content:"Say: ";font-style:normal;font-weight:700;color:var(--c)}
+code{font-family:Consolas,ui-monospace,monospace;font-size:14px;background:var(--card);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+pre{background:var(--card);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:14px;margin:6px 0 12px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.box{background:var(--card);border-radius:14px;padding:16px 18px}
+.box ol,.box ul{margin:6px 0 0;padding-left:20px}
+.box li{margin-bottom:5px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:8px}
+summary{cursor:pointer;font-weight:600}
+details p{margin:8px 0 2px}
+.qa h3{margin-top:18px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band hero">
+  <div class="wrap">
+    <h1>CampusNest demo script</h1>
+    <p>About 18 minutes on one laptop, in three browser windows, then questions. Each of you presents and answers for one part of the system. Shlok Janavalekar, Uday Ghuge and Deepak Saudai, Batch 3, 14 December 2026.</p>
+    <div class="tl" aria-label="Demo timeline">
+      <div class="D" style="flex:1.5" title="Opening">1</div>
+      <div class="S" style="flex:2" title="Register and preferences">2</div>
+      <div class="U" style="flex:1.5" title="Search and map">3</div>
+      <div class="S" style="flex:2.5" title="Score and ranking">4</div>
+      <div class="U" style="flex:2" title="Cost vs commute">5</div>
+      <div class="S" style="flex:2" title="Roommates">6</div>
+      <div class="U" style="flex:2.5" title="Owner listing">7</div>
+      <div class="D" style="flex:2" title="Admin verification">8</div>
+      <div class="D" style="flex:1.5" title="Privacy and access">9</div>
+      <div class="D" style="flex:1" title="Wrap-up">10</div>
+    </div>
+    <div class="who">
+      <span><b style="background:#14a394"></b>Deepak: opening, admin and trust, security, wrap-up (6 min)</span>
+      <span><b style="background:#5b7cfa"></b>Shlok: student side, score, roommates (6.5 min)</span>
+      <span><b style="background:#f0712f"></b>Uday: listings, map, commute and cost, owner (6 min)</span>
+    </div>
+    <div class="must">
+      <b>Tonight, before anything else</b>
+      <ol>
+        <li>Run the whole script twice with a timer on Deepak's laptop.</li>
+        <li>Set <code>ADMIN_EMAIL=admin@campusnest.local</code> in <code>.env</code>, then reset the sample data after practising (see <a href="#setup">Setup</a>).</li>
+        <li>Each person reads their questions in <a href="#qa">Viva questions</a> and can explain them without notes.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<nav><div class="scroll"><a href="#roles">Who presents what</a><a href="#setup">Setup</a><a href="#script">The script</a><a href="#trouble">If something breaks</a><a href="#qa">Viva questions</a><a href="#after">After the demo</a></div></nav>
+
+<section class="band" id="roles">
+  <div class="wrap">
+    <h2>Each of you owns one part of the system</h2>
+    <p>This follows the team split in the project plan. Swap names if your real split is different. What matters is that each of you can run your part live and explain how it works.</p>
+    <div class="grid3">
+      <div class="role" style="--c:var(--d)">
+        <h3>Deepak — platform, trust and security</h3>
+        <div class="req">Faculty requirements FR-3 (verification and trust) and FR-5 (privacy and roles) · demo steps 1, 8, 9, 10</div>
+        <ul>
+          <li>Login and the three roles, CSRF and the login rate limit</li>
+          <li>Admin review of listings and the listing state machine</li>
+          <li>Owner identity checks, reviews and reports, the trust score</li>
+          <li>Architecture, database and ERD, tests</li>
+        </ul>
+      </div>
+      <div class="role" style="--c:var(--s)">
+        <h3>Shlok — matching</h3>
+        <div class="req">FR-1 (suitability score) and FR-2 (roommate matching) · demo steps 2, 4, 6</div>
+        <ul>
+          <li>Student profile and preferences</li>
+          <li>Suitability score: 5 parts, weights, hard filters, ranking</li>
+          <li>Roommate compatibility: 9 factors, dealbreakers, privacy</li>
+          <li>Enquiries and saved listings</li>
+        </ul>
+      </div>
+      <div class="role" style="--c:var(--u)">
+        <h3>Uday — listings, maps and commute</h3>
+        <div class="req">FR-4 (cost vs commute) · demo steps 3, 5, 7</div>
+        <ul>
+          <li>Owner listing editor, submission checklist, photo safety</li>
+          <li>Search, filters, list and map (OpenStreetMap + Leaflet)</li>
+          <li>Commute model and fares, the comparison table</li>
+          <li>The proposed distinctive feature (local-train planner)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note">If faculty ask who built what, or how, answer honestly: say what each of you actually did and which tools you used, including any AI coding assistant. Evaluators mostly check that you understand the logic, so be ready to explain your part.</div>
+  </div>
+</section>
+
+<section class="band" id="setup" style="background:var(--card)">
+  <div class="wrap">
+    <h2>Set up the laptop the night before and 20 minutes before</h2>
+    <div class="two">
+      <div class="box" style="background:var(--bg)">
+        <h3>Tonight</h3>
+        <ol>
+          <li>Put one room photo of your own (JPG, under 5 MB) on the Desktop for step 7.</li>
+          <li>Write the passwords on paper: sample accounts use <code>DEMO_PASSWORD</code>, the admin uses <code>ADMIN_PASSWORD</code>, both in <code>.env</code>. Never open <code>.env</code> on the projector.</li>
+          <li>In <code>.env</code> set <code>ADMIN_EMAIL=admin@campusnest.local</code>. It is blank now; without it a reset would delete the admin account.</li>
+          <li>Practise twice. Then reset the data so tomorrow starts clean (this also removes your own test accounts and the "Oyo rooms" draft):
+<pre>docker compose down -v
+docker compose up -d</pre>
+            and restart the backend (it recreates the admin and all sample data).</li>
+          <li>Run <code>bash scripts/smoke-test.sh</code> from the CampusNest folder in Git Bash: it must end with <code>0 failure(s)</code>.</li>
+          <li>Run the backend tests once (<code>.\mvnw.cmd test</code> in <code>backend</code>) and screenshot <code>Tests run: 165, Failures: 0</code> for step 9.</li>
+          <li>Charge the laptop and pack the HDMI adapter.</li>
+        </ol>
+      </div>
+      <div class="box" style="background:var(--bg)">
+        <h3>20 minutes before</h3>
+        <ol>
+          <li>Open Docker Desktop and wait until it says running. In the CampusNest folder: <code>docker compose up -d</code></li>
+          <li>Terminal 1, backend (wait for <code>Started CampusNestApplication</code>):
+<pre>cd C:\Users\ds260\Desktop\VJTI\SEM1\MINI_PROJECT\CampusNest\backend
+$env:JAVA_HOME = "$env:USERPROFILE\.jdks\jdk-25.0.5.0.2+1"
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+.\mvnw.cmd spring-boot:run</pre></li>
+          <li>Terminal 2, website: <code>cd ..\frontend</code> then <code>npm run dev</code></li>
+          <li>Open <code>http://localhost:3000/status</code>: three rows say UP. Click through each page once so nothing compiles during the demo.</li>
+          <li>Open the three windows below and zoom to 125%.</li>
+          <li>Turn on Windows Do not disturb, close WhatsApp and Discord, close the <code>.env</code> tab in VS Code. Keep the internet on (map tiles).</li>
+        </ol>
+      </div>
+    </div>
+    <h3 style="margin-top:22px">Three windows, one login each</h3>
+    <table class="stack">
+      <thead><tr><th>Window</th><th>Browser</th><th>Logged in as</th><th>Used in steps</th></tr></thead>
+      <tbody>
+        <tr><td>A · student</td><td>Brave, normal window</td><td>logged out at first, then <code>student.asha@example.com</code></td><td>1–6, 9</td></tr>
+        <tr><td>B · owner</td><td>Brave, private window</td><td><code>owner.imran@example.com</code> (not yet verified)</td><td>7, 8</td></tr>
+        <tr><td>C · admin</td><td>Microsoft Edge</td><td><code>admin@campusnest.local</code></td><td>8</td></tr>
+      </tbody>
+    </table>
+    <p class="meta" style="margin-top:8px">A private window and a normal window keep separate logins, and a second browser keeps a third. All listings, owners and students in the app are clearly labelled sample data.</p>
+  </div>
+</section>
+
+<section class="band" id="script">
+  <div class="wrap">
+    <h2>The script: ten steps that cover all nine faculty requirements</h2>
+
+    <div class="step" style="--c:var(--d)">
+      <header><span class="chip D">Deepak</span><h3>1 · Opening</h3><span class="meta">0:00–1:30 · window A, home page</span></header>
+      <div class="say">Good morning. We are Deepak, Shlok and Uday from Batch 3, and our project is CampusNest, a smart student accommodation and roommate matching system. Many students who don't get a hostel seat search WhatsApp groups and brokers, with no way to compare total cost, travel time or trust. CampusNest ranks listings with an explainable score, compares rent with the cost of commuting, shows how trustworthy a listing is, and matches roommates without exposing private details. It is a web app with a Next.js frontend, a Spring Boot REST API and a PostgreSQL database, and it has three roles: student, owner and admin. Shlok will show the student side, Uday the listings and commute, and I will show admin, trust and security.</div>
+    </div>
+
+    <div class="step" style="--c:var(--s)">
+      <header><span class="chip S">Shlok</span><h3>2 · A student registers and enters preferences</h3><span class="meta">1:30–3:30 · requirement 1 · window A</span></header>
+      <ol>
+        <li>Sign up → I'm a student → name <code>Demo Student</code>, email <code>demo.student1@example.com</code> (use a new number for every practice run), a password.</li>
+        <li>Account → college VJTI, course MCA, year 1 → Save.</li>
+        <li>Recommended → Set my preferences: budget ₹11,000, longest commute 40 minutes, Double room first, Wi-Fi must have → Save.</li>
+      </ol>
+      <div class="say">The password is stored as a BCrypt hash, never as plain text. The budget means the whole monthly cost including compulsory charges like electricity, not just the rent.</div>
+    </div>
+
+    <div class="step" style="--c:var(--u)">
+      <header><span class="chip U">Uday</span><h3>3 · Many options are displayed</h3><span class="meta">3:30–5:00 · requirement 2 · window A</span></header>
+      <ol>
+        <li>Find accommodation → show the list, then filters: maximum rent, women only, Wi-Fi.</li>
+        <li>Switch to Map.</li>
+        <li>Open Green Nest PG: rooms and rent, extra charges, amenities, when availability was last confirmed, "Owner identity checked".</li>
+      </ol>
+      <div class="say">Only listings that an admin has approved are shown. Distances are straight-line from VJTI and are labelled that way. Each listing shows when the owner last confirmed its free beds, so students can see if it is out of date.</div>
+    </div>
+
+    <div class="step" style="--c:var(--s)">
+      <header><span class="chip S">Shlok</span><h3>4 · Suitability scores are calculated and ranked</h3><span class="meta">5:00–7:30 · requirements 3 and 4 · window A</span></header>
+      <ol>
+        <li>Log out, log in as <code>student.asha@example.com</code> (her preferences are already set).</li>
+        <li>Recommended → Green Nest PG is first, "Excellent match" → open "Why this score?".</li>
+        <li>Point at the "Not shown" line: 2 not open to her gender, 1 with no free beds.</li>
+      </ol>
+      <div class="say">Every listing gets a score out of 100 made of five parts: budget 30, commute 25, room type 15, amenities 15 and trust 15. Each part shows its reason, and the total is the weighted sum, so the student can see exactly why a place ranks where it does. Listings that break a hard rule, like no free beds or more than 30% over budget, are not hidden silently: we count them and say why.</div>
+    </div>
+
+    <div class="step" style="--c:var(--u)">
+      <header><span class="chip U">Uday</span><h3>5 · Cost versus commute comparison</h3><span class="meta">7:30–9:30 · requirement 5 · window A</span></header>
+      <ol>
+        <li>Press + Compare on Green Nest PG, Chembur Homestay for Women and Thane Budget PG.</li>
+        <li>Compare cost and commute → change "Assume travel by", then the college days per month.</li>
+      </ol>
+      <div class="say">Green Nest costs ₹10,300 a month and is an 8-minute walk. Chembur's rent is ₹8,500, but it is 48 minutes by bus, and by auto the travel alone is about ₹6,500 a month. Thane's rent is only ₹6,000, but it is 78 minutes by train, and the total shows Incomplete: we don't have a verified local-train pass fare, and we never show a guessed number. Auto fares come from the MMRTA fare table and bus fares from BEST.</div>
+    </div>
+
+    <div class="step" style="--c:var(--s)">
+      <header><span class="chip S">Shlok</span><h3>6 · Roommate match with a compatibility score</h3><span class="meta">9:30–11:30 · requirement 6 · window A</span></header>
+      <ol>
+        <li>Roommates → Meera J., 87% → show what they have in common and the differences to discuss → Ask to connect.</li>
+        <li>If there is time: in a spare private window log in as <code>student.meera@example.com</code>, accept, and show that Connections now shows contact details.</li>
+      </ol>
+      <div class="say">Only students who opt in can see each other, and they see a first name and last initial, never an email, phone number or gender. Compatibility uses nine factors such as sleep time, cleanliness and study habits; a different gender preference, smoking and no budget overlap are dealbreakers. Contact details are shared only after both students accept, and anyone can be blocked.</div>
+    </div>
+
+    <div class="step" style="--c:var(--u)">
+      <header><span class="chip U">Uday</span><h3>7 · Owner listing workflow</h3><span class="meta">11:30–14:00 · requirement 7 · window B</span></header>
+      <ol>
+        <li>Log in as <code>owner.imran@example.com</code> → My listings → title <code>Demo PG Dadar</code> → Create listing.</li>
+        <li>Type PG, who can stay, a description of 30+ characters, address, locality Dadar, PIN <code>400014</code>, click the map near Dadar.</li>
+        <li>Room: Double, ₹9,000, deposit, 4 beds, 2 free. Answer every amenity marked *. Upload the photo from the Desktop.</li>
+        <li>Show the "Submit for review" checklist, then Save and submit for review.</li>
+        <li>On My listings press Request identity verification (used in step 8).</li>
+      </ol>
+      <div class="say">The checklist blocks a submission until the important facts are there: description, address, PIN code, a map location inside Mumbai, at least one room, a photo, and a yes or no for every core amenity. Photos must be real JPEG or PNG images under 5 MB, and we re-encode them, which removes the GPS location that phone cameras hide inside photos.</div>
+    </div>
+
+    <div class="step" style="--c:var(--d)">
+      <header><span class="chip D">Deepak</span><h3>8 · Administrator verification workflow</h3><span class="meta">14:00–16:00 · requirement 8 · windows C and B</span></header>
+      <ol>
+        <li>Window C: Listing review → Demo PG Dadar → Request changes: "Please add a nearby landmark."</li>
+        <li>Uday in window B: open the listing, add a landmark to the description, submit again.</li>
+        <li>Window C: Approve and publish → show the History list.</li>
+        <li>Owners → Imran → method Phone call, note "Confirmed name and phone number on a call" → Mark identity checked.</li>
+      </ol>
+      <div class="say">Every status change is recorded with who made it and why, so there is a full audit trail. "Identity checked" means we confirmed who the owner is; it does not promise the property is safe, and we never store ID documents.</div>
+    </div>
+
+    <div class="step" style="--c:var(--d)">
+      <header><span class="chip D">Deepak</span><h3>9 · Privacy and role-based access</h3><span class="meta">16:00–17:30 · requirement 9 · window A</span></header>
+      <ol>
+        <li>As Asha, open <code>localhost:3000/admin/listings</code> → the page says it is not available to you.</li>
+        <li>Open <code>localhost:3000/api/v1/admin/users</code> → the API itself answers FORBIDDEN.</li>
+        <li>Show the screenshot "Tests run: 165, Failures: 0".</li>
+      </ol>
+      <div class="say">Hiding a button is not security, so the API refuses too: a student gets 403 Forbidden and a logged-out visitor 401. Each role has its own area of URLs, and every request is also checked for ownership, so an owner cannot open another owner's listing. Logins use an HttpOnly session cookie and a CSRF token, and five wrong passwords lock that email for 15 minutes. We have 165 automated tests, including one that runs this whole demo journey.</div>
+    </div>
+
+    <div class="step" style="--c:var(--d)">
+      <header><span class="chip D">Deepak</span><h3>10 · Wrap-up</h3><span class="meta">17:30–18:30 · home page</span></header>
+      <div class="say">Our honest limitations: travel times are estimates, local-train pass fares are not entered because we only use official sources, and there is no email verification yet. Our proposed distinctive functionality fixes the biggest gap: a local-train-aware commute planner that models Mumbai's train lines as a graph and uses Dijkstra's shortest path to find the door-to-door route and the true monthly cost. Thank you, we are happy to take questions.</div>
+      <p class="meta" style="margin-top:8px">Say the real status of the distinctive feature: proposed and waiting for approval, approved and planned, or built.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="trouble" style="background:var(--card)">
+  <div class="wrap">
+    <h2>If something breaks, fix it in under a minute</h2>
+    <table class="stack">
+      <thead><tr><th>You see</th><th>Cause</th><th>Do this</th></tr></thead>
+      <tbody>
+        <tr><td>"Could not start a secure session" or "Could not reach the backend"</td><td>Backend stopped</td><td>Run the backend lines again in terminal 1</td></tr>
+        <tr><td>Page will not load at all</td><td>Website stopped</td><td><code>npm run dev</code> in terminal 2</td></tr>
+        <tr><td>Map is grey</td><td>No internet for map tiles</td><td>Say the tiles come from OpenStreetMap; coordinates can still be typed</td></tr>
+        <tr><td>"Too many attempts"</td><td>Five wrong passwords</td><td>Restart the backend (counters are in memory) or use another account</td></tr>
+        <tr><td>"Email already registered"</td><td>Practice run used it</td><td>Use a new number: <code>demo.student2@example.com</code></td></tr>
+        <tr><td>Something else</td><td></td><td>Show the UML, ERD and test-case PDFs in <code>docs/</code> and explain from them</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band qa" id="qa">
+  <div class="wrap">
+    <h2>Viva questions: each person answers for their part</h2>
+    <p>More answers are in <code>docs/VIVA.md</code>. Tap a question to see the short answer.</p>
+
+    <h3><span class="chip D">Deepak</span> Platform, trust, security, database</h3>
+    <details><summary>Why Spring Boot, Next.js and PostgreSQL? Why not microservices?</summary><p>All free and widely used. Spring Boot gives security, validation and database access; Next.js gives typed pages and forwards API calls on the same site; PostgreSQL enforces constraints and transactions. One team and one database do not need microservices; packages keep the code split by feature instead (a modular monolith).</p></details>
+    <details><summary>How are passwords stored?</summary><p>As BCrypt hashes: salted and deliberately slow, so a stolen database does not reveal passwords. They are never logged or sent back.</p></details>
+    <details><summary>How is role-based access enforced?</summary><p>Three layers: URL areas in the security configuration (/student, /owner, /admin), ownership checks in the services (another owner's listing returns 404), and the UI hides links. Only the first two are real security, and the RoleAccessTest proves the API refuses wrong roles.</p></details>
+    <details><summary>What is CSRF and how do you stop it?</summary><p>Another website making your browser send a request with your login cookie. The server gives a token in a cookie that our JavaScript must copy into a header; other sites cannot read it. The "Could not start a secure session" message is the page failing to get this token.</p></details>
+    <details><summary>Explain the listing lifecycle.</summary><p>Draft → under review → published, or changes requested, or rejected. Published listings can be suspended and reinstated. Allowed moves are listed in one table in ListingLifecycle; anything else is refused, and every move is written to the status history.</p></details>
+    <details><summary>Explain your ERD: why are profiles weak entities?</summary><p>A student or owner profile cannot exist without its user and uses the user's key as its own key (one-to-zero-or-one). Many-to-many links such as saved listings and amenities are resolved into their own tables; enquiries, reviews and roommate requests are entities because they carry their own data and status.</p></details>
+
+    <h3><span class="chip S">Shlok</span> Suitability score and roommate matching</h3>
+    <details><summary>How is the suitability score calculated?</summary><p>Hard filters first (no free beds, gender policy, more than 30% over budget). Then five parts, each 0–100: budget 30%, commute 25%, room type 15%, amenities 15%, trust 15%. Total = weighted sum. Bands: 85+ excellent, 70+ good, 50+ fair. Each part returns a reason shown in "Why this score?".</p></details>
+    <details><summary>Why these weights? Why not machine learning?</summary><p>The weights are documented assumptions from what students care about most (cost, then travel), and we plan a student survey to tune them. There is no historical data to train a model, and the faculty asked for an explainable score, which a weighted rule model gives.</p></details>
+    <details><summary>How does the trust part work?</summary><p>Owner identity checked 35, availability confirmed within 14 days 30 (within 30 days 15), review rating up to 25, and 10 for no upheld reports in 90 days. The rating uses a Bayesian average, as if every listing already had 3 reviews of 3.5 stars, so one 5-star review cannot dominate.</p></details>
+    <details><summary>How does roommate compatibility work?</summary><p>Nine weighted factors: budget overlap, location, sleep schedule, cleanliness, guests, study environment, smoking, food and sharing size. Gender preference, smoking incompatibility and no budget overlap are dealbreakers that remove the match. The screen shows what the two have in common and what to discuss.</p></details>
+    <details><summary>How is roommate privacy protected?</summary><p>Opt-in only; you see others only while your own profile is visible; others see first name and last initial, course, year and habits, never email, phone, gender or exact budget; contacts appear only after both accept; blocking hides both ways.</p></details>
+
+    <h3><span class="chip U">Uday</span> Listings, maps, commute and cost</h3>
+    <details><summary>How do you estimate the commute?</summary><p>Straight-line distance × 1.3 for real roads. Walking 4.5 km/h; auto 18 km/h plus 5 minutes; bus 13 km/h plus 10 minutes waiting. Train: get to the nearest station, rail distance × 1.2 at 30 km/h plus 8 minutes waiting. All of these are labelled as estimates.</p></details>
+    <details><summary>Where do the fares come from?</summary><p>Only from sourced fare rules stored with their source and date: auto-rickshaw meter fares from the MMRTA revision, bus fares from BEST's distance slabs. Train pass fares are not entered yet, so the cost shows "not available" instead of a guess.</p></details>
+    <details><summary>Why OpenStreetMap and not Google Maps?</summary><p>Google Maps needs a billing account; OpenStreetMap tiles with the free Leaflet library cost nothing. The tile server address is configurable.</p></details>
+    <details><summary>How do you keep photo uploads safe?</summary><p>We check the file's real type from its first bytes, allow only JPEG and PNG up to 5 MB and 6000 pixels, re-encode the image (which strips GPS data), and allow at most 10 photos per listing.</p></details>
+    <details><summary>What is your distinctive functionality?</summary><p>A local-train-aware commute planner. Each station on each line becomes a graph node, neighbouring stations are joined by travel-time edges, and interchanges like Dadar or Kurla get a change penalty. Dijkstra's algorithm finds the quickest door-to-door route; the rail distance picks the official monthly pass fare; true monthly cost = rent + charges + travel; and a Pareto frontier marks the best-value listings. Say its real status honestly.</p></details>
+  </div>
+</section>
+
+<section class="band" id="after" style="background:var(--card)">
+  <div class="wrap">
+    <h2>After the demo, reset before anyone practises again</h2>
+    <p>The demo adds Demo PG Dadar, a roommate request and Imran's verification to the database. To start clean again, run <code>docker compose down -v</code> then <code>docker compose up -d</code> and restart the backend. This deletes all local data, so only do it after <code>ADMIN_EMAIL</code> is set in <code>.env</code>.</p>
+  </div>
+</section>
+
+</body>
+</html>
