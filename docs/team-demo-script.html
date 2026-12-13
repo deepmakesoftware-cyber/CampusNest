@@ -71,11 +71,11 @@ details p{margin:8px 0 2px}
     <h1>CampusNest demo script</h1>
     <p>About 18 minutes on one laptop, in three browser windows, then questions. Each of you presents and answers for one part of the system. Shlok Janavalekar, Uday Ghuge and Deepak Saudai, Batch 3, 14 December 2026.</p>
     <div class="tl" aria-label="Demo timeline">
-      <div class="D" style="flex:1.5" title="Opening">1</div>
+      <div class="U" style="flex:1.5" title="Opening">1</div>
       <div class="S" style="flex:2" title="Register and preferences">2</div>
       <div class="U" style="flex:1.5" title="Search and map">3</div>
       <div class="S" style="flex:2.5" title="Score and ranking">4</div>
-      <div class="U" style="flex:2" title="Cost vs commute">5</div>
+      <div class="D" style="flex:2" title="Cost vs commute">5</div>
       <div class="S" style="flex:2" title="Roommates">6</div>
       <div class="U" style="flex:2.5" title="Owner listing">7</div>
       <div class="D" style="flex:2" title="Admin verification">8</div>
@@ -83,9 +83,9 @@ details p{margin:8px 0 2px}
       <div class="D" style="flex:1" title="Wrap-up">10</div>
     </div>
     <div class="who">
-      <span><b style="background:#14a394"></b>Deepak: opening, admin and trust, security, wrap-up (6 min)</span>
+      <span><b style="background:#14a394"></b>Deepak: cost vs commute, admin and trust, security, wrap-up (6.5 min)</span>
       <span><b style="background:#5b7cfa"></b>Shlok: student side, score, roommates (6.5 min)</span>
-      <span><b style="background:#f0712f"></b>Uday: listings, map, commute and cost, owner (6 min)</span>
+      <span><b style="background:#f0712f"></b>Uday: opening, search and map, owner adds a listing (5.5 min)</span>
     </div>
     <div class="must">
       <b>Tonight, before anything else</b>
@@ -106,12 +106,13 @@ details p{margin:8px 0 2px}
     <p>This follows the team split in the project plan. Swap names if your real split is different. What matters is that each of you can run your part live and explain how it works.</p>
     <div class="grid3">
       <div class="role" style="--c:var(--d)">
-        <h3>Deepak — platform, trust and security</h3>
-        <div class="req">Faculty requirements FR-3 (verification and trust) and FR-5 (privacy and roles) · demo steps 1, 8, 9, 10</div>
+        <h3>Deepak — platform, trust, security and commute</h3>
+        <div class="req">Faculty requirements FR-3 (verification and trust), FR-4 (cost vs commute) and FR-5 (privacy and roles) · demo steps 5, 8, 9, 10</div>
         <ul>
           <li>Login and the three roles, CSRF and the login rate limit</li>
           <li>Admin review of listings and the listing state machine</li>
           <li>Owner identity checks, reviews and reports, the trust score</li>
+          <li>Commute model and fares, the comparison table, the proposed local-train planner</li>
           <li>Architecture, database and ERD, tests</li>
         </ul>
       </div>
@@ -126,14 +127,15 @@ details p{margin:8px 0 2px}
         </ul>
       </div>
       <div class="role" style="--c:var(--u)">
-        <h3>Uday — listings, maps and commute</h3>
-        <div class="req">FR-4 (cost vs commute) · demo steps 3, 5, 7</div>
+        <h3>Uday — listings and maps</h3>
+        <div class="req">Demonstration requirements 2 (many options shown) and 7 (owner listing) · demo steps 1, 3, 7</div>
         <ul>
-          <li>Owner listing editor, submission checklist, photo safety</li>
-          <li>Search, filters, list and map (OpenStreetMap + Leaflet)</li>
-          <li>Commute model and fares, the comparison table</li>
-          <li>The proposed distinctive feature (local-train planner)</li>
+          <li>The opening: what problem CampusNest solves</li>
+          <li>Search, filters, list and map view</li>
+          <li>What a listing page shows a student</li>
+          <li>How an owner adds a listing, the submission checklist, photo upload</li>
         </ul>
+        <p class="req" style="margin-top:8px">Mostly showing screens, with simple explanations: no formulas to learn.</p>
       </div>
     </div>
     <div class="note">If faculty ask who built what, or how, answer honestly: say what each of you actually did and which tools you used, including any AI coding assistant. Evaluators mostly check that you understand the logic, so be ready to explain your part.</div>
@@ -192,9 +194,9 @@ $env:Path = "$env:JAVA_HOME\bin;$env:Path"
   <div class="wrap">
     <h2>The script: ten steps that cover all nine faculty requirements</h2>
 
-    <div class="step" style="--c:var(--d)">
-      <header><span class="chip D">Deepak</span><h3>1 · Opening</h3><span class="meta">0:00–1:30 · window A, home page</span></header>
-      <div class="say">Good morning. We are Deepak, Shlok and Uday from Batch 3, and our project is CampusNest, a smart student accommodation and roommate matching system. Many students who don't get a hostel seat search WhatsApp groups and brokers, with no way to compare total cost, travel time or trust. CampusNest ranks listings with an explainable score, compares rent with the cost of commuting, shows how trustworthy a listing is, and matches roommates without exposing private details. It is a web app with a Next.js frontend, a Spring Boot REST API and a PostgreSQL database, and it has three roles: student, owner and admin. Shlok will show the student side, Uday the listings and commute, and I will show admin, trust and security.</div>
+    <div class="step" style="--c:var(--u)">
+      <header><span class="chip U">Uday</span><h3>1 · Opening</h3><span class="meta">0:00–1:30 · window A, home page</span></header>
+      <div class="say">Good morning. We are Uday, Shlok and Deepak from Batch 3, and our project is CampusNest, a smart student accommodation and roommate matching system. Many students who don't get a hostel seat have to search WhatsApp groups and brokers, and they can't easily compare rent, travel time or whether a place is genuine. CampusNest puts everything in one place: students search and compare listings, get a score that explains how well each place suits them, and find compatible roommates. It has three kinds of users: students, owners who list rooms, and an admin who checks every listing. Shlok will show the student side, I will show searching and how an owner adds a listing, and Deepak will show the cost comparison, the admin checks and security.</div>
     </div>
 
     <div class="step" style="--c:var(--s)">
@@ -214,7 +216,7 @@ $env:Path = "$env:JAVA_HOME\bin;$env:Path"
         <li>Switch to Map.</li>
         <li>Open Green Nest PG: rooms and rent, extra charges, amenities, when availability was last confirmed, "Owner identity checked".</li>
       </ol>
-      <div class="say">Only listings that an admin has approved are shown. Distances are straight-line from VJTI and are labelled that way. Each listing shows when the owner last confirmed its free beds, so students can see if it is out of date.</div>
+      <div class="say">Here a student sees every approved listing near VJTI. They can filter by rent, by who the place is for, and by things like Wi-Fi, and see them on a map. Opening a listing shows the rooms and rent, extra charges, amenities, photos, and when the owner last confirmed there are free beds. Only listings that the admin has approved appear here.</div>
     </div>
 
     <div class="step" style="--c:var(--s)">
@@ -227,8 +229,8 @@ $env:Path = "$env:JAVA_HOME\bin;$env:Path"
       <div class="say">Every listing gets a score out of 100 made of five parts: budget 30, commute 25, room type 15, amenities 15 and trust 15. Each part shows its reason, and the total is the weighted sum, so the student can see exactly why a place ranks where it does. Listings that break a hard rule, like no free beds or more than 30% over budget, are not hidden silently: we count them and say why.</div>
     </div>
 
-    <div class="step" style="--c:var(--u)">
-      <header><span class="chip U">Uday</span><h3>5 · Cost versus commute comparison</h3><span class="meta">7:30–9:30 · requirement 5 · window A</span></header>
+    <div class="step" style="--c:var(--d)">
+      <header><span class="chip D">Deepak</span><h3>5 · Cost versus commute comparison</h3><span class="meta">7:30–9:30 · requirement 5 · window A</span></header>
       <ol>
         <li>Press + Compare on Green Nest PG, Chembur Homestay for Women and Thane Budget PG.</li>
         <li>Compare cost and commute → change "Assume travel by", then the college days per month.</li>
@@ -254,7 +256,7 @@ $env:Path = "$env:JAVA_HOME\bin;$env:Path"
         <li>Show the "Submit for review" checklist, then Save and submit for review.</li>
         <li>On My listings press Request identity verification (used in step 8).</li>
       </ol>
-      <div class="say">The checklist blocks a submission until the important facts are there: description, address, PIN code, a map location inside Mumbai, at least one room, a photo, and a yes or no for every core amenity. Photos must be real JPEG or PNG images under 5 MB, and we re-encode them, which removes the GPS location that phone cameras hide inside photos.</div>
+      <div class="say">An owner fills in the details step by step and clicks the map to mark where the building is. This checklist shows what is still missing, and the listing cannot be sent for review until everything important is filled in, such as the address, at least one room, a photo and the amenities. After submitting, the listing waits for the admin to check it; students cannot see it yet.</div>
     </div>
 
     <div class="step" style="--c:var(--d)">
@@ -315,6 +317,9 @@ $env:Path = "$env:JAVA_HOME\bin;$env:Path"
     <details><summary>What is CSRF and how do you stop it?</summary><p>Another website making your browser send a request with your login cookie. The server gives a token in a cookie that our JavaScript must copy into a header; other sites cannot read it. The "Could not start a secure session" message is the page failing to get this token.</p></details>
     <details><summary>Explain the listing lifecycle.</summary><p>Draft → under review → published, or changes requested, or rejected. Published listings can be suspended and reinstated. Allowed moves are listed in one table in ListingLifecycle; anything else is refused, and every move is written to the status history.</p></details>
     <details><summary>Explain your ERD: why are profiles weak entities?</summary><p>A student or owner profile cannot exist without its user and uses the user's key as its own key (one-to-zero-or-one). Many-to-many links such as saved listings and amenities are resolved into their own tables; enquiries, reviews and roommate requests are entities because they carry their own data and status.</p></details>
+    <details><summary>How do you estimate the commute?</summary><p>Straight-line distance × 1.3 for real roads. Walking 4.5 km/h; auto 18 km/h plus 5 minutes; bus 13 km/h plus 10 minutes waiting. Train: get to the nearest station, rail distance × 1.2 at 30 km/h plus 8 minutes waiting. All of these are labelled as estimates.</p></details>
+    <details><summary>Where do the fares come from?</summary><p>Only from sourced fare rules stored with their source and date: auto-rickshaw meter fares from the MMRTA revision, bus fares from BEST's distance slabs. Train pass fares are not entered yet, so the cost shows "not available" instead of a guess.</p></details>
+    <details><summary>What is your distinctive functionality?</summary><p>A local-train-aware commute planner. Each station on each line becomes a graph node, neighbouring stations are joined by travel-time edges, and interchanges like Dadar or Kurla get a change penalty. Dijkstra's algorithm finds the quickest door-to-door route; the rail distance picks the official monthly pass fare; true monthly cost = rent + charges + travel; and a Pareto frontier marks the best-value listings. Say its real status honestly.</p></details>
 
     <h3><span class="chip S">Shlok</span> Suitability score and roommate matching</h3>
     <details><summary>How is the suitability score calculated?</summary><p>Hard filters first (no free beds, gender policy, more than 30% over budget). Then five parts, each 0–100: budget 30%, commute 25%, room type 15%, amenities 15%, trust 15%. Total = weighted sum. Bands: 85+ excellent, 70+ good, 50+ fair. Each part returns a reason shown in "Why this score?".</p></details>
@@ -323,12 +328,13 @@ $env:Path = "$env:JAVA_HOME\bin;$env:Path"
     <details><summary>How does roommate compatibility work?</summary><p>Nine weighted factors: budget overlap, location, sleep schedule, cleanliness, guests, study environment, smoking, food and sharing size. Gender preference, smoking incompatibility and no budget overlap are dealbreakers that remove the match. The screen shows what the two have in common and what to discuss.</p></details>
     <details><summary>How is roommate privacy protected?</summary><p>Opt-in only; you see others only while your own profile is visible; others see first name and last initial, course, year and habits, never email, phone, gender or exact budget; contacts appear only after both accept; blocking hides both ways.</p></details>
 
-    <h3><span class="chip U">Uday</span> Listings, maps, commute and cost</h3>
-    <details><summary>How do you estimate the commute?</summary><p>Straight-line distance × 1.3 for real roads. Walking 4.5 km/h; auto 18 km/h plus 5 minutes; bus 13 km/h plus 10 minutes waiting. Train: get to the nearest station, rail distance × 1.2 at 30 km/h plus 8 minutes waiting. All of these are labelled as estimates.</p></details>
-    <details><summary>Where do the fares come from?</summary><p>Only from sourced fare rules stored with their source and date: auto-rickshaw meter fares from the MMRTA revision, bus fares from BEST's distance slabs. Train pass fares are not entered yet, so the cost shows "not available" instead of a guess.</p></details>
-    <details><summary>Why OpenStreetMap and not Google Maps?</summary><p>Google Maps needs a billing account; OpenStreetMap tiles with the free Leaflet library cost nothing. The tile server address is configurable.</p></details>
-    <details><summary>How do you keep photo uploads safe?</summary><p>We check the file's real type from its first bytes, allow only JPEG and PNG up to 5 MB and 6000 pixels, re-encode the image (which strips GPS data), and allow at most 10 photos per listing.</p></details>
-    <details><summary>What is your distinctive functionality?</summary><p>A local-train-aware commute planner. Each station on each line becomes a graph node, neighbouring stations are joined by travel-time edges, and interchanges like Dadar or Kurla get a change penalty. Dijkstra's algorithm finds the quickest door-to-door route; the rail distance picks the official monthly pass fare; true monthly cost = rent + charges + travel; and a Pareto frontier marks the best-value listings. Say its real status honestly.</p></details>
+    <h3><span class="chip U">Uday</span> Listings and maps</h3>
+    <details><summary>What can a student search and filter by?</summary><p>Maximum rent, distance from college, room type, who the place is for (any, women only, men only), must-have amenities like Wi-Fi, and "only places with free beds". Results show as a list or on a map.</p></details>
+    <details><summary>How does the map work? Why not Google Maps?</summary><p>We use OpenStreetMap, a free world map, shown with a free library called Leaflet. Google Maps needs a paid billing account. When an owner clicks the map, the building's latitude and longitude are saved with the listing.</p></details>
+    <details><summary>What must an owner fill in before submitting?</summary><p>A description, the address and PIN code, the location on the map (inside Mumbai), at least one room with its rent, at least one photo, and a yes or no for every main amenity. The checklist on the page lists whatever is still missing.</p></details>
+    <details><summary>What happens after the owner submits?</summary><p>The listing goes to the admin for review. The admin approves it, asks for changes, or rejects it, always with a reason the owner can read. Students only see it once it is approved. If the owner later changes something important, like the address or photos, it goes back for review; rent and free beds can be updated any time.</p></details>
+    <details><summary>How does a student know a listing is up to date?</summary><p>Owners press "Confirm availability" to say the free beds are still correct. The listing shows when that last happened, and one not confirmed for 30 days is shown as possibly out of date.</p></details>
+    <details><summary>Is it safe to upload photos?</summary><p>Yes: only real JPEG or PNG images up to 5 MB are accepted, at most 10 per listing, and each photo is saved again as a fresh copy, which also removes the hidden GPS location that phone cameras add.</p></details>
   </div>
 </section>
 
