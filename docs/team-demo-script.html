@@ -203,7 +203,7 @@ $env:Path = "$env:JAVA_HOME\bin;$env:Path"
       <header><span class="chip S">Shlok</span><h3>2 · A student registers and enters preferences</h3><span class="meta">1:30–3:30 · requirement 1 · window A</span></header>
       <ol>
         <li>Sign up → I'm a student → name <code>Demo Student</code>, email <code>demo.student1@example.com</code> (use a new number for every practice run), a password.</li>
-        <li>Account → college VJTI, course MCA, year 1 → Save.</li>
+        <li>Account → college VJTI, course MCA, year 1 → Save. A "saved" message pops up and you land on the student home.</li>
         <li>Recommended → Set my preferences: budget ₹11,000, longest commute 40 minutes, Double room first, Wi-Fi must have → Save.</li>
       </ol>
       <div class="say">The password is stored as a BCrypt hash, never as plain text. The budget means the whole monthly cost including compulsory charges like electricity, not just the rent.</div>
@@ -232,10 +232,11 @@ $env:Path = "$env:JAVA_HOME\bin;$env:Path"
     <div class="step" style="--c:var(--d)">
       <header><span class="chip D">Deepak</span><h3>5 · Cost versus commute comparison</h3><span class="meta">7:30–9:30 · requirement 5 · window A</span></header>
       <ol>
-        <li>Press + Compare on Green Nest PG, Chembur Homestay for Women and Thane Budget PG.</li>
+        <li>Press + Compare on Green Nest PG, Chembur Homestay for Women and Thane Budget PG (a pop-up confirms each one; up to 6 can be compared).</li>
         <li>Compare cost and commute → change "Assume travel by", then the college days per month.</li>
+        <li>Scroll down: suitability score, free beds, who can stay, owner identity, freshness, rating and amenities, with the best value in each row marked. Remove one listing with ×.</li>
       </ol>
-      <div class="say">Green Nest costs ₹10,300 a month and is an 8-minute walk. Chembur's rent is ₹8,500, but it is 48 minutes by bus, and by auto the travel alone is about ₹6,500 a month. Thane's rent is only ₹6,000, but it is 78 minutes by train, and the total shows Incomplete: we don't have a verified local-train pass fare, and we never show a guessed number. Auto fares come from the MMRTA fare table and bus fares from BEST.</div>
+      <div class="say">Green Nest costs ₹10,300 a month and is an 8-minute walk. Chembur's rent is ₹8,500, but it is 48 minutes by bus, and by auto the travel alone is about ₹6,500 a month. Thane's rent is only ₹6,000, but it is 78 minutes by train, and the total shows Incomplete: we don't have a verified local-train pass fare, and we never show a guessed number. Auto fares come from the MMRTA fare table and bus fares from BEST. The same table also compares the suitability score, free beds, trust and amenities for up to six listings, and marks the best value in each row.</div>
     </div>
 
     <div class="step" style="--c:var(--s)">
