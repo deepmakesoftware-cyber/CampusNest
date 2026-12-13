@@ -517,7 +517,7 @@ flowchart TD
     E --> F{Any listings?}
     F -- no --> G[Relax preferences] --> E
     F -- yes --> H[Read score breakdown]
-    H --> I[+ Compare 2–4 listings]
+    H --> I[+ Compare 2–6 listings]
     I --> J[Compare cost vs commute]
     J --> K{Shortlist?}
     K -- yes --> L[Save listing]

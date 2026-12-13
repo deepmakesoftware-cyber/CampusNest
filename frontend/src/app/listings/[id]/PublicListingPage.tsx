@@ -8,6 +8,7 @@ import ListingDetailsView from "@/components/ListingDetailsView";
 import ReportButton from "@/components/ReportButton";
 import ReviewsSection from "@/components/ReviewsSection";
 import ScoreBreakdown, { ScoreBadge } from "@/components/ScoreBreakdown";
+import { toast } from "@/components/Toast";
 import { FreshnessNote, OwnerCheckedBadge, SampleBadge } from "@/components/TrustBadges";
 import { FormMessage } from "@/components/form";
 import { ApiError, api, errorMessage } from "@/lib/api";
@@ -149,6 +150,9 @@ function SaveButton({ listingId }: { listingId: number }) {
     try {
       await api<void>(`/api/v1/student/saved/${listingId}`, { method: saved ? "DELETE" : "PUT" });
       setSaved(!saved);
+      toast(saved ? "Removed from your saved listings" : "Saved. Find it under Saved.", saved ? "info" : "success");
+    } catch (e) {
+      toast(errorMessage(e), "error");
     } finally {
       setBusy(false);
     }

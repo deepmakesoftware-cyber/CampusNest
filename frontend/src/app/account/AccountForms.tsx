@@ -1,9 +1,11 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { toast } from "@/components/Toast";
 import { FormMessage, SelectField, SubmitButton, TextField } from "@/components/form";
 import { ApiError, api, errorMessage } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
+import { ROLE_HOME, useAuth } from "@/lib/auth";
 import type { College, CurrentUser, Gender, OwnerProfile, OwnerType, StudentProfile } from "@/lib/types";
 
 export default function AccountForms() {
@@ -29,8 +31,13 @@ function Section({ title, description, children }: { title: string; description?
   );
 }
 
-/** Small helper for the save / pending / message cycle shared by all three forms. */
+/**
+ * Small helper for the save / pending / message cycle shared by all three forms.
+ * After a successful save the user is taken back to their home page (student, owner or admin home).
+ */
 function useSaveState() {
+  const router = useRouter();
+  const { state } = useAuth();
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -41,7 +48,8 @@ function useSaveState() {
     setFieldErrors({});
     try {
       await action();
-      setMessage({ kind: "success", text: "Saved." });
+      toast("Your details are saved.");
+      if (state.status === "authenticated") router.push(ROLE_HOME[state.user.role]);
     } catch (e) {
       setMessage({ kind: "error", text: errorMessage(e) });
       if (e instanceof ApiError) setFieldErrors(e.fields);

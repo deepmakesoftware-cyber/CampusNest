@@ -213,7 +213,7 @@ paying."*
 - The suitability score's commute part now uses the same estimates: the student's chosen mode if available, else
   the fastest practical option (walking only if ≤ 30 min; bus never auto-picked because routes are unknown).
 
-- Compare up to 4 listings: rent, disclosed recurring charges, estimated transport cost, estimated time,
+- Compare up to 6 listings: rent, disclosed recurring charges, estimated transport cost, estimated time,
   distance, estimated overall monthly cost.
 - **Transport cost** = fare per trip × trips per month (default 2 × 22 college days; student-editable).
   Fares come from `transport_fare_rules`, each with a source and "as of" date entered by an admin from

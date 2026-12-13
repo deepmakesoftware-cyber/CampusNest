@@ -85,7 +85,7 @@ export default function RecommendationList() {
           {data.items.map((item, index) => {
             const r = item.result;
             return (
-              <li key={item.listingId} className="rounded-lg border border-slate-200 bg-white p-4">
+              <li key={item.listingId} className="card-hover rounded-lg border border-slate-200 bg-white p-4">
                 <div className="flex flex-col gap-4 sm:flex-row">
                   {item.coverImageUrl && (
                     // eslint-disable-next-line @next/next/no-img-element -- photos are served by our own API

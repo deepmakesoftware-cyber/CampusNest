@@ -46,7 +46,7 @@ import com.campusnest.student.StudentProfileRepository;
 public class ComparisonService {
 
     static final int MIN_ITEMS = 2;
-    static final int MAX_ITEMS = 4;
+    static final int MAX_ITEMS = 6; // keep in step with MAX_COMPARE in frontend/src/lib/compare.ts
     static final int DEFAULT_MAX_COMMUTE = 45;
 
     private final ListingRepository listings;
@@ -66,7 +66,7 @@ public class ComparisonService {
     public Comparison compare(Long studentId, List<Long> ids, int daysPerMonth) {
         List<Long> unique = List.copyOf(new LinkedHashSet<>(ids));
         if (unique.size() < MIN_ITEMS || unique.size() > MAX_ITEMS) {
-            throw ApiException.badRequest("INVALID_PARAMETER", "Choose between 2 and 4 different listings to compare.");
+            throw ApiException.badRequest("INVALID_PARAMETER", "Choose between " + MIN_ITEMS + " and " + MAX_ITEMS + " different listings to compare.");
         }
         if (daysPerMonth < 1 || daysPerMonth > 31) {
             throw ApiException.badRequest("INVALID_PARAMETER", "College days per month must be between 1 and 31.");

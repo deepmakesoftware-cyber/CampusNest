@@ -59,7 +59,7 @@ export default function StudentHome() {
           { href: "/student/roommates", title: "Roommates", text: "Compatible students, matched privately" },
           { href: "/student/compare", title: "Compare", text: "Rent vs commute for your shortlist" },
         ].map((card) => (
-          <Link key={card.href} href={card.href} className="rounded-lg border border-slate-200 bg-white p-4 hover:border-teal-600">
+          <Link key={card.href} href={card.href} className="card-hover rounded-lg border border-slate-200 bg-white p-4">
             <span className="font-medium text-slate-900">{card.title}</span>
             <span className="mt-1 block text-sm text-slate-600">{card.text}</span>
           </Link>

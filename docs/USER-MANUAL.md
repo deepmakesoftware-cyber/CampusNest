@@ -11,7 +11,8 @@ compatible roommates, while owners list rooms and administrators keep listings t
 
 ### Getting started
 1. **Sign up** → choose "I'm a student" → enter your name, email and a password (at least 8 characters).
-2. Open **Account** → choose your **college** (needed for commute estimates), course and year.
+2. Open **Account** → choose your **college** (needed for commute estimates), course and year → **Save**.
+   You see a "saved" message and return to your home page.
    Gender is optional: it is used only to match women-only / men-only accommodation and roommate preferences,
    and is never shown to other users.
 
@@ -30,9 +31,11 @@ compatible roommates, while owners list rooms and administrators keep listings t
    tells you how many and why.
 
 ### Comparing cost and commute
-1. Press **+ Compare** on 2–4 listings (search, recommendations or listing pages), then **Compare cost and commute**.
+1. Press **+ Compare** on 2–6 listings (search, recommendations or listing pages), then **Compare cost and commute**.
 2. The table shows rent, compulsory and optional charges, deposit, and for each way of travelling the estimated
-   time and monthly cost. Change **Assume travel by** or **College days per month** to see different totals.
+   time and monthly cost. It also compares your suitability score, free beds, who can stay, whether the owner's
+   identity was checked, how recently availability was confirmed, the rating and the main amenities; the best value
+   in each row is marked, and **×** removes a listing from the comparison. Change **Assume travel by** or **College days per month** to see different totals.
 3. "Incomplete" means part of the cost is unknown (for example, local-train pass prices that have not been entered);
    CampusNest never guesses.
 

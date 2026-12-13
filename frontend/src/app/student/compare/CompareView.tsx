@@ -1,15 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import CostCommuteChart, { type ChartPoint } from "@/components/CostCommuteChart";
-import { SampleBadge } from "@/components/TrustBadges";
+import { toast } from "@/components/Toast";
+import { FreshnessNote, OwnerCheckedBadge, SampleBadge } from "@/components/TrustBadges";
 import { FormMessage } from "@/components/form";
 import { ApiError, api, errorMessage } from "@/lib/api";
-import { useCompareSelection } from "@/lib/compare";
-import { ROOM_TYPE_LABELS, formatDate, formatRupees } from "@/lib/listingLabels";
-import type { CommuteOption, ComparedListing, Comparison, FareRuleView, TravelMode } from "@/lib/types";
+import { MAX_COMPARE, useCompareSelection } from "@/lib/compare";
+import { GENDER_POLICY_LABELS, ROOM_TYPE_LABELS, formatDate, formatRupees } from "@/lib/listingLabels";
+import type {
+  CommuteOption, ComparedListing, Comparison, FareRuleView, ListingReviews, PublicListingDetail,
+  RecommendedListing, SuitabilityResult, TravelMode,
+} from "@/lib/types";
 
 const MODE_LABELS: Record<Exclude<TravelMode, "ANY">, string> = {
   WALK: "Walking",
@@ -20,6 +24,14 @@ const MODE_LABELS: Record<Exclude<TravelMode, "ANY">, string> = {
 const MODES = Object.keys(MODE_LABELS) as Exclude<TravelMode, "ANY">[];
 
 type Choice = "SUGGESTED" | Exclude<TravelMode, "ANY">;
+
+/** Extra facts for each compared listing, loaded from the listing, score and review endpoints. */
+type Extra = {
+  score: SuitabilityResult | null;
+  needsPreferences: boolean;
+  detail: PublicListingDetail | null;
+  reviews: ListingReviews | null;
+};
 
 function chosenOption(item: ComparedListing, choice: Choice): CommuteOption | null {
   const mode = choice === "SUGGESTED" ? item.suggestedMode : choice;
@@ -32,14 +44,39 @@ function total(item: ComparedListing, option: CommuteOption | null): number | nu
   return item.monthlyRent + item.compulsoryMonthlyCharges + option.monthlyCost;
 }
 
+/** Indexes of the best value in a row, or none when fewer than two are known or they are all equal. */
+function best(values: (number | null)[], prefer: "min" | "max"): Set<number> {
+  const known = values.filter((v): v is number => v !== null);
+  if (known.length < 2) return new Set();
+  const target = prefer === "min" ? Math.min(...known) : Math.max(...known);
+  if (known.every((v) => v === target)) return new Set();
+  return new Set(values.flatMap((v, i) => (v === target ? [i] : [])));
+}
+
+async function loadExtra(id: number): Promise<Extra> {
+  const [score, detail, reviews] = await Promise.allSettled([
+    api<RecommendedListing>(`/api/v1/student/recommendations/listings/${id}`),
+    api<PublicListingDetail>(`/api/v1/listings/${id}`),
+    api<ListingReviews>(`/api/v1/listings/${id}/reviews`),
+  ]);
+  return {
+    score: score.status === "fulfilled" ? score.value.result : null,
+    needsPreferences: score.status === "rejected" && score.reason instanceof ApiError && score.reason.status === 409,
+    detail: detail.status === "fulfilled" ? detail.value : null,
+    reviews: reviews.status === "fulfilled" ? reviews.value : null,
+  };
+}
+
 export default function CompareView() {
   const params = useSearchParams();
+  const router = useRouter();
   const ids = params.get("ids") ?? "";
-  const { clear } = useCompareSelection();
+  const { clear, remove } = useCompareSelection();
   const [days, setDays] = useState("22");
   const [appliedDays, setAppliedDays] = useState(22);
   const [choice, setChoice] = useState<Choice>("SUGGESTED");
   const [data, setData] = useState<Comparison | null>(null);
+  const [extras, setExtras] = useState<Record<number, Extra>>({});
   const [fares, setFares] = useState<FareRuleView[]>([]);
   const [error, setError] = useState<{ text: string; code?: string } | null>(null);
 
@@ -52,6 +89,18 @@ export default function CompareView() {
       })
       .catch((e) => setError({ text: errorMessage(e), code: e instanceof ApiError ? e.code : undefined }));
   }, [ids, appliedDays]);
+
+  useEffect(() => {
+    if (!ids) return;
+    const list = ids.split(",").map(Number).filter((n) => Number.isInteger(n) && n > 0);
+    let cancelled = false;
+    Promise.all(list.map(async (id) => [id, await loadExtra(id)] as const)).then((pairs) => {
+      if (!cancelled) setExtras(Object.fromEntries(pairs));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [ids]);
 
   useEffect(() => {
     api<FareRuleView[]>("/api/v1/fare-rules").then(setFares).catch(() => setFares([]));
@@ -68,10 +117,17 @@ export default function CompareView() {
     });
   }, [data, choice]);
 
+  function removeFromComparison(id: number) {
+    remove(id);
+    toast("Removed from compare", "info");
+    const remaining = ids.split(",").filter((x) => x !== String(id));
+    router.replace(remaining.length >= 2 ? `/student/compare?ids=${remaining.join(",")}` : "/student/compare");
+  }
+
   if (!ids) {
     return (
       <div className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center text-slate-600">
-        Choose 2 to 4 listings with “+ Compare” on the search or recommendations page.{" "}
+        Choose 2 to {MAX_COMPARE} listings with “+ Compare” on the search or recommendations page.{" "}
         <Link href="/listings" className="text-teal-700 underline underline-offset-4">Browse listings</Link>
       </div>
     );
@@ -87,14 +143,18 @@ export default function CompareView() {
   if (!data) return <p className="text-slate-600">Comparing…</p>;
 
   const sources = Array.from(new Map(fares.map((f) => [f.sourceName, f])).values());
+  const items = data.items;
+  const extra = (i: ComparedListing): Extra | undefined => extras[i.listingId];
+  const totals = items.map((i) => total(i, chosenOption(i, choice)));
+  const coreAmenities = (items.map((i) => extra(i)?.detail).find(Boolean)?.amenities ?? []).filter((a) => a.core);
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Cost vs commute</h1>
+          <h1 className="text-2xl font-semibold text-slate-900">Compare listings</h1>
           <p className="mt-1 text-slate-600">
-            Rent and charges come from the listings. Travel times and transport costs are <strong>estimates</strong> for trips to {data.collegeShortName}, not confirmed amounts.
+            {items.length} listings side by side. Rent and charges come from the listings. Travel times and transport costs are <strong>estimates</strong> for trips to {data.collegeShortName}, not confirmed amounts. The best value in each row is marked.
           </p>
         </div>
         <button type="button" onClick={clear} className="text-sm text-slate-600 underline underline-offset-4">Clear shortlist</button>
@@ -112,7 +172,7 @@ export default function CompareView() {
           <label htmlFor="days" className="block font-medium text-slate-800">College days per month</label>
           <div className="mt-1 flex gap-2">
             <input id="days" value={days} onChange={(e) => setDays(e.target.value)} inputMode="numeric" className="w-20 rounded-md border border-slate-300 px-2 py-1.5" />
-            <button type="submit" className="rounded-md border border-slate-300 px-3">Update</button>
+            <button type="submit" className="rounded-md border border-slate-300 px-3 hover:border-teal-600">Update</button>
           </div>
         </form>
         <p className="text-slate-500">Each day counts as 2 trips (there and back).</p>
@@ -130,32 +190,62 @@ export default function CompareView() {
           <caption className="sr-only">Comparison of selected listings</caption>
           <thead className="border-b border-slate-200 bg-slate-50 align-top">
             <tr>
-              <th scope="col" className="w-48 px-4 py-3 font-medium text-slate-600"> </th>
-              {data.items.map((item) => (
-                <th key={item.listingId} scope="col" className="min-w-48 px-4 py-3">
-                  <Link href={`/listings/${item.listingId}`} className="font-semibold text-slate-900 hover:underline">{item.title}</Link>
-                  <div className="font-normal text-slate-600">{item.locality}</div>
+              <th scope="col" className="w-36 px-4 py-3 font-medium text-slate-600"> </th>
+              {items.map((item) => (
+                <th key={item.listingId} scope="col" className="min-w-40 px-4 py-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <Link href={`/listings/${item.listingId}`} className="font-semibold text-slate-900 hover:text-teal-700 hover:underline">{item.title}</Link>
+                      <div className="font-normal text-slate-600">{item.locality}</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeFromComparison(item.listingId)}
+                      className="flex h-7 w-7 flex-none items-center justify-center rounded-full text-slate-400 hover:bg-red-50 hover:text-red-700"
+                      aria-label={`Remove ${item.title} from the comparison`}
+                      title="Remove from comparison"
+                    >
+                      ×
+                    </button>
+                  </div>
                   {item.sampleData && <div className="mt-1"><SampleBadge /></div>}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            <Row label="Room compared">{data.items.map((i) => ROOM_TYPE_LABELS[i.roomType])}</Row>
-            <Row label="Rent / month">{data.items.map((i) => formatRupees(i.monthlyRent))}</Row>
-            <Row label="Compulsory monthly charges">{data.items.map((i) => (i.compulsoryMonthlyCharges ? formatRupees(i.compulsoryMonthlyCharges) : "None listed"))}</Row>
-            <Row label="Optional monthly extras">{data.items.map((i) => (i.optionalMonthlyCharges ? formatRupees(i.optionalMonthlyCharges) : "—"))}</Row>
-            <Row label="One-time charges">{data.items.map((i) => (i.oneTimeCharges ? formatRupees(i.oneTimeCharges) : "—"))}</Row>
-            <Row label="Security deposit">{data.items.map((i) => (i.securityDeposit !== null ? formatRupees(i.securityDeposit) : "Not stated"))}</Row>
-            <Row label="Straight-line distance">{data.items.map((i) => `${i.straightLineKm} km`)}</Row>
+            <Section label="Fit for you" span={items.length + 1} />
+            <Row
+              label="Your suitability score"
+              best={best(items.map((i) => extra(i)?.score?.totalScore ?? null), "max")}
+              bestLabel="Best match"
+            >
+              {items.map((i) => <ScoreCell key={i.listingId} extra={extra(i)} />)}
+            </Row>
 
+            <Section label="Cost" span={items.length + 1} />
+            <Row label="Room compared">{items.map((i) => ROOM_TYPE_LABELS[i.roomType])}</Row>
+            <Row label="Rent / month" best={best(items.map((i) => i.monthlyRent), "min")} bestLabel="Lowest">
+              {items.map((i) => formatRupees(i.monthlyRent))}
+            </Row>
+            <Row label="Compulsory monthly charges">{items.map((i) => (i.compulsoryMonthlyCharges ? formatRupees(i.compulsoryMonthlyCharges) : "None listed"))}</Row>
+            <Row label="Optional monthly extras">{items.map((i) => (i.optionalMonthlyCharges ? formatRupees(i.optionalMonthlyCharges) : "—"))}</Row>
+            <Row label="One-time charges">{items.map((i) => (i.oneTimeCharges ? formatRupees(i.oneTimeCharges) : "—"))}</Row>
+            <Row label="Security deposit" best={best(items.map((i) => i.securityDeposit), "min")} bestLabel="Lowest">
+              {items.map((i) => (i.securityDeposit !== null ? formatRupees(i.securityDeposit) : "Not stated"))}
+            </Row>
+
+            <Section label="Travel" span={items.length + 1} />
+            <Row label="Straight-line distance" best={best(items.map((i) => i.straightLineKm), "min")} bestLabel="Nearest">
+              {items.map((i) => `${i.straightLineKm} km`)}
+            </Row>
             {MODES.map((mode) => (
               <tr key={mode} className={choice === mode ? "bg-teal-50/40" : ""}>
                 <th scope="row" className="px-4 py-3 font-medium text-slate-700">
                   {MODE_LABELS[mode]}
                   <span className="block text-xs font-normal text-slate-500">time · cost / month (estimated)</span>
                 </th>
-                {data.items.map((item) => {
+                {items.map((item) => {
                   const o = item.commuteOptions.find((x) => x.mode === mode);
                   const isSuggested = item.suggestedMode === mode;
                   return (
@@ -164,7 +254,7 @@ export default function CompareView() {
                         <span className="text-slate-500">{o?.unavailableReason ?? "Not available"}</span>
                       ) : (
                         <details>
-                          <summary className="cursor-pointer list-none">
+                          <summary className="cursor-pointer list-none hover:text-teal-800">
                             <span className="font-medium text-slate-900">≈ {o.minutes} min</span>
                             <span className="text-slate-600"> · {o.monthlyCost !== null ? `≈ ${formatRupees(o.monthlyCost)}` : "cost n/a"}</span>
                             {isSuggested && <span className="ml-1 rounded bg-teal-50 px-1 text-xs text-teal-800">suggested</span>}
@@ -178,20 +268,20 @@ export default function CompareView() {
                 })}
               </tr>
             ))}
-
             <tr className="bg-slate-50">
               <th scope="row" className="px-4 py-3 font-semibold text-slate-900">
                 Estimated total / month
                 <span className="block text-xs font-normal text-slate-500">rent + compulsory charges + travel</span>
               </th>
-              {data.items.map((item) => {
+              {items.map((item, index) => {
                 const option = chosenOption(item, choice);
-                const t = total(item, option);
+                const t = totals[index];
                 return (
                   <td key={item.listingId} className="px-4 py-3 align-top">
                     {t !== null ? (
                       <>
                         <span className="text-lg font-semibold text-slate-900">≈ {formatRupees(t)}</span>
+                        {best(totals, "min").has(index) && <BestPill label="Lowest total" />}
                         <span className="block text-xs text-slate-500">with {MODE_LABELS[option!.mode as keyof typeof MODE_LABELS].toLowerCase()}</span>
                       </>
                     ) : (
@@ -203,6 +293,66 @@ export default function CompareView() {
                 );
               })}
             </tr>
+
+            <Section label="The place and trust" span={items.length + 1} />
+            <Row label="Free beds (room compared)">
+              {items.map((i) => {
+                const rooms = extra(i)?.detail?.rooms.filter((r) => r.roomType === i.roomType) ?? [];
+                if (!extra(i)?.detail) return <Loading key={i.listingId} />;
+                const free = rooms.reduce((s, r) => s + r.bedsAvailable, 0);
+                const all = rooms.reduce((s, r) => s + r.bedsTotal, 0);
+                return <span key={i.listingId} className={free === 0 ? "text-red-700" : ""}>{free} of {all} free</span>;
+              })}
+            </Row>
+            <Row label="Who can stay">
+              {items.map((i) => (extra(i)?.detail ? GENDER_POLICY_LABELS[extra(i)!.detail!.genderPolicy] : <Loading key={i.listingId} />))}
+            </Row>
+            <Row label="Owner">
+              {items.map((i) => {
+                const d = extra(i)?.detail;
+                if (!d) return <Loading key={i.listingId} />;
+                return d.owner.verificationStatus === "VERIFIED"
+                  ? <OwnerCheckedBadge key={i.listingId} status="VERIFIED" />
+                  : <span key={i.listingId} className="text-slate-500">Identity not checked</span>;
+              })}
+            </Row>
+            <Row label="Availability">
+              {items.map((i) => {
+                const d = extra(i)?.detail;
+                if (!d) return <Loading key={i.listingId} />;
+                return (
+                  <span key={i.listingId}>
+                    <FreshnessNote freshness={d.freshness} />
+                    <span className="block text-xs text-slate-500">Confirmed {formatDate(d.lastConfirmedAt)}</span>
+                  </span>
+                );
+              })}
+            </Row>
+            <Row label="Student rating" best={best(items.map((i) => extra(i)?.reviews?.average ?? null), "max")} bestLabel="Top rated">
+              {items.map((i) => {
+                const r = extra(i)?.reviews;
+                if (!r) return <span key={i.listingId} className="text-slate-500">No reviews yet</span>;
+                return r.count === 0 || r.average === null
+                  ? <span key={i.listingId} className="text-slate-500">No reviews yet</span>
+                  : <span key={i.listingId}><span className="font-medium">{r.average.toFixed(1)} ★</span> <span className="text-slate-500">({r.count} {r.count === 1 ? "review" : "reviews"})</span></span>;
+              })}
+            </Row>
+
+            {coreAmenities.length > 0 && <Section label="Amenities" span={items.length + 1} />}
+            {coreAmenities.map((amenity) => (
+              <Row key={amenity.code} label={amenity.name}>
+                {items.map((i) => {
+                  const d = extra(i)?.detail;
+                  if (!d) return <Loading key={i.listingId} />;
+                  const answer = d.amenities.find((a) => a.code === amenity.code)?.available ?? null;
+                  return answer === true
+                    ? <span key={i.listingId} className="font-medium text-teal-700">✓ Yes</span>
+                    : answer === false
+                      ? <span key={i.listingId} className="text-slate-500">✗ No</span>
+                      : <span key={i.listingId} className="text-slate-400">Not specified</span>;
+                })}
+              </Row>
+            ))}
           </tbody>
         </table>
       </section>
@@ -230,11 +380,49 @@ export default function CompareView() {
   );
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode[] }) {
+function Section({ label, span }: { label: string; span: number }) {
   return (
-    <tr>
-      <th scope="row" className="px-4 py-3 font-medium text-slate-700">{label}</th>
-      {children.map((c, i) => <td key={i} className="px-4 py-3 text-slate-800">{c}</td>)}
+    <tr className="bg-teal-50/60">
+      <th scope="colgroup" colSpan={span} className="px-4 py-2 text-xs font-semibold text-teal-900">{label}</th>
     </tr>
+  );
+}
+
+function Row({ label, children, best: bestSet, bestLabel }: { label: string; children: ReactNode[]; best?: Set<number>; bestLabel?: string }) {
+  return (
+    <tr className="hover:bg-slate-50/70">
+      <th scope="row" className="px-4 py-3 font-medium text-slate-700">{label}</th>
+      {children.map((c, i) => (
+        <td key={i} className={`px-4 py-3 text-slate-800 ${bestSet?.has(i) ? "bg-teal-50" : ""}`}>
+          {c}
+          {bestSet?.has(i) && bestLabel && <BestPill label={bestLabel} />}
+        </td>
+      ))}
+    </tr>
+  );
+}
+
+function BestPill({ label }: { label: string }) {
+  return <span className="pop-in ml-1.5 inline-block rounded-full bg-teal-700 px-2 py-0.5 text-xs font-semibold text-white">{label}</span>;
+}
+
+function Loading() {
+  return <span className="inline-block h-3 w-16 animate-pulse rounded bg-slate-200" aria-label="Loading" />;
+}
+
+function ScoreCell({ extra }: { extra: Extra | undefined }) {
+  if (!extra) return <Loading />;
+  if (extra.needsPreferences) {
+    return <Link href="/student/preferences" className="text-teal-700 underline underline-offset-4">Set preferences to see it</Link>;
+  }
+  const s = extra.score;
+  if (!s) return <span className="text-slate-500">Not available</span>;
+  if (!s.eligible || s.totalScore === null) return <span className="text-amber-800">Not recommended for you</span>;
+  const colour = s.totalScore >= 85 ? "bg-teal-700" : s.totalScore >= 70 ? "bg-teal-600" : s.totalScore >= 50 ? "bg-amber-600" : "bg-slate-500";
+  return (
+    <span className="inline-flex items-center gap-2">
+      <span className={`pop-in inline-flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold text-white ${colour}`}>{s.totalScore}</span>
+      <span className="text-slate-700">{s.band}</span>
+    </span>
   );
 }

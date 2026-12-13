@@ -83,7 +83,7 @@ class ComparisonApiTest extends ListingTestSupport {
     }
 
     @Test
-    void compareNeedsTwoToFourVisibleListingsACollegeAndAStudent() throws Exception {
+    void compareNeedsTwoToSixVisibleListingsACollegeAndAStudent() throws Exception {
         MockHttpSession owner = registerAndLogin(Role.OWNER);
         MockHttpSession admin = createAdminAndLogin();
         MockHttpSession student = studentWithCollege();
@@ -95,6 +95,10 @@ class ComparisonApiTest extends ListingTestSupport {
                 .andExpect(status().isBadRequest());
         mockMvc.perform(get(COMPARE).param("ids", a + "," + a).session(student))
                 .andExpect(status().isBadRequest()); // duplicates count once
+        mockMvc.perform(get(COMPARE).param("ids", a + "," + b + ",900001,900002,900003,900004,900005").session(student))
+                .andExpect(status().isBadRequest()); // seven is more than the maximum of six
+        mockMvc.perform(get(COMPARE).param("ids", a + "," + b + ",900001,900002").session(student))
+                .andExpect(status().isNotFound()); // four is within the limit, so the unknown ids are reported
         mockMvc.perform(get(COMPARE).param("ids", a + "," + draft).session(student))
                 .andExpect(status().isNotFound());
         mockMvc.perform(get(COMPARE).param("ids", a + "," + b).param("daysPerMonth", "40").session(student))

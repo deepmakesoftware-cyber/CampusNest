@@ -2,12 +2,12 @@
 
 import { useSyncExternalStore } from "react";
 
-// The student's comparison shortlist (up to 4 listing ids), kept in this browser only.
+// The student's comparison shortlist (up to 6 listing ids), kept in this browser only.
 // This is a convenience, not important data, so losing it (private window, cleared storage) is harmless.
 
 const KEY = "campusnest.compare";
 const EVENT = "campusnest-compare-changed";
-export const MAX_COMPARE = 4;
+export const MAX_COMPARE = 6; // keep in step with ComparisonService.MAX_ITEMS on the backend
 
 const EMPTY: number[] = [];
 let cachedRaw: string | null = null;
@@ -54,11 +54,18 @@ export function useCompareSelection() {
   return {
     ids,
     has: (id: number) => ids.includes(id),
-    toggle: (id: number) => {
+    /** Adds or removes a listing; returns the new number selected, or null if the shortlist is full. */
+    toggle: (id: number): { added: boolean; count: number } | null => {
       const current = read();
-      if (current.includes(id)) write(current.filter((x) => x !== id));
-      else if (current.length < MAX_COMPARE) write([...current, id]);
+      if (current.includes(id)) {
+        write(current.filter((x) => x !== id));
+        return { added: false, count: current.length - 1 };
+      }
+      if (current.length >= MAX_COMPARE) return null;
+      write([...current, id]);
+      return { added: true, count: current.length + 1 };
     },
+    remove: (id: number) => write(read().filter((x) => x !== id)),
     clear: () => write([]),
   };
 }

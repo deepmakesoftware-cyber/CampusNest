@@ -49,7 +49,7 @@ native mobile apps, cities outside Mumbai (the data model supports them later).
 | FR-1 | Accommodation Suitability Score | `SuitabilityScorer` (pure Java), `GET /recommendations`, score breakdown UI | Unit: excellent/poor budget, excellent commute, room-type mismatch, missing amenities, unverified owner, stale availability. Integration: ranked results come from real DB rows |
 | FR-2 | Roommate Matching | Opt-in roommate profile, `CompatibilityScorer`, match list with matches/conflicts, connection requests | Unit: high, partial, budget-incompatible, lifestyle-conflict, incomplete profiles. Privacy: no contact data before mutual acceptance |
 | FR-3 | Listing Verification & Trust | Listing state machine, owner verification, moderation queue, reviews, reports, freshness label | Every allowed transition succeeds; every forbidden transition returns 409; students never see unpublished listings |
-| FR-4 | Cost vs Commute | Commute estimates per listing–college, fare rules with sources, compare up to 4 listings | Estimates labelled "Estimated" with source; total hidden when data incomplete; works with routing service off |
+| FR-4 | Cost vs Commute | Commute estimates per listing–college, fare rules with sources, compare up to 6 listings | Estimates labelled "Estimated" with source; total hidden when data incomplete; works with routing service off |
 | FR-5 | Privacy & RBAC | Spring Security roles, service-level ownership checks, privacy-filtered DTOs | Role × endpoint matrix (wrong role → 403, anonymous → 401); owner A cannot modify owner B's listing |
 
 ## 6. Functional requirements by module
@@ -97,7 +97,7 @@ cost-vs-commute comparison.
 ## 8. Main user journeys
 
 1. **Student finds accommodation:** register → set college and preferences → view ranked recommendations
-   with score breakdown → open details → compare 2–4 options → save → send enquiry.
+   with score breakdown → open details → compare 2–6 options → save → send enquiry.
 2. **Student finds a roommate:** opt in → fill roommate preferences → view matches with explanation →
    send request → on mutual acceptance, see contact details.
 3. **Owner lists a property:** register → request owner verification → create draft → add rooms, charges,

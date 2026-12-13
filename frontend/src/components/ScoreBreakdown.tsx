@@ -14,7 +14,7 @@ export function ScoreBadge({ score, band }: { score: number; band: string }) {
   const colour = score >= 85 ? "bg-teal-700" : score >= 70 ? "bg-teal-600" : score >= 50 ? "bg-amber-600" : "bg-slate-500";
   return (
     <div className="flex items-center gap-2">
-      <span className={`inline-flex h-12 w-12 items-center justify-center rounded-full text-lg font-bold text-white ${colour}`} aria-hidden="true">
+      <span className={`pop-in inline-flex h-12 w-12 items-center justify-center rounded-full text-lg font-bold text-white ${colour}`} aria-hidden="true">
         {score}
       </span>
       <span className="text-sm">
@@ -54,7 +54,7 @@ export default function ScoreBreakdown({ result }: { result: SuitabilityResult }
               <span className="tabular-nums text-slate-700">{c.score}/100</span>
             </div>
             <div className="mt-1 h-2 rounded-full bg-slate-100" role="img" aria-label={`${c.label}: ${c.score} out of 100`}>
-              <div className={`h-2 rounded-full ${c.score >= 70 ? "bg-teal-600" : c.score >= 40 ? "bg-amber-500" : "bg-red-500"}`} style={{ width: `${c.score}%` }} />
+              <div className={`bar-fill h-2 rounded-full ${c.score >= 70 ? "bg-teal-600" : c.score >= 40 ? "bg-amber-500" : "bg-red-500"}`} style={{ width: `${c.score}%` }} />
             </div>
             <p className="mt-1 text-slate-600">{c.explanation}</p>
           </li>

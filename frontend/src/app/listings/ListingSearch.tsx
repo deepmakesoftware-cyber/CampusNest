@@ -232,7 +232,7 @@ export default function ListingSearch() {
 
 function ResultCard({ listing: l }: { listing: ListingCard }) {
   return (
-    <li className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+    <li className="card-hover overflow-hidden rounded-lg border border-slate-200 bg-white">
       <Link href={`/listings/${l.id}`} className="block hover:bg-slate-50">
         {l.coverImageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- photos are served by our own API

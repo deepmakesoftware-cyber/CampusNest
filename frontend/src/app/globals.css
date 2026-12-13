@@ -19,3 +19,71 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
 }
+
+/* ---------------- Interaction and motion ----------------
+   Small, consistent feedback: things react when hovered or pressed, pages fade in, score bars fill.
+   Everything here is switched off for people who ask their system for reduced motion. */
+
+a, button, input, select, textarea, summary {
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 120ms ease;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+/* Cards that lead somewhere lift slightly under the pointer. */
+.card-hover {
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+.card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px -12px rgb(15 23 42 / 0.25);
+  border-color: #5eead4; /* teal-300 */
+}
+
+/* Every page fades in (see app/template.tsx). */
+.page-enter {
+  animation: page-enter 260ms ease-out both;
+}
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Score bars fill from the left; score badges pop in. */
+.bar-fill {
+  transform-origin: left center;
+  animation: bar-fill 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes bar-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.pop-in {
+  animation: pop-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Bars and toasts that appear at the bottom of the screen slide up. */
+.slide-up {
+  animation: slide-up 240ms ease-out both;
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .card-hover:hover, button:not(:disabled):active {
+    transform: none;
+  }
+}

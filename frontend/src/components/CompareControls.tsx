@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { toast } from "@/components/Toast";
 import { useAuth } from "@/lib/auth";
 import { MAX_COMPARE, useCompareSelection } from "@/lib/compare";
 
@@ -17,7 +18,9 @@ export function CompareToggle({ listingId }: { listingId: number }) {
       type="button"
       onClick={(e) => {
         e.preventDefault(); // cards are links; don't navigate
-        toggle(listingId);
+        const result = toggle(listingId);
+        if (result?.added) toast(`Added to compare (${result.count} of ${MAX_COMPARE})`);
+        else if (result) toast("Removed from compare", "info");
       }}
       disabled={full}
       aria-pressed={selected}
@@ -43,7 +46,7 @@ export function CompareBar() {
     <>
     {/* spacer so the fixed bar never covers the end of the page */}
     <div className="h-20" aria-hidden="true" />
-    <div className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
+    <div className="slide-up fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 text-sm">
         <span className="text-slate-700">
           {ids.length} of {MAX_COMPARE} listings selected to compare

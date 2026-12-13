@@ -11,7 +11,7 @@ Legend: **Proposed** (planned) · **Implemented** (code exists) · **Tested** (a
 | FR-1 Explainable suitability score | Weighted 5-part score with reasons, hard filters, ranked recommendations | `SuitabilityScorerTest`, `RecommendationApiTest`, `PerformanceTest` |
 | FR-2 Roommate matching | Opt-in profiles, 9-factor compatibility with dealbreakers, mutual-accept contact sharing, blocking | `CompatibilityScorerTest`, `RoommateApiTest` |
 | FR-3 Listing verification and trust | Admin review state machine, owner identity check, reviews after enquiry, reports, freshness, trust score | `ListingLifecycleTest`, `ListingWorkflowTest`, `TrustApiTest` |
-| FR-4 Cost vs commute comparison | Commute model per mode, sourced fare rules, 2–4 listing comparison | `CommuteModelTest`, `FareCalculatorTest`, `ComparisonApiTest` |
+| FR-4 Cost vs commute comparison | Commute model per mode, sourced fare rules, 2–6 listing comparison | `CommuteModelTest`, `FareCalculatorTest`, `ComparisonApiTest` |
 | FR-5 Privacy and role-based access | Role URL areas, ownership checks, CSRF, rate limiting, contact hidden by default, EXIF removal | `RoleAccessTest`, `AuthFlowTest`, `LoginAttemptServiceTest`, `ImageProcessorTest`, `EngagementTest` |
 | All nine demonstration steps | One automated journey + manual click-through by the team | `FullJourneyTest`, [DEMO-SCRIPT.md](DEMO-SCRIPT.md) |
 
@@ -76,7 +76,7 @@ Remaining limitations are listed under *Known issues* below; the most visible ar
 | Flyway V5: 59 stations (OpenStreetMap), fare rules with sources (auto-rickshaw MMRTA Sep 2026; BEST May 2025); no train fares (none verifiable) | Tested | Applied locally and in test containers |
 | Fare calculation from stored rules only (metered auto, bus slabs, train pass slabs); empty → "not available" | Tested | `FareCalculatorTest` (5) |
 | Per-mode time estimates incl. local train via nearest stations; train not offered for same station / < 2 km rail / > 25 min walk | Tested | `CommuteModelTest` (6) |
-| Comparison of 2–4 listings: rent, compulsory/optional/one-time charges, deposit, distance, each mode's time + monthly cost, suggested mode, overall monthly total only when complete | Tested | `ComparisonApiTest` (4) incl. hand-checked auto fare × 44 trips |
+| Comparison of 2–6 listings (limit raised from 4 to 6 on 2026-12-13, with extra rows for score, free beds, trust, rating and amenities): rent, compulsory/optional/one-time charges, deposit, distance, each mode's time + monthly cost, suggested mode, overall monthly total only when complete | Tested | `ComparisonApiTest` (4) incl. hand-checked auto fare × 44 trips |
 | Fare rules public; admins add (source + date mandatory, shape validated) and remove | Tested | `fareRulesArePublicAndOnlyAdminsCanChangeThem` |
 | Suitability score now uses the per-mode estimates (train for long distances) | Tested | Recommendation tests unchanged and passing; demo check (Thane → local train 78 min) |
 | Frontend: "+ Compare" on search, recommendations and listing pages; shortlist bar; comparison page (mode switch, college days, cost-vs-commute chart, full table, assumptions, fare sources, OSM attribution); admin fare-rules page | Implemented | Lint, type-check, build pass; demo comparison checked through the proxy |

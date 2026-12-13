@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 import { CompareBar } from "@/components/CompareControls";
 import SiteHeader from "@/components/SiteHeader";
+import { Toaster } from "@/components/Toast";
 import { AuthProvider } from "@/lib/auth";
 import "./globals.css";
 
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Suspense fallback={null}>
             <CompareBar />
           </Suspense>
+          <Toaster />
         </AuthProvider>
       </body>
     </html>
