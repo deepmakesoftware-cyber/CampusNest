@@ -34,7 +34,7 @@ for u in /api/v1/student/profile /api/v1/student/recommendations "/api/v1/studen
          /api/v1/student/enquiries /api/v1/student/roommates/matches /api/v1/student/roommates/connections \
          "/api/v1/student/gap-stay?moveInOn=$(date -d "+10 days" +%F)" /api/v1/student/recovery/alerts \
          /api/v1/student/recovery/alternatives /api/v1/student/households/matches /api/v1/student/households/invites \
-         /api/v1/student/households/my-requests; do
+         /api/v1/student/households/my-requests /api/v1/student/agreements; do
   chk "GET $u (student)" 200 "$(code -b "$D/s" "$B$u")"
 done
 M=$(curl -s -b "$D/s" "$B/api/v1/student/roommates/matches" | grep -o '"userId":[0-9]*' | head -1 | cut -d: -f2)
@@ -50,7 +50,7 @@ chk "owner cannot use student API" 403 "$(code -b "$D/o" "$B/api/v1/student/reco
 chk "anonymous cannot use owner API" 401 "$(code "$B/api/v1/owner/listings")"
 
 for p in / /listings "/listings/$L1" /login /register /student /student/recommendations "/student/compare?ids=$L1,$L2" \
-         /student/roommates /student/roommates/households /student/roommates/simulate /student/gap-stay /student/recovery /messages /owner /admin /admin/listings /admin/reports /admin/owners /admin/fares /status; do
+         /student/roommates /student/roommates/households /student/roommates/simulate /student/agreements /student/gap-stay /student/recovery /messages /owner /admin /admin/listings /admin/reports /admin/owners /admin/fares /status; do
   chk "page $p" 200 "$(code "$B$p")"
 done
 

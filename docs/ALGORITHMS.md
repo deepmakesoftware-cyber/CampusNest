@@ -398,3 +398,31 @@ profile is unchanged.
 household member, a student with a pending request involving the student's household (either way), a member of a
 compatible household that has an open spot, or a compatible student in their matches. Blocks hide it both ways.
 
+## Roommate agreement compiler (B18, added 2026-12-20)
+
+`AgreementCompiler` writes house rules from every party's roommate profile (pure code). An agreement is for two
+connected students, or for every member of a household (then the household's rent is used).
+
+| Clause | Written from | Marked "discuss" when |
+|---|---|---|
+| Rent and bills | household rent, everyone's budget | rent unknown, or above someone's budget |
+| Quiet hours | earliest bedtime to latest wake-up (e.g. 22:00 to 08:00) | simulator sleep risk is medium or high for any pair |
+| Study time | quiet study 19:00–21:00 if anyone studies in silence; otherwise "ask for quiet before exams" | study risk medium/high |
+| Guests | at most (fewest guest evenings anyone expects + 1) a week | guests risk medium/high |
+| Cleaning | weekly rota; shared areas kept to the tidiest person's standard | cleaning risk medium/high |
+| Kitchen | separate utensils if vegetarians and meat/egg eaters share; otherwise shared | kitchen risk medium/high |
+| Smoking | smoke-free home, or smoking only outside the building | smoking risk medium/high |
+| Mornings (only if someone gets up at the same time) | 20-minute bathroom slots, order rotates weekly | never (it is the solution) |
+| Belongings, keys and safety, moving out (30 days' notice), when something bothers you | standard text | never |
+
+"Risk" is the B20 conflict simulator's category risk, taken as the worst over every pair of parties. Each clause
+stores what it was based on ("Meera J. sleeps early; Priya N. sleeps late").
+
+**Editing together.** Any party can rename, edit a clause, mark it agreed or to discuss, add their own clause
+(starts as "discuss"; at most 40 clauses) or remove one. Every change raises the agreement's revision. A change
+must name the revision it was made on; if someone else changed the agreement meanwhile, it is refused (409
+`STALE_REVISION`) and the page reloads their version, so nobody overwrites another person's change unseen.
+**Rebuild** writes the generated clauses again from current profiles (custom clauses stay) and, for a household,
+updates the parties to its current members; the page warns when members have changed. Clause text goes through the
+abusive-language filter (B13).
+

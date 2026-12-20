@@ -74,6 +74,7 @@ export default function RoommateHub() {
           <Link href="/student/roommates/households" className="rounded-md border border-teal-700 px-3 py-1.5 font-medium text-teal-800 hover:bg-teal-50">
             Households: match with a group
           </Link>
+          <Link href="/student/agreements" className="text-teal-700 underline underline-offset-4">Roommate agreements</Link>
           <Link href="/student/roommates/profile" className="text-teal-700 underline underline-offset-4">Edit my roommate profile</Link>
         </div>
       </div>
@@ -152,9 +153,14 @@ export default function RoommateHub() {
                 <div className="text-slate-600">{[c.course, c.college].filter(Boolean).join(" · ")}</div>
                 <div className="mt-2 text-slate-800">{c.email}{c.phone && ` · ${c.phone}`}</div>
                 <div className="text-xs text-slate-500">Connected {formatDate(c.connectedAt)}</div>
-                <Link href={`/student/roommates/simulate?with=${c.userId}`} className="mt-2 inline-block text-teal-700 underline underline-offset-4">
-                  Simulate a week together
-                </Link>
+                <div className="mt-2 flex flex-wrap gap-4">
+                  <Link href={`/student/roommates/simulate?with=${c.userId}`} className="text-teal-700 underline underline-offset-4">
+                    Simulate a week together
+                  </Link>
+                  <Link href="/student/agreements" className="text-teal-700 underline underline-offset-4">
+                    Write a roommate agreement
+                  </Link>
+                </div>
               </li>
             ))}
           </ul>

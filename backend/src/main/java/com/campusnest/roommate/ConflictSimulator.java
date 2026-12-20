@@ -117,7 +117,8 @@ public final class ConflictSimulator {
 
     // ---------------- the week ----------------
 
-    private static int baseBed(SleepSchedule s) {
+    /** Weekday bedtime in hours after midnight of the evening (24 = midnight, 26 = 02:00). */
+    public static int baseBed(SleepSchedule s) {
         return switch (s) {
             case EARLY -> 22;
             case REGULAR -> 24; // midnight
@@ -125,7 +126,7 @@ public final class ConflictSimulator {
         };
     }
 
-    private static int baseWake(SleepSchedule s) {
+    public static int baseWake(SleepSchedule s) {
         return switch (s) {
             case EARLY -> 6;
             case REGULAR -> 7;

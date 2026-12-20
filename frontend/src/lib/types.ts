@@ -511,6 +511,36 @@ export type Simulation = {
 };
 export type SimulationView = { other: PersonPreview; whatIfApplied: boolean; simulation: Simulation };
 
+// ---------------- Roommate agreements (B18) ----------------
+
+export type ClauseCategory =
+  | "RENT" | "QUIET_HOURS" | "STUDY" | "GUESTS" | "CLEANING" | "KITCHEN" | "SMOKING" | "MORNING"
+  | "BELONGINGS" | "SAFETY" | "MOVING_OUT" | "DISAGREEMENTS" | "CUSTOM";
+export type AgreementClause = {
+  id: number;
+  position: number;
+  category: ClauseCategory;
+  title: string;
+  text: string;
+  basis: string | null;
+  needsDiscussion: boolean;
+  edited: boolean;
+};
+export type Agreement = {
+  id: number;
+  title: string;
+  revision: number;
+  household: { id: number; name: string } | null;
+  parties: { userId: number; displayName: string }[];
+  clauses: AgreementClause[];
+  toDiscuss: number;
+  membersChanged: boolean;
+  updatedByName: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+export type AgreementSummary = { id: number; title: string; partyNames: string[]; toDiscuss: number; updatedAt: string };
+
 // ---------------- Trust: reviews, reports, verification (Phase 8) ----------------
 
 export type ReviewView = { id: number; reviewerName: string; rating: number; comment: string | null; createdAt: string; stayVerified: boolean };

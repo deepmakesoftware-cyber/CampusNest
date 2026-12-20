@@ -46,7 +46,7 @@ export function CompareBar() {
     <>
     {/* spacer so the fixed bar never covers the end of the page */}
     <div className="h-20" aria-hidden="true" />
-    <div className="slide-up fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
+    <div className="slide-up fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 px-4 py-3 shadow-lg backdrop-blur print:hidden">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 text-sm">
         <span className="text-slate-700">
           {ids.length} of {MAX_COMPARE} listings selected to compare

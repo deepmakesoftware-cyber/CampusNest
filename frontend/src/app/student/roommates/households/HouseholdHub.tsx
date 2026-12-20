@@ -466,11 +466,18 @@ function MyHousehold({ h, act, save }: { h: HouseholdView; act: Act; save: Save 
           <HouseholdFacts h={{ ...h, memberCount: h.members.length }} />
           {h.about && <p className="mt-1 text-sm text-slate-700">{h.about}</p>}
         </div>
-        {!editing && (
-          <button type="button" onClick={() => setEditing(true)} className="rounded-md border border-slate-300 px-3 py-1.5 text-sm">
-            Edit details
-          </button>
-        )}
+        <div className="flex flex-wrap gap-2 text-sm">
+          {h.members.length >= 2 && (
+            <Link href="/student/agreements" className="rounded-md border border-teal-700 px-3 py-1.5 font-medium text-teal-800 hover:bg-teal-50">
+              House agreement
+            </Link>
+          )}
+          {!editing && (
+            <button type="button" onClick={() => setEditing(true)} className="rounded-md border border-slate-300 px-3 py-1.5">
+              Edit details
+            </button>
+          )}
+        </div>
       </div>
 
       {editing && (
