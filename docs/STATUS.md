@@ -202,7 +202,7 @@ Next.js proxy — 27 checks, 0 failures.
 
 | T13 | A material edit sends a published listing back to review, which hides it from students until re-approved | Simple and safe for v1; a later version could keep the approved version live while edits are reviewed |
 | T14 | Photo files are deleted from disk before the database transaction commits; a rollback could leave a DB row without its file | Rare; move deletion to an after-commit hook if it ever happens |
-| T16 | OpenStreetMap public tiles: no SLA, light use only | Tile URL is configurable (`NEXT_PUBLIC_MAP_TILE_URL`); coordinates can always be typed manually |
+| T16 | OpenStreetMap public tiles and Nominatim address search (B8): no SLA, light use only (Nominatim: max 1 request/second, enforced by the backend) | Tile URL is configurable (`NEXT_PUBLIC_MAP_TILE_URL`); coordinates can always be typed manually |
 | T17 | Search filters run in Java over all visible listings (simple, fine for hundreds of listings) | Move filters into the SQL query if listings reach many thousands; API stays the same |
 | T18 | No unread-message counts or notifications for enquiries | Later (would need e-mail or push; must stay free) |
 | T19 | Suitability weights and commute speed assumptions are documented hypotheses, not validated | Short survey of ~20 VJTI students (planned for documentation phase) |

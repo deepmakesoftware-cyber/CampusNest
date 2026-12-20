@@ -5,7 +5,6 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import ListingDetailsView, { StatusHistory } from "@/components/ListingDetailsView";
 import ListingStatusBadge from "@/components/ListingStatusBadge";
-import LocationMap from "@/components/LocationMap";
 import { FormMessage, SelectField, SubmitButton, TextField } from "@/components/form";
 import { ApiError, api, errorMessage } from "@/lib/api";
 import {
@@ -17,7 +16,8 @@ import {
   STATUS_EXPLANATIONS,
   optionsFrom,
 } from "@/lib/listingLabels";
-import type { ChargeFrequency, ChargeType, GenderPolicy, ListingDetail, PropertyType, RoomType } from "@/lib/types";
+import type { ChargeFrequency, ChargeType, GenderPolicy, ListingDetail, Place, PropertyType, RoomType } from "@/lib/types";
+import LocationAssist from "./LocationAssist";
 
 // ---------- Form state (strings while typing; converted to numbers on save) ----------
 
@@ -195,6 +195,19 @@ export default function ListingEditor() {
   if (!listing || !form) return <p className="text-stone-600">Loading…</p>;
 
   const update = (patch: Partial<FormState>) => setForm({ ...form, ...patch });
+  // For callbacks that finish later (address lookups): always patch the latest form, never a stale copy.
+  const patchLatest = (patch: Partial<FormState>) => setForm((f) => (f ? { ...f, ...patch } : f));
+  const fillFromPlace = (place: Place, overwrite: boolean) =>
+    setForm((f) => {
+      if (!f) return f;
+      const pick = (current: string, found: string | null) => (found && (overwrite || !current.trim()) ? found : current);
+      return {
+        ...f,
+        addressLine: pick(f.addressLine, place.addressLine),
+        locality: pick(f.locality, place.locality),
+        pincode: pick(f.pincode, place.pincode),
+      };
+    });
   const canSubmit = listing.status === "DRAFT" || listing.status === "CHANGES_REQUESTED";
 
   async function save(): Promise<ListingDetail | null> {
@@ -330,18 +343,21 @@ export default function ListingEditor() {
             </div>
           </Card>
 
-          <Card title="Location" description="Click the map to mark the building, or type the coordinates.">
+          <Card title="Location" description="Search for the address, use your current location, or click the map. The address fills in from the pin.">
             <div className="space-y-4">
               <TextField label="Street address" value={form.addressLine} onChange={(v) => update({ addressLine: v })} maxLength={300} error={fieldErrors.addressLine} />
               <div className="grid gap-4 sm:grid-cols-2">
                 <TextField label="Locality" value={form.locality} onChange={(v) => update({ locality: v })} maxLength={100} hint="For example: Matunga East, Dadar West" />
                 <TextField label="PIN code" value={form.pincode} onChange={(v) => update({ pincode: v })} inputMode="numeric" maxLength={6} error={fieldErrors.pincode} />
               </div>
-              <LocationMap
+              <LocationAssist
                 latitude={num(form.latitude)}
                 longitude={num(form.longitude)}
-                onChange={(lat, lng) => update({ latitude: String(lat), longitude: String(lng) })}
-                label="Map. Click to set the property location."
+                addressLine={form.addressLine}
+                locality={form.locality}
+                pincode={form.pincode}
+                setPoint={(lat, lng) => patchLatest({ latitude: String(lat), longitude: String(lng) })}
+                fill={fillFromPlace}
               />
               <div className="grid gap-4 sm:grid-cols-2">
                 <TextField label="Latitude" value={form.latitude} onChange={(v) => update({ latitude: v })} inputMode="decimal" error={fieldErrors.latitude} />

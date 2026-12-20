@@ -34,8 +34,8 @@ Every error has the same shape. `error` is a stable code for programs; `message`
 | 404 | `*_NOT_FOUND` | Does not exist **or** is not yours |
 | 409 | `EMAIL_TAKEN`, `CONCURRENT_UPDATE`, `CONFLICT`, invalid state changes | Conflicts with current data |
 | 413 | `FILE_TOO_LARGE` | Photo over 5 MB |
-| 429 | `TOO_MANY_ATTEMPTS` | 5 failed logins (or wrong current passwords when changing it) for this email in 15 minutes |
-| 503 | — (health shows `DEGRADED`) | Database unreachable |
+| 429 | `TOO_MANY_ATTEMPTS`, `TOO_MANY_SEARCHES` (30 address lookups per person per 10 minutes) | 5 failed logins (or wrong current passwords when changing it) for this email in 15 minutes |
+| 503 | — (health shows `DEGRADED`), `GEOCODING_UNAVAILABLE` | Database unreachable; address search cannot reach OpenStreetMap |
 
 ## Examples (curl, through the frontend proxy)
 

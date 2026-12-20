@@ -702,3 +702,13 @@ export type RecoveryAlternatives = {
 };
 
 export type UrgentSendResult = { listingId: number; title: string | null; sent: boolean; enquiryId: number | null; error: string | null };
+
+/** B8: a place from address search or from the map pin (OpenStreetMap data). */
+export type Place = {
+  label: string | null;
+  addressLine: string | null;
+  locality: string | null;
+  pincode: string | null;
+  latitude: number;
+  longitude: number;
+};

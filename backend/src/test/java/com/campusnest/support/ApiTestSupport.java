@@ -28,7 +28,7 @@ import com.campusnest.auth.UserAccountRepository;
  */
 @SpringBootTest(properties = "campusnest.storage.dir=target/test-uploads")
 @AutoConfigureMockMvc
-@Import(TestcontainersConfiguration.class)
+@Import({ TestcontainersConfiguration.class, FakeServicesConfiguration.class })
 public abstract class ApiTestSupport {
 
     protected static final String PASSWORD = "correct-horse-42";
