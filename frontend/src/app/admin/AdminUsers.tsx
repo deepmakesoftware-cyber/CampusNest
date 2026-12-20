@@ -5,11 +5,14 @@ import { FormMessage } from "@/components/form";
 import { api, errorMessage } from "@/lib/api";
 import { ROLE_LABELS, type AdminUser, type Page, type Role } from "@/lib/types";
 
-const FILTERS: { value: "" | Role; label: string }[] = [
+type Filter = "" | Role | "LANGUAGE";
+
+const FILTERS: { value: Filter; label: string }[] = [
   { value: "", label: "All" },
   { value: "STUDENT", label: "Students" },
   { value: "OWNER", label: "Providers" },
   { value: "ADMIN", label: "Admins" },
+  { value: "LANGUAGE", label: "Flagged for language" },
 ];
 
 function formatDate(iso: string | null) {
@@ -17,7 +20,7 @@ function formatDate(iso: string | null) {
 }
 
 export default function AdminUsers() {
-  const [roleFilter, setRoleFilter] = useState<"" | Role>("");
+  const [roleFilter, setRoleFilter] = useState<Filter>("");
   const [page, setPage] = useState(0);
   const [data, setData] = useState<Page<AdminUser> | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +29,8 @@ export default function AdminUsers() {
 
   const load = useCallback(() => {
     const params = new URLSearchParams({ page: String(page) });
-    if (roleFilter) params.set("role", roleFilter);
+    if (roleFilter === "LANGUAGE") params.set("flagged", "language");
+    else if (roleFilter) params.set("role", roleFilter);
     api<Page<AdminUser>>(`/api/v1/admin/users?${params}`)
       .then((result) => {
         setData(result);
@@ -82,7 +86,17 @@ export default function AdminUsers() {
         {notice && <FormMessage kind="success">{notice}</FormMessage>}
       </div>
 
-      {data && data.items.length === 0 && <p className="mt-8 text-slate-600">No users match this filter.</p>}
+      {roleFilter === "LANGUAGE" && (
+        <p className="mt-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+          People whose messages, reviews, profiles or listings were refused for abusive language in the last 30 days,
+          most refusals first. The refused texts were never sent and are not stored; only where they were typed and
+          the matched word (masked) are kept. Suspend an account if the behaviour continues.
+        </p>
+      )}
+
+      {data && data.items.length === 0 && (
+        <p className="mt-8 text-slate-600">{roleFilter === "LANGUAGE" ? "No refused texts in the last 30 days." : "No users match this filter."}</p>
+      )}
 
       {data && data.items.length > 0 && (
         <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200 bg-white">
@@ -172,6 +186,15 @@ function UserRow({ user, suspending, onStartSuspend, onCancelSuspend, onSuspende
         <td className="px-4 py-3">
           <div className="font-medium text-slate-900">{user.displayName}</div>
           <div className="text-slate-500">{user.email}</div>
+          {user.language && (
+            <div
+              className={`mt-1 inline-block rounded px-1.5 py-0.5 text-xs ${user.language.count >= 3 ? "bg-red-50 text-red-800" : "bg-amber-50 text-amber-900"}`}
+              title={`Matched: ${user.language.maskedTerms.join(", ")}`}
+            >
+              {user.language.count} {user.language.count === 1 ? "text" : "texts"} refused for abusive language (30 days) ·{" "}
+              {user.language.areas.join(", ")} · last {formatDate(user.language.lastAt)}
+            </div>
+          )}
         </td>
         <td className="px-4 py-3 text-slate-700">{ROLE_LABELS[user.role]}</td>
         <td className="px-4 py-3">

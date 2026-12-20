@@ -14,6 +14,7 @@ import com.campusnest.common.error.ApiException;
 import com.campusnest.listing.Listing;
 import com.campusnest.listing.ListingRepository;
 import com.campusnest.listing.PublicListingService;
+import com.campusnest.moderation.CleanLanguage;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -140,7 +141,7 @@ public class EnquiryService {
     // shareContact is a Boolean (not boolean) so it may be left out: missing means "do not share".
     public record StartEnquiryRequest(
             @NotNull Long listingId,
-            @NotBlank @Size(max = 2000) String message,
+            @NotBlank @Size(max = 2000) @CleanLanguage(area = "message") String message,
             Boolean shareContact) {
 
         boolean sharesContact() {
@@ -148,7 +149,7 @@ public class EnquiryService {
         }
     }
 
-    public record ReplyRequest(@NotBlank @Size(max = 2000) String message, Boolean shareContact) {
+    public record ReplyRequest(@NotBlank @Size(max = 2000) @CleanLanguage(area = "message") String message, Boolean shareContact) {
 
         boolean sharesContact() {
             return Boolean.TRUE.equals(shareContact);

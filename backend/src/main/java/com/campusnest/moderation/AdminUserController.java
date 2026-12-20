@@ -26,10 +26,17 @@ public class AdminUserController {
         this.adminUsers = adminUsers;
     }
 
-    /** GET /api/v1/admin/users?role=STUDENT&page=0 (both parameters optional). */
+    /**
+     * GET /api/v1/admin/users?role=STUDENT&page=0 (both optional). With flagged=language: only users whose texts were
+     * refused for abusive language in the last 30 days, most refusals first (role is then ignored).
+     */
     @GetMapping
     public PageResponse<AdminUserView> list(@RequestParam(required = false) Role role,
+            @RequestParam(required = false) String flagged,
             @RequestParam(defaultValue = "0") int page) {
+        if ("language".equals(flagged)) {
+            return adminUsers.flaggedForLanguage(page);
+        }
         return adminUsers.list(role, page);
     }
 

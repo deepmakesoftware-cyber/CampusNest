@@ -10,6 +10,7 @@ import com.campusnest.roommate.RoommateTypes.SharingSize;
 import com.campusnest.roommate.RoommateTypes.SleepSchedule;
 import com.campusnest.roommate.RoommateTypes.Smoking;
 import com.campusnest.roommate.RoommateTypes.StudyEnvironment;
+import com.campusnest.moderation.CleanLanguage;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -37,7 +38,7 @@ public final class RoommateDtos {
             FoodPreference foodPreference,
             @NotNull SharingSize sharingSize,
             @NotNull Boolean sameGenderOnly,
-            @Size(max = 300) String about) {
+            @Size(max = 300) @CleanLanguage(area = "roommate profile") String about) {
     }
 
     public record ProfileView(boolean discoverable, int budgetMin, int budgetMax, List<String> preferredLocalities,
@@ -73,7 +74,7 @@ public final class RoommateDtos {
     public record MatchView(PersonPreview person, Result compatibility, Relationship relationship, Long requestId) {
     }
 
-    public record SendRequest(@NotNull Long toUserId, @Size(max = 500) String message) {
+    public record SendRequest(@NotNull Long toUserId, @Size(max = 500) @CleanLanguage(area = "roommate request") String message) {
     }
 
     /** direction: SENT or RECEIVED, from the viewer's point of view. */

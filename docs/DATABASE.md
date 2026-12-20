@@ -15,6 +15,7 @@ migration is added. **Never edit an applied migration — add a new one.**
 | `V7__trust_reviews_reports_verification.sql` (Phase 8) | `reviews`, `reports` (polymorphic target, partial unique index on open reports), `verification_records`; `owner_profiles.verification_requested_at` | Implemented & tested |
 | `V8__amenity_notes.sql` (B12) | `listing_amenities.note` (optional condition on an amenity answer, max 120 chars) | Implemented & tested |
 | `V9__rent_and_bills_budgets.sql` (B11) | `student_preferences.rent_budget`, `bills_budget` (optional pair: both set or both null; when set, `budget_max` = rent + bills) | Implemented & tested |
+| `V10__language_blocks.sql` (B13) | `language_blocks` (user, area, matched term, time; the refused text is not stored) | Implemented & tested |
 
 Phase 6 difference from the proposal: commute estimates are computed on request from stations + fare rules rather
 than stored in a `commute_estimates` table (they are cheap to compute and would go stale when fares change).
@@ -75,6 +76,7 @@ erDiagram
 | `student_preferences` | user_id PK/FK, budget_min, budget_max, rent_budget, bills_budget (V9), max_commute_min, room_type_ranking, must_have_amenities, nice_to_have_amenities, preferred_localities, move_in_date | check budget_min ≤ budget_max |
 | `owner_profiles` | user_id PK/FK, owner_type, business_name, verification_status, verified_at, verified_by FK | status ∈ UNVERIFIED/PENDING/VERIFIED/REJECTED |
 | `verification_records` | id PK, owner_id FK, method, outcome, notes, reviewer_id FK, created_at | No ID document images stored (D4) |
+| `language_blocks` (V10) | id PK, user_id FK (cascade), area, term, created_at | One row per text refused for abusive language; the text itself is never stored |
 | `listings` | id PK, owner_id FK, title, description, property_type, address_line, locality, city, pincode, lat, lng, gender_policy, status, nearest_station_id FK, last_confirmed_at, published_at, is_sample_data, created_at, updated_at | lat/lng required to submit; status per lifecycle |
 | `room_options` | id PK, listing_id FK, room_type, sharing_capacity, monthly_rent, security_deposit, beds_total, beds_available, availability_updated_at | check rent > 0, 0 ≤ beds_available ≤ beds_total |
 | `listing_charges` | id PK, listing_id FK, charge_type, amount, frequency, included_in_rent | frequency ∈ MONTHLY/ONE_TIME |

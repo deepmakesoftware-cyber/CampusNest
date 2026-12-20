@@ -54,6 +54,8 @@ export type AdminUser = {
   statusReason: string | null;
   createdAt: string;
   lastLoginAt: string | null;
+  /** Texts refused for abusive language in the last 30 days (B13); null when none. */
+  language: { count: number; lastAt: string; areas: string[]; maskedTerms: string[] } | null;
 };
 
 /** common.web.PageResponse */

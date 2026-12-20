@@ -12,6 +12,7 @@ import com.campusnest.common.error.ApiException;
 import com.campusnest.listing.Listing;
 import com.campusnest.listing.ListingRepository;
 import com.campusnest.listing.PublicListingService;
+import com.campusnest.moderation.CleanLanguage;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -116,7 +117,7 @@ public class ReviewService {
 
     // ---------------- DTOs ----------------
 
-    public record ReviewRequest(@NotNull @Min(1) @Max(5) Integer rating, @Size(max = 1000) String comment) {
+    public record ReviewRequest(@NotNull @Min(1) @Max(5) Integer rating, @Size(max = 1000) @CleanLanguage(area = "review") String comment) {
     }
 
     public record HideRequest(@NotBlank @Size(max = 500) String reason) {

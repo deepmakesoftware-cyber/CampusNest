@@ -234,3 +234,33 @@ time (lower is better for each). Sort by cost then minutes, sweep from cheapest 
 commute seen so far; a listing is kept only if it is quicker than every cheaper one (identical points are all kept).
 O(n log n). Used for recommendations (cost = rent + compulsory charges, time = estimated commute) and for each
 travel mode on the compare page (cost = estimated monthly total). Tests: `ParetoFrontierTest`, `ComparisonApiTest`.
+
+## Abusive-language filter (B13, added 2026-12-20)
+
+**Where:** enquiry messages and replies, reviews, the roommate "about" text and roommate request messages, listing
+titles/descriptions/charge descriptions/amenity notes, display names and business names. Each such field carries the
+`@CleanLanguage` validation annotation, so the check runs on the server before anything is saved or sent; a browser
+cannot skip it.
+
+**Word list:** `backend/src/main/resources/moderation/blocked-terms.txt`, English plus romanised and Devanagari
+Hindi/Marathi. `word` entries match only a whole word; `part` entries match inside a word. Terms that occur inside
+ordinary Indian surnames and places (Shitole, Randive, Chodankar, Bhosale, Gandhi) are whole-word only. The list
+should be reviewed by native speakers before a real launch.
+
+**Matching steps** (`LanguageFilter`):
+1. Unicode NFKC, lower-case, remove accents from Latin letters ("fück" → "fuck"). Devanagari vowel signs are kept.
+2. Split into words on spaces and separating punctuation. A leading/trailing "!" is punctuation ("shit!").
+3. Inside a word, undo look-alikes (0→o 1→i 3→e 4→a 5→s 7→t 8→b @→a $→s !→i) and drop dots, dashes and stars
+   ("f.u.c.k", "sh!t", "@ss", "a55"). Words with no letters (prices, dates) are skipped.
+4. If a letter repeats three or more times, also try it shortened to two and to one ("assss", "fuuuck"). Doubles are
+   left alone, so "bcc" and "MCC" never become "bc" / "mc".
+5. Three or more single letters in a row are joined and checked ("f u c k").
+
+**On a match:** HTTP 400 with code `INAPPROPRIATE_LANGUAGE`, a message naming the word masked ("f***") and the field
+in `fields`; nothing is saved. One `language_blocks` row records who, where and which term (in its own transaction, so
+it survives the failed request). Administrators see the 30-day count on the Users page and can filter
+"Flagged for language" (most refusals first, 3+ shown in red) and suspend the account.
+
+**Limits:** a list cannot understand context or new slang; misspellings not in the list pass. It is a first line of
+defence alongside reports and admin review, not a replacement for them.
+

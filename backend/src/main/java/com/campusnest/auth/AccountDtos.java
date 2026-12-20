@@ -1,5 +1,7 @@
 package com.campusnest.auth;
 
+import com.campusnest.moderation.CleanLanguage;
+
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -16,12 +18,12 @@ public final class AccountDtos {
     public record RegisterRequest(
             @NotBlank @Email @Size(max = 254) String email,
             @NotBlank @Size(min = 8, max = 72) String password,
-            @NotBlank @Size(min = 2, max = 60) String displayName,
+            @NotBlank @Size(min = 2, max = 60) @CleanLanguage(area = "display name") String displayName,
             @NotNull Role role) {
     }
 
     public record UpdateAccountRequest(
-            @NotBlank @Size(min = 2, max = 60) String displayName,
+            @NotBlank @Size(min = 2, max = 60) @CleanLanguage(area = "display name") String displayName,
             // Empty, or digits/spaces/hyphens with an optional leading "+", e.g. "+91 98765 43210".
             @Pattern(regexp = "^$|^\\+?[0-9][0-9 -]{6,18}$", message = "must be a valid phone number") String phone) {
     }

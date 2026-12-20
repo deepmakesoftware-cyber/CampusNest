@@ -1,0 +1,120 @@
+# Words CampusNest refuses in messages, reviews, roommate profiles, listings and display names.
+#
+# Format: one entry per line.
+#   word <term>   blocks the term only as a whole word  ("ass" blocks "ass" and "a.s.s" but not "class" or "Assam")
+#   part <term>   blocks the term anywhere inside a word ("fuck" also blocks "fuckoff", "motherfucker")
+#
+# Use "part" only when no ordinary word, name or place contains the term. Indian surnames and places matter here:
+# Shitole, Randive, Chodankar, Bhosale and Gandhi must never be blocked, so "shit", "randi", "chod", "bhos" and "gand"
+# are whole words only. Text is lower-cased and common look-alikes are undone before matching
+# (0→o 1→i 3→e 4→a 5→s 7→t 8→b @→a $→s !→i), dots/dashes/stars inside a word are ignored, and stretched letters
+# ("fuuuck", "assss") are shortened. Lines starting with # are comments.
+#
+# This list should be reviewed by native speakers of Hindi and Marathi before a real launch.
+
+# ---- English ----
+part fuck
+word fuk
+word fuq
+word fck
+word fcuk
+word wtf
+word stfu
+word shit
+word shitty
+word bullshit
+word horseshit
+word shithead
+part bitch
+word bastard
+word ass
+part asshole
+word dumbass
+word jackass
+word dick
+word dickhead
+word cunt
+word slut
+word whore
+word retard
+word faggot
+word nigger
+word nigga
+
+# ---- Hindi (romanised) ----
+part bhenchod
+part behenchod
+part bhanchod
+part bahenchod
+part madarchod
+part maderchod
+part madharchod
+part maadarchod
+part benchod
+part chutiy
+part chootiy
+word chutia
+word chootia
+word chutya
+word chootya
+word chut
+word choot
+part bhosdi
+part bhosadi
+part bhosdike
+word gandu
+word gaand
+word gand
+word gaandu
+word randi
+word harami
+word haramkhor
+word haramzada
+word haramzade
+word bhadwa
+word bhadwe
+word bhadve
+word lavda
+word lauda
+word lawda
+word lodu
+word lavde
+word lode
+word lund
+word jhatu
+word jhaatu
+word bsdk
+word bkl
+word mc
+word bc
+word mkc
+word mcbc
+
+# ---- Marathi (romanised) ----
+word zavadya
+word zhavadya
+word zavnya
+word zhavnya
+part aizhavadya
+part aighala
+part aaighala
+word bhikarchot
+word gandit
+word lavdya
+part chutmar
+
+# ---- Devanagari ----
+part चूतिया
+part चुतिया
+part मादरचोद
+part भेनचोद
+part बहनचोद
+part भोसडी
+part भोसड़ी
+part गांडू
+part रंडी
+part हरामी
+part लौडा
+part लवडा
+part झवाड्या
+part आईघाला

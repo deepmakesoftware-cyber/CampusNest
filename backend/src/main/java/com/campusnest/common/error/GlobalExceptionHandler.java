@@ -50,8 +50,17 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException ex) {
         Map<String, String> fields = new LinkedHashMap<>();
+        String language = null;
         for (FieldError error : ex.getBindingResult().getFieldErrors()) {
             fields.putIfAbsent(error.getField(), error.getDefaultMessage());
+            if (language == null && "CleanLanguage".equals(error.getCode())) {
+                language = error.getDefaultMessage();
+            }
+        }
+        // Abusive language (B13) gets its own code and message, so pages that show only the message (chat, reviews)
+        // still say why the text was refused.
+        if (language != null) {
+            return ResponseEntity.badRequest().body(new ApiError("INAPPROPRIATE_LANGUAGE", language, fields));
         }
         return ResponseEntity.badRequest()
                 .body(new ApiError("VALIDATION_FAILED", "Please correct the highlighted fields.", fields));

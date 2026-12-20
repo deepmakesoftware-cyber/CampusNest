@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.campusnest.auth.AppUserPrincipal;
 import com.campusnest.common.error.ApiException;
+import com.campusnest.moderation.CleanLanguage;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -49,7 +50,7 @@ public class OwnerProfileController {
                 .orElseThrow(() -> ApiException.notFound("PROFILE_NOT_FOUND", "Owner profile not found."));
     }
 
-    public record OwnerProfileRequest(@NotNull OwnerType ownerType, @Size(max = 120) String businessName) {
+    public record OwnerProfileRequest(@NotNull OwnerType ownerType, @Size(max = 120) @CleanLanguage(area = "business name") String businessName) {
     }
 
     public record OwnerProfileResponse(OwnerType ownerType, String businessName,

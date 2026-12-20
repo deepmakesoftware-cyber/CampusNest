@@ -12,6 +12,7 @@ import com.campusnest.listing.ListingTypes.PropertyType;
 import com.campusnest.listing.ListingTypes.RoomType;
 import com.campusnest.owner.OwnerType;
 import com.campusnest.owner.VerificationStatus;
+import com.campusnest.moderation.CleanLanguage;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
@@ -32,7 +33,7 @@ public final class ListingDtos {
 
     // ---------------- Requests ----------------
 
-    public record CreateListingRequest(@NotBlank @Size(min = 5, max = 120) String title) {
+    public record CreateListingRequest(@NotBlank @Size(min = 5, max = 120) @CleanLanguage(area = "listing") String title) {
     }
 
     /**
@@ -40,8 +41,8 @@ public final class ListingDtos {
      * added, and existing rooms missing from the list are removed. Amenities left out mean "not specified".
      */
     public record ListingRequest(
-            @NotBlank @Size(min = 5, max = 120) String title,
-            @Size(max = 4000) String description,
+            @NotBlank @Size(min = 5, max = 120) @CleanLanguage(area = "listing") String title,
+            @Size(max = 4000) @CleanLanguage(area = "listing") String description,
             @NotNull PropertyType propertyType,
             @NotNull GenderPolicy genderPolicy,
             @Size(max = 300) String addressLine,
@@ -71,7 +72,7 @@ public final class ListingDtos {
 
     public record ChargeRequest(
             @NotNull ChargeType chargeType,
-            @Size(max = 100) String description,
+            @Size(max = 100) @CleanLanguage(area = "listing") String description,
             @NotNull @Min(0) @Max(1_000_000) Integer amount,
             @NotNull ChargeFrequency frequency,
             // Boolean + @NotNull: a missing value gives a clear validation error instead of "malformed request"
@@ -79,7 +80,7 @@ public final class ListingDtos {
     }
 
     /** note: optional condition, e.g. "Hot water 6–9 am only" (blank means none). */
-    public record AmenityAnswer(@NotNull Long amenityId, @NotNull Boolean available, @Size(max = 120) String note) {
+    public record AmenityAnswer(@NotNull Long amenityId, @NotNull Boolean available, @Size(max = 120) @CleanLanguage(area = "listing") String note) {
     }
 
     /** Owner confirms or updates free beds for each room type. */
