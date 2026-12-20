@@ -31,7 +31,25 @@ public final class AgreementDtos {
     public record TitleBody(@NotNull Integer revision, @NotBlank @Size(min = 3, max = 100) @CleanLanguage(area = "agreement") String title) {
     }
 
-    public record PartyView(Long userId, String displayName) {
+    public record SignBody(@NotNull Integer revision, @NotBlank @Size(max = 100) String typedName,
+            @NotNull Boolean consent, @NotBlank @Size(min = 64, max = 64) String textHash) {
+    }
+
+    public enum Status {
+        /** Nobody has signed this version. */
+        DRAFT,
+        /** Some parties have signed this version. */
+        SIGNING,
+        /** Every party has signed this exact version. */
+        SIGNED
+    }
+
+    /** {@code signed} is false for a party who has not signed this version yet. */
+    public record PartyView(Long userId, String displayName, boolean signed) {
+    }
+
+    public record SignatureView(Long userId, String displayName, String typedName, int revision, String textHash,
+            Instant signedAt) {
     }
 
     public record ClauseView(Long id, int position, ClauseCategory category, String title, String text, String basis,
@@ -43,9 +61,11 @@ public final class AgreementDtos {
 
     public record AgreementView(Long id, String title, int revision, HouseholdRef household, List<PartyView> parties,
             List<ClauseView> clauses, int toDiscuss, boolean membersChanged, String updatedByName, Instant createdAt,
-            Instant updatedAt) {
+            Instant updatedAt, Status status, String canonicalText, String textHash, List<SignatureView> signatures,
+            boolean signedByMe, Instant signaturesClearedAt, String signaturesClearedByName) {
     }
 
-    public record AgreementSummary(Long id, String title, List<String> partyNames, int toDiscuss, Instant updatedAt) {
+    public record AgreementSummary(Long id, String title, List<String> partyNames, int toDiscuss, Status status,
+            Instant updatedAt) {
     }
 }

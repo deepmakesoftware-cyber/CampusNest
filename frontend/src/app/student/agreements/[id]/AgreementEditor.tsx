@@ -8,6 +8,7 @@ import { FormMessage, TextField } from "@/components/form";
 import { ApiError, api, errorMessage } from "@/lib/api";
 import { formatDate, formatDateTime } from "@/lib/listingLabels";
 import type { Agreement, AgreementClause } from "@/lib/types";
+import SignPanel from "./SignPanel";
 
 const BASE = "/api/v1/student/agreements";
 
@@ -103,6 +104,13 @@ export default function AgreementEditor() {
 
       {notice && <div className="print:hidden"><FormMessage kind={notice.kind}>{notice.text}</FormMessage></div>}
 
+      {a.signatures.length > 0 && (
+        <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 print:hidden">
+          {a.signatures.length} {a.signatures.length === 1 ? "person has" : "people have"} signed this version. Any change
+          below, even marking a clause to discuss, clears every signature.
+        </p>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <p className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium ${a.toDiscuss ? "bg-amber-50 text-amber-900" : "bg-green-50 text-green-800"}`}>
           <MessageSquareWarning className="size-4" aria-hidden="true" />
@@ -125,6 +133,22 @@ export default function AgreementEditor() {
       </ol>
 
       <AddClause onAdd={(title, text) => change(`${BASE}/${a.id}/clauses`, "POST", { revision: a.revision, title, text }, "Clause added. It is marked to discuss until everyone agrees.")} />
+
+      <SignPanel agreement={a}
+        onWithdraw={() => change(`${BASE}/${a.id}/withdraw-signature`, "POST", undefined, "Your signature is withdrawn.")}
+        onSign={async (typedName, textHash) => {
+          setNotice(null);
+          try {
+            setAgreement(await api<Agreement>(`${BASE}/${a.id}/sign`, { method: "POST", json: { revision: a.revision, typedName, consent: true, textHash } }));
+            setNotice({ kind: "success", text: `Signed version ${a.revision}.` });
+            return { ok: true };
+          } catch (e) {
+            if (e instanceof ApiError && (e.code === "STALE_REVISION" || e.code === "TEXT_CHANGED")) load();
+            if (e instanceof ApiError && e.code === "NAME_MISMATCH") return { ok: false, nameError: e.fields.typedName ?? e.message };
+            setNotice({ kind: "error", text: errorMessage(e) });
+            return { ok: false };
+          }
+        }} />
 
       <div className="border-t border-slate-200 pt-4 text-sm print:hidden">
         {confirm === "delete" ? (

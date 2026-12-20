@@ -189,4 +189,67 @@ class AgreementApiTest extends ApiTestSupport {
         MockHttpSession owner = registerAndLogin(Role.OWNER);
         mockMvc.perform(get(BASE).session(owner)).andExpect(status().isForbidden());
     }
+
+    private ResultActions sign(Student s, long id, long revision, String name, boolean consent, String hash) throws Exception {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("revision", revision);
+        body.put("typedName", name);
+        body.put("consent", consent);
+        body.put("textHash", hash);
+        return mockMvc.perform(post(BASE + "/" + id + "/sign").with(csrf()).session(s.session())
+                .contentType(MediaType.APPLICATION_JSON).content(JSON.writeValueAsString(body)));
+    }
+
+    @Test
+    void everyoneSignsTheExactTextAndAnyEditClearsTheSignatures() throws Exception {
+        Student asha = student("Asha Kulkarni", "EARLY", "VEG");
+        Student meera = student("Meera Joshi", "EARLY", "VEG");
+        connect(asha, meera);
+        String made = create(asha, "{\"withUserId\":" + meera.id() + "}").andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("DRAFT"))
+                .andExpect(jsonPath("$.toDiscuss").value(1)) // only the rent split: no rent is known for a pair
+                .andReturn().getResponse().getContentAsString();
+        long id = num(made, "$.id");
+        String hash1 = JsonPath.read(made, "$.textHash");
+        assertThat(hash1).isEqualTo(AgreementText.sha256(JsonPath.read(made, "$.canonicalText")));
+
+        sign(asha, id, 1, "Asha Kulkarni", true, hash1)
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.error").value("STILL_TO_DISCUSS"));
+        long rentId = num(made, "$.clauses[0].id");
+        String agreed = editClause(meera, id, rentId, 1, "Rent and bills", JsonPath.read(made, "$.clauses[0].text"), false)
+                .andExpect(jsonPath("$.toDiscuss").value(0)).andReturn().getResponse().getContentAsString();
+        String hash = JsonPath.read(agreed, "$.textHash");
+        assertThat(hash).isNotEqualTo(hash1); // a new version is a new text
+
+        sign(asha, id, 2, "Asha K", true, hash).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("NAME_MISMATCH")).andExpect(jsonPath("$.fields.typedName").exists());
+        sign(asha, id, 2, "Asha Kulkarni", false, hash).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("CONSENT_REQUIRED"));
+        sign(asha, id, 2, "Asha Kulkarni", true, hash1).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("TEXT_CHANGED"));
+        sign(asha, id, 1, "Asha Kulkarni", true, hash).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("STALE_REVISION"));
+
+        sign(asha, id, 2, "  asha kulkarni ", true, hash).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("SIGNING"))
+                .andExpect(jsonPath("$.revision").value(2)) // signing is not an edit
+                .andExpect(jsonPath("$.signedByMe").value(true))
+                .andExpect(jsonPath("$.signatures[0].typedName").value("asha kulkarni"))
+                .andExpect(jsonPath("$.signatures[0].textHash").value(hash));
+        sign(asha, id, 2, "Asha Kulkarni", true, hash).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("ALREADY_SIGNED"));
+        sign(meera, id, 2, "Meera Joshi", true, hash).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("SIGNED"))
+                .andExpect(jsonPath("$.parties[?(@.signed == false)]").isEmpty());
+        mockMvc.perform(get(BASE).session(asha.session())).andExpect(jsonPath("$[?(@.id == " + id + ")].status").value("SIGNED"));
+
+        // Any change, even marking a clause to discuss again, clears every signature.
+        editClause(meera, id, rentId, 2, "Rent and bills", JsonPath.read(made, "$.clauses[0].text"), true)
+                .andExpect(jsonPath("$.revision").value(3))
+                .andExpect(jsonPath("$.status").value("DRAFT"))
+                .andExpect(jsonPath("$.signatures.length()").value(0))
+                .andExpect(jsonPath("$.signaturesClearedByName").value("Meera Joshi"));
+        mockMvc.perform(post(BASE + "/" + id + "/withdraw-signature").with(csrf()).session(asha.session()))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.error").value("NOT_SIGNED"));
+    }
 }

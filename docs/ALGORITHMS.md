@@ -426,3 +426,29 @@ must name the revision it was made on; if someone else changed the agreement mea
 updates the parties to its current members; the page warns when members have changed. Clause text goes through the
 abusive-language filter (B13).
 
+## Agreement e-signature (B19, added 2026-12-20)
+
+An **electronic acknowledgement** between roommates, not Aadhaar eSign, not stamped or registered, and not a
+replacement for the rental agreement with the owner. The page says so next to the signing form.
+
+**What is signed.** The canonical text of the current version (`AgreementText`): the title, `Between:` the parties'
+names (sorted), `Version: N`, then each clause as `N. Heading` and its text, separated by blank lines (UTF-8, `\n`
+line ends, surrounding spaces trimmed). Its fingerprint is SHA-256 in lowercase hex. The page shows the exact text and
+recomputes the SHA-256 in the browser (Web Crypto); the sign button stays disabled unless it matches the server's.
+
+**Signing** needs all of these, or it is refused:
+1. the version being signed is the current one (`STALE_REVISION`);
+2. the consent box is ticked (`CONSENT_REQUIRED`);
+3. the typed name matches the account name, ignoring case and extra spaces (`NAME_MISMATCH`);
+4. no clause is still "to discuss" (`STILL_TO_DISCUSS`);
+5. the hash the browser sends equals the current text's hash (`TEXT_CHANGED`);
+6. the person has not signed this version already (`ALREADY_SIGNED`).
+
+The record keeps who signed, what they typed, the version, the hash and the time. Signing does not change the
+version, so others' signatures stay valid. Status: *not signed* (none), *being signed* (some), *signed by everyone*.
+
+**Any change clears every signature**: renaming, editing or removing a clause, marking one agreed or to discuss,
+adding a clause, or rebuilding. The agreement records when and whose change cleared them, and the page says so.
+Before editing a signed version, the page warns how many signatures the change will clear. A person can withdraw
+their own signature.
+

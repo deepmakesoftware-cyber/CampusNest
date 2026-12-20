@@ -63,8 +63,13 @@ export default function AgreementList() {
                     <span className="block font-semibold text-slate-900">{a.title}</span>
                     <span className="text-sm text-slate-600">{a.partyNames.join(", ")} · changed {formatDate(a.updatedAt)}</span>
                   </span>
-                  <span className={`rounded-full px-3 py-1 text-sm font-medium ${a.toDiscuss ? "bg-amber-50 text-amber-900" : "bg-green-50 text-green-800"}`}>
-                    {a.toDiscuss ? `${a.toDiscuss} to discuss` : "All agreed"}
+                  <span className="flex flex-wrap gap-2">
+                    <span className={`rounded-full px-3 py-1 text-sm font-medium ${a.toDiscuss ? "bg-amber-50 text-amber-900" : "bg-green-50 text-green-800"}`}>
+                      {a.toDiscuss ? `${a.toDiscuss} to discuss` : "All agreed"}
+                    </span>
+                    <span className={`rounded-full px-3 py-1 text-sm font-medium ${a.status === "SIGNED" ? "bg-green-50 text-green-800" : a.status === "SIGNING" ? "bg-amber-50 text-amber-900" : "bg-slate-100 text-slate-700"}`}>
+                      {a.status === "SIGNED" ? "Signed" : a.status === "SIGNING" ? "Being signed" : "Not signed"}
+                    </span>
                   </span>
                 </Link>
               </li>

@@ -21,6 +21,7 @@ import com.campusnest.agreement.AgreementDtos.AgreementView;
 import com.campusnest.agreement.AgreementDtos.ClauseBody;
 import com.campusnest.agreement.AgreementDtos.CreateBody;
 import com.campusnest.agreement.AgreementDtos.RevisionBody;
+import com.campusnest.agreement.AgreementDtos.SignBody;
 import com.campusnest.agreement.AgreementDtos.TitleBody;
 import com.campusnest.auth.AppUserPrincipal;
 
@@ -80,6 +81,17 @@ public class AgreementController {
     @PostMapping("/{id}/rebuild")
     public AgreementView rebuild(@AuthenticationPrincipal AppUserPrincipal me, @PathVariable Long id, @Valid @RequestBody RevisionBody body) {
         return service.rebuild(me.getId(), id, body.revision());
+    }
+
+    /** B19: typed name + consent + the SHA-256 of the text shown. */
+    @PostMapping("/{id}/sign")
+    public AgreementView sign(@AuthenticationPrincipal AppUserPrincipal me, @PathVariable Long id, @Valid @RequestBody SignBody body) {
+        return service.sign(me.getId(), id, body);
+    }
+
+    @PostMapping("/{id}/withdraw-signature")
+    public AgreementView withdrawSignature(@AuthenticationPrincipal AppUserPrincipal me, @PathVariable Long id) {
+        return service.withdrawSignature(me.getId(), id);
     }
 
     @DeleteMapping("/{id}")

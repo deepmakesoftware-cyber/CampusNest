@@ -69,6 +69,17 @@ public class Agreement {
     @OrderBy("position ASC")
     private List<AgreementClause> clauses = new ArrayList<>();
 
+    @OneToMany(mappedBy = "agreement", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("signedAt ASC")
+    private List<AgreementSignature> signatures = new ArrayList<>();
+
+    @Column(name = "signatures_cleared_at")
+    private Instant signaturesClearedAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "signatures_cleared_by")
+    private UserAccount signaturesClearedBy;
+
     protected Agreement() {
     }
 
@@ -83,11 +94,31 @@ public class Agreement {
         this.revision = 1;
     }
 
-    /** Every change goes through here: a new revision, so stale edits (and, later, signatures) can be detected. */
+    /**
+     * Every change goes through here: a new revision, so stale edits can be detected, and every signature is
+     * cleared (B19): a signature covers one exact text only.
+     */
     void touch(UserAccount by) {
         this.revision++;
         this.updatedBy = by;
         this.updatedAt = Instant.now();
+        if (!signatures.isEmpty()) {
+            signatures.clear();
+            this.signaturesClearedAt = updatedAt;
+            this.signaturesClearedBy = by;
+        }
+    }
+
+    void sign(UserAccount user, String typedName, String textHash) {
+        signatures.add(new AgreementSignature(this, user, revision, typedName, textHash));
+    }
+
+    boolean withdrawSignature(Long userId) {
+        return signatures.removeIf(s -> s.getUser().getId().equals(userId));
+    }
+
+    boolean signedBy(Long userId) {
+        return signatures.stream().anyMatch(s -> s.getUser().getId().equals(userId));
     }
 
     /** Replaces the generated clauses; clauses the parties added themselves stay, after them. */
@@ -162,5 +193,17 @@ public class Agreement {
 
     public List<AgreementClause> getClauses() {
         return clauses;
+    }
+
+    public List<AgreementSignature> getSignatures() {
+        return signatures;
+    }
+
+    public Instant getSignaturesClearedAt() {
+        return signaturesClearedAt;
+    }
+
+    public UserAccount getSignaturesClearedBy() {
+        return signaturesClearedBy;
     }
 }

@@ -531,15 +531,26 @@ export type Agreement = {
   title: string;
   revision: number;
   household: { id: number; name: string } | null;
-  parties: { userId: number; displayName: string }[];
+  parties: { userId: number; displayName: string; signed: boolean }[];
   clauses: AgreementClause[];
   toDiscuss: number;
   membersChanged: boolean;
   updatedByName: string | null;
   createdAt: string;
   updatedAt: string;
+  // B19 e-signature
+  status: AgreementStatus;
+  /** The exact text that is signed; textHash is its SHA-256 (hex). */
+  canonicalText: string;
+  textHash: string;
+  signatures: AgreementSignature[];
+  signedByMe: boolean;
+  signaturesClearedAt: string | null;
+  signaturesClearedByName: string | null;
 };
-export type AgreementSummary = { id: number; title: string; partyNames: string[]; toDiscuss: number; updatedAt: string };
+export type AgreementStatus = "DRAFT" | "SIGNING" | "SIGNED";
+export type AgreementSignature = { userId: number; displayName: string; typedName: string; revision: number; textHash: string; signedAt: string };
+export type AgreementSummary = { id: number; title: string; partyNames: string[]; toDiscuss: number; status: AgreementStatus; updatedAt: string };
 
 // ---------------- Trust: reviews, reports, verification (Phase 8) ----------------
 
