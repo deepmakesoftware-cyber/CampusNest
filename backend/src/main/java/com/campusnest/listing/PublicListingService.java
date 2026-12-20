@@ -152,7 +152,12 @@ public class PublicListingService {
                 l.totalBedsAvailable(), l.getLatitude(), l.getLongitude(), distance, cover,
                 freshness(l.getLastConfirmedAt()), l.getLastConfirmedAt(),
                 verification.getOrDefault(l.getOwner().getId(), VerificationStatus.UNVERIFIED),
-                l.isSampleData()));
+                l.isSampleData(),
+                l.amenityAnswers().stream()
+                        .filter(a -> !a.isAvailable() && a.getAmenity().isCore())
+                        .sorted(Comparator.comparingInt((ListingAmenity a) -> a.getAmenity().getSortOrder()))
+                        .map(a -> a.getAmenity().getName())
+                        .toList()));
     }
 
     private Map<Long, VerificationStatus> ownerVerification(List<Listing> visible) {

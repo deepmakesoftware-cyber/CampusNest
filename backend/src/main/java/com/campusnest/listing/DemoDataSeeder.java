@@ -124,6 +124,12 @@ public class DemoDataSeeder implements ApplicationRunner {
             Set<String> yes, Color colour) {
     }
 
+    /** A few sample conditions on amenities ("title/CODE" -> note), to show amenity exceptions. */
+    private static final Map<String, String> SAMPLE_NOTES = Map.of(
+            "Green Nest PG/HOT_WATER", "Geyser 6–9 am and 7–10 pm only",
+            "Green Nest PG/MEALS", "Breakfast and dinner; no lunch on weekdays",
+            "Sion Student Residency/WIFI", "In the common room only");
+
     private static final Set<String> CORE = Set.of("WIFI", "MEALS", "AC", "ATTACHED_BATHROOM", "HOT_WATER", "LAUNDRY",
             "SECURITY", "POWER_BACKUP");
 
@@ -259,7 +265,7 @@ public class DemoDataSeeder implements ApplicationRunner {
             for (Amenity a : amenityByCode.values()) {
                 boolean yes = s.yes().contains(a.getCode());
                 if (yes || CORE.contains(a.getCode())) {
-                    l.amenityAnswers().add(new ListingAmenity(l, a, yes));
+                    l.amenityAnswers().add(new ListingAmenity(l, a, yes, yes ? SAMPLE_NOTES.get(s.title() + "/" + a.getCode()) : null));
                 }
             }
             byte[] photo = samplePhoto(s.title(), s.locality(), s.colour());

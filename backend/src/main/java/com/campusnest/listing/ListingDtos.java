@@ -78,7 +78,8 @@ public final class ListingDtos {
             @NotNull Boolean mandatory) {
     }
 
-    public record AmenityAnswer(@NotNull Long amenityId, @NotNull Boolean available) {
+    /** note: optional condition, e.g. "Hot water 6–9 am only" (blank means none). */
+    public record AmenityAnswer(@NotNull Long amenityId, @NotNull Boolean available, @Size(max = 120) String note) {
     }
 
     /** Owner confirms or updates free beds for each room type. */
@@ -131,7 +132,7 @@ public final class ListingDtos {
     }
 
     /** One entry per amenity in the catalogue; available is null when the owner has not answered. */
-    public record AmenityView(Long amenityId, String code, String name, boolean core, Boolean available) {
+    public record AmenityView(Long amenityId, String code, String name, boolean core, Boolean available, String note) {
     }
 
     public record ImageView(Long id, String url, int width, int height) {

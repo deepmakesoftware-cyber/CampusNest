@@ -347,9 +347,15 @@ export default function CompareView() {
                 {items.map((i) => {
                   const d = extra(i)?.detail;
                   if (!d) return <Loading key={i.listingId} />;
-                  const answer = d.amenities.find((a) => a.code === amenity.code)?.available ?? null;
+                  const found = d.amenities.find((a) => a.code === amenity.code);
+                  const answer = found?.available ?? null;
                   return answer === true
-                    ? <span key={i.listingId} className="font-medium text-teal-700">✓ Yes</span>
+                    ? (
+                        <span key={i.listingId}>
+                          <span className="font-medium text-teal-700">✓ Yes</span>
+                          {found?.note && <span className="block text-xs text-amber-800">{found.note}</span>}
+                        </span>
+                      )
                     : answer === false
                       ? <span key={i.listingId} className="text-slate-500">✗ No</span>
                       : <span key={i.listingId} className="text-slate-400">Not specified</span>;

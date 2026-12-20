@@ -31,8 +31,8 @@ public class ListingViewMapper {
 
     public ListingDetail toDetail(Listing l) {
         List<Amenity> catalogue = amenities.findAllByOrderBySortOrderAsc();
-        Map<Long, Boolean> answers = l.amenityAnswers().stream()
-                .collect(Collectors.toMap(a -> a.getAmenity().getId(), ListingAmenity::isAvailable));
+        Map<Long, ListingAmenity> answers = l.amenityAnswers().stream()
+                .collect(Collectors.toMap(a -> a.getAmenity().getId(), Function.identity()));
 
         return new ListingDetail(
                 l.getId(), l.getTitle(), l.getDescription(), l.getPropertyType(), l.getGenderPolicy(),
@@ -42,8 +42,11 @@ public class ListingViewMapper {
                 l.rooms().stream().map(ListingViewMapper::toRoomView).toList(),
                 l.charges().stream().map(c -> new ChargeView(c.getChargeType(), c.getDescription(), c.getAmount(),
                         c.getFrequency(), c.isMandatory())).toList(),
-                catalogue.stream().map(a -> new AmenityView(a.getId(), a.getCode(), a.getName(), a.isCore(),
-                        answers.get(a.getId()))).toList(),
+                catalogue.stream().map(a -> {
+                    ListingAmenity answer = answers.get(a.getId());
+                    return new AmenityView(a.getId(), a.getCode(), a.getName(), a.isCore(),
+                            answer == null ? null : answer.isAvailable(), answer == null ? null : answer.getNote());
+                }).toList(),
                 l.imageList().stream().map(ListingViewMapper::toImageView).toList(),
                 List.copyOf(SubmissionChecklist.missingItems(l, catalogue).values()),
                 ListingLifecycle.isOwnerEditable(l.getStatus()),

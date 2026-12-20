@@ -260,6 +260,9 @@ function ResultCard({ listing: l }: { listing: ListingCard }) {
             from {formatRupees(l.fromRent)}<span className="text-sm font-normal text-slate-500">/month</span>
           </p>
           <p className="text-sm text-slate-600">{l.bedsAvailable > 0 ? `${l.bedsAvailable} bed${l.bedsAvailable === 1 ? "" : "s"} free` : "Currently full"}</p>
+          {l.notAvailable.length > 0 && (
+            <p className="text-sm text-amber-800">Not available: {l.notAvailable.join(", ")}</p>
+          )}
           <FreshnessNote freshness={l.freshness} />
         </div>
       </Link>

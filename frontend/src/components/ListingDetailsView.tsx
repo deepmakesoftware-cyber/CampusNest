@@ -104,13 +104,27 @@ export default function ListingDetailsView({ listing, hideTitle = false }: { lis
 
       <section>
         <h3 className="font-semibold text-slate-900">Amenities</h3>
+        {(() => {
+          const missing = listing.amenities.filter((a) => a.core && a.available === false);
+          const conditional = listing.amenities.filter((a) => a.available === true && a.note);
+          if (missing.length === 0 && conditional.length === 0) return null;
+          return (
+            <div className="mt-2 space-y-1 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              {missing.length > 0 && <p><b>Not available here:</b> {missing.map((a) => a.name).join(", ")}.</p>}
+              {conditional.length > 0 && <p><b>With conditions:</b> {conditional.map((a) => `${a.name} (${a.note})`).join("; ")}.</p>}
+            </div>
+          );
+        })()}
         <ul className="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
           {listing.amenities.map((a) => (
-            <li key={a.amenityId} className="flex justify-between gap-3 border-b border-slate-100 py-1">
-              <span className="text-slate-700">{a.name}</span>
-              <span className={a.available === true ? "text-green-700" : a.available === false ? "text-slate-500" : "text-amber-700"}>
-                {a.available === true ? "Yes" : a.available === false ? "No" : "Not specified"}
-              </span>
+            <li key={a.amenityId} className="border-b border-slate-100 py-1">
+              <div className="flex justify-between gap-3">
+                <span className="text-slate-700">{a.name}</span>
+                <span className={a.available === true ? (a.note ? "text-amber-700" : "text-green-700") : a.available === false ? "text-slate-500" : "text-amber-700"}>
+                  {a.available === true ? (a.note ? "Yes, with a condition" : "Yes") : a.available === false ? "No" : "Not specified"}
+                </span>
+              </div>
+              {a.note && <p className="text-xs text-slate-500">{a.note}</p>}
             </li>
           ))}
         </ul>

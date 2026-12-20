@@ -252,25 +252,32 @@ public class OwnerListingService {
      */
     private boolean applyAmenityAnswers(Listing listing, List<AmenityAnswer> requested) {
         Map<Long, Amenity> catalogue = mapper.amenityCatalogue();
-        Map<Long, Boolean> wanted = new HashMap<>();
+        Map<Long, Answer> wanted = new HashMap<>();
         for (AmenityAnswer a : requested) {
             if (!catalogue.containsKey(a.amenityId())) {
                 throw ApiException.badRequest("UNKNOWN_AMENITY", "One of the amenities does not exist.");
             }
-            wanted.put(a.amenityId(), a.available());
+            String note = a.note() == null || a.note().isBlank() ? null : a.note().strip();
+            wanted.put(a.amenityId(), new Answer(a.available(), note));
         }
-        Map<Long, Boolean> before = listing.amenityAnswers().stream()
-                .collect(Collectors.toMap(a -> a.getAmenity().getId(), ListingAmenity::isAvailable));
+        Map<Long, Answer> before = listing.amenityAnswers().stream()
+                .collect(Collectors.toMap(a -> a.getAmenity().getId(), a -> new Answer(a.isAvailable(), a.getNote())));
 
         listing.amenityAnswers().removeIf(a -> !wanted.containsKey(a.getAmenity().getId()));
         for (ListingAmenity answer : listing.amenityAnswers()) {
-            answer.setAvailable(wanted.get(answer.getAmenity().getId()));
+            Answer w = wanted.get(answer.getAmenity().getId());
+            answer.setAvailable(w.available());
+            answer.setNote(w.note());
         }
-        for (Map.Entry<Long, Boolean> entry : wanted.entrySet()) {
+        for (Map.Entry<Long, Answer> entry : wanted.entrySet()) {
             if (!before.containsKey(entry.getKey())) {
-                listing.amenityAnswers().add(new ListingAmenity(listing, catalogue.get(entry.getKey()), entry.getValue()));
+                listing.amenityAnswers().add(new ListingAmenity(listing, catalogue.get(entry.getKey()),
+                        entry.getValue().available(), entry.getValue().note()));
             }
         }
         return !before.equals(wanted);
+    }
+
+    private record Answer(boolean available, String note) {
     }
 }

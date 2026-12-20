@@ -33,6 +33,10 @@ public class ListingAmenity {
     @Column(nullable = false)
     private boolean available;
 
+    /** Optional condition the owner adds, e.g. "only 6–9 am". */
+    @Column(length = 120)
+    private String note;
+
     protected ListingAmenity() {
     }
 
@@ -42,8 +46,21 @@ public class ListingAmenity {
         this.available = available;
     }
 
+    ListingAmenity(Listing listing, Amenity amenity, boolean available, String note) {
+        this(listing, amenity, available);
+        this.note = note;
+    }
+
     void setAvailable(boolean available) {
         this.available = available;
+    }
+
+    void setNote(String note) {
+        this.note = note;
+    }
+
+    public String getNote() {
+        return note;
     }
 
     public Amenity getAmenity() {

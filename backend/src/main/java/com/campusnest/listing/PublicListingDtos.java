@@ -76,7 +76,9 @@ public final class PublicListingDtos {
             Freshness freshness,
             Instant lastConfirmedAt,
             VerificationStatus ownerVerification,
-            boolean sampleData) {
+            boolean sampleData,
+            /** Main (core) amenities the owner confirmed are NOT available, e.g. ["Air conditioning"]. */
+            List<String> notAvailable) {
     }
 
     public record OwnerPublic(String displayName, OwnerType ownerType, String businessName,

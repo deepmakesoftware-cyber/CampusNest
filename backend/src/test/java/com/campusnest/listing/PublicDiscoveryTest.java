@@ -1,6 +1,7 @@
 package com.campusnest.listing;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -10,6 +11,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -114,6 +117,40 @@ class PublicDiscoveryTest extends ListingTestSupport {
                 .andExpect(status().isOk());
         expectCount(1, "q", token);
         expectCount(0, "q", token, "availableOnly", "true");
+    }
+
+    @Test
+    void amenityExceptionsAreShownToStudents() throws Exception {
+        MockHttpSession owner = registerAndLogin(Role.OWNER);
+        MockHttpSession admin = createAdminAndLogin();
+        String token = token();
+        long hotWater = amenities.findAllByOrderBySortOrderAsc().stream()
+                .filter(a -> a.getCode().equals("HOT_WATER")).findFirst().orElseThrow().getId();
+        long wifi = amenities.findAllByOrderBySortOrderAsc().stream()
+                .filter(a -> a.getCode().equals("WIFI")).findFirst().orElseThrow().getId();
+        // completeListing() answers every core amenity, with AC = no. Add a condition to hot water, and a blank one to Wi-Fi.
+        long id = publishedWithToken(owner, admin, token, l -> {
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> answers = (List<Map<String, Object>>) l.get("amenities");
+            l.put("amenities", answers.stream().map(a -> {
+                Map<String, Object> copy = new HashMap<>(a);
+                if (((Number) a.get("amenityId")).longValue() == hotWater) copy.put("note", "  Geyser 6–9 am only ");
+                if (((Number) a.get("amenityId")).longValue() == wifi) copy.put("note", "   ");
+                return copy;
+            }).toList());
+        });
+
+        mockMvc.perform(get(SEARCH).param("q", token))
+                .andExpect(jsonPath("$.items[0].notAvailable", hasSize(1)))
+                .andExpect(jsonPath("$.items[0].notAvailable[0]").value("Air conditioning"));
+        mockMvc.perform(get(SEARCH + "/" + id))
+                .andExpect(jsonPath("$.amenities[?(@.code == 'HOT_WATER')].note").value("Geyser 6–9 am only"))
+                .andExpect(jsonPath("$.amenities[?(@.code == 'WIFI')].note").value(contains((Object) null)));
+
+        // Notes longer than 120 characters are rejected.
+        Map<String, Object> tooLong = completeListing();
+        tooLong.put("amenities", List.of(Map.of("amenityId", hotWater, "available", true, "note", "x".repeat(121))));
+        putListing(owner, createDraft(owner), tooLong).andExpect(status().isBadRequest());
     }
 
     @Test

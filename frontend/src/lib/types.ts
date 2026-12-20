@@ -101,7 +101,8 @@ export type ChargeView = {
 };
 
 /** available: null = the owner has not said. */
-export type AmenityView = { amenityId: number; code: string; name: string; core: boolean; available: boolean | null };
+/** note: the owner's condition on this answer, e.g. "Geyser 6–9 am only" (null when none). */
+export type AmenityView = { amenityId: number; code: string; name: string; core: boolean; available: boolean | null; note: string | null };
 export type ImageView = { id: number; url: string; width: number; height: number };
 export type StatusChangeView = {
   fromStatus: ListingStatus | null;
@@ -200,6 +201,8 @@ export type ListingCard = {
   distanceKm: number | null;
   coverImageUrl: string | null;
   freshness: Freshness;
+  /** Main amenities the owner confirmed are not available. */
+  notAvailable: string[];
   lastConfirmedAt: string | null;
   ownerVerification: VerificationStatus;
   sampleData: boolean;

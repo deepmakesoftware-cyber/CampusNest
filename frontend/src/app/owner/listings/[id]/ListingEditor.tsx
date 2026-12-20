@@ -56,6 +56,8 @@ type FormState = {
   rooms: RoomForm[];
   charges: ChargeForm[];
   amenities: Record<number, Answer>;
+  /** Optional condition per amenity, e.g. "6–9 am only". */
+  amenityNotes: Record<number, string>;
 };
 
 const newKey = () => crypto.randomUUID();
@@ -94,6 +96,7 @@ function toForm(l: ListingDetail): FormState {
     amenities: Object.fromEntries(
       l.amenities.map((a) => [a.amenityId, a.available === null ? "unknown" : a.available ? "yes" : "no"]),
     ),
+    amenityNotes: Object.fromEntries(l.amenities.map((a) => [a.amenityId, a.note ?? ""])),
   };
 }
 
@@ -126,7 +129,11 @@ function toRequest(f: FormState) {
     })),
     amenities: Object.entries(f.amenities)
       .filter(([, answer]) => answer !== "unknown")
-      .map(([amenityId, answer]) => ({ amenityId: Number(amenityId), available: answer === "yes" })),
+      .map(([amenityId, answer]) => ({
+        amenityId: Number(amenityId),
+        available: answer === "yes",
+        note: (f.amenityNotes[Number(amenityId)] ?? "").trim() || null,
+      })),
   };
 }
 
@@ -393,11 +400,12 @@ export default function ListingEditor() {
             </div>
           </Card>
 
-          <Card title="Amenities" description="Items marked * must be answered before you can submit.">
+          <Card title="Amenities" description="Items marked * must be answered before you can submit. Add a condition if an answer is only partly true, e.g. hot water only in the morning.">
             <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
               {listing.amenities.map((a) => (
-                <fieldset key={a.amenityId} className="flex items-center justify-between gap-3 border-b border-slate-100 pb-2">
+                <fieldset key={a.amenityId} className="border-b border-slate-100 pb-2">
                   <legend className="sr-only">{a.name}</legend>
+                  <div className="flex items-center justify-between gap-3">
                   <span aria-hidden="true" className="text-sm text-slate-800">{a.name}{a.core && " *"}</span>
                   <div className="flex gap-1 text-xs">
                     {(["yes", "no", "unknown"] as Answer[]).map((answer) => {
@@ -417,6 +425,18 @@ export default function ListingEditor() {
                       );
                     })}
                   </div>
+                  </div>
+                  {(form.amenities[a.amenityId] ?? "unknown") !== "unknown" && (
+                    <input
+                      id={`amenity-note-${a.amenityId}`}
+                      aria-label={`Condition for ${a.name} (optional)`}
+                      value={form.amenityNotes[a.amenityId] ?? ""}
+                      onChange={(e) => update({ amenityNotes: { ...form.amenityNotes, [a.amenityId]: e.target.value } })}
+                      maxLength={120}
+                      placeholder={form.amenities[a.amenityId] === "yes" ? "Condition (optional), e.g. 6–9 am only" : "Note (optional), e.g. coming in January"}
+                      className="mt-2 w-full rounded-md border border-slate-300 px-2 py-1 text-sm"
+                    />
+                  )}
                 </fieldset>
               ))}
             </div>
