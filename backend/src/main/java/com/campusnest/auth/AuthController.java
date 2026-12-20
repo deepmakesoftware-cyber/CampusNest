@@ -10,10 +10,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.campusnest.auth.AccountDtos.ChangePasswordRequest;
 import com.campusnest.auth.AccountDtos.RegisterRequest;
 import com.campusnest.auth.AccountDtos.UpdateAccountRequest;
 import com.campusnest.auth.AccountDtos.UserResponse;
 
+import com.campusnest.common.security.SessionTimes;
+
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 /**
@@ -57,5 +61,16 @@ public class AuthController {
     public UserResponse updateMe(@AuthenticationPrincipal AppUserPrincipal me,
             @Valid @RequestBody UpdateAccountRequest request) {
         return accounts.updateContactDetails(me.getId(), request);
+    }
+
+    /**
+     * Change password. Ends every other session of this account; this browser stays logged in
+     * because its session is re-stamped as authenticated after the change.
+     */
+    @PutMapping("/api/v1/users/me/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changePassword(@AuthenticationPrincipal AppUserPrincipal me,
+            @Valid @RequestBody ChangePasswordRequest request, HttpServletRequest http) {
+        SessionTimes.markAuthenticated(http.getSession(), accounts.changePassword(me.getId(), request));
     }
 }

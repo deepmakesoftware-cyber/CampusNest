@@ -28,6 +28,11 @@ public final class AccountDtos {
             @Pattern(regexp = "^$|^\\+?[0-9][0-9 -]{6,18}$", message = "must be a valid phone number") String phone) {
     }
 
+    public record ChangePasswordRequest(
+            @NotBlank String currentPassword,
+            @NotBlank @Size(min = 8, max = 72) String newPassword) {
+    }
+
     /** What the frontend learns about the logged-in user. Never contains the password hash. */
     public record UserResponse(Long id, String email, String displayName, String phone, Role role) {
 

@@ -21,6 +21,7 @@ migration is added. **Never edit an applied migration — add a new one.**
 | `V13__households.sql` (B17) | `households` (name, area, rent per person, open spots 0–5), `household_members` (a student is in at most one), `household_requests` (INVITE or JOIN; one pending per household and student), `household_votes` (one per member per join request) | Implemented & tested |
 | `V14__agreements.sql` (B18) | `agreements` (pair or household, title, revision), `agreement_parties`, `agreement_clauses` (category, text, basis, needs_discussion, edited); one agreement per household | Implemented & tested |
 | `V15__agreement_signatures.sql` (B19) | `agreement_signatures` (agreement, user, revision, typed name, SHA-256 `text_hash`, signed_at; one per person); `agreements.signatures_cleared_at` / `_by` | Implemented & tested |
+| `V16__credentials_changed_at.sql` (B2/B3) | `users.credentials_changed_at`: when the password last changed; sessions that logged in earlier are ended | Implemented & tested |
 
 Phase 6 difference from the proposal: commute estimates are computed on request from stations + fare rules rather
 than stored in a `commute_estimates` table (they are cheap to compute and would go stale when fares change).

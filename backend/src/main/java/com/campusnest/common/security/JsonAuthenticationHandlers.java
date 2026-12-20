@@ -1,6 +1,7 @@
 package com.campusnest.common.security;
 
 import java.io.IOException;
+import java.time.Instant;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.DisabledException;
@@ -45,6 +46,7 @@ public class JsonAuthenticationHandlers
             Authentication authentication) throws IOException {
         AppUserPrincipal principal = (AppUserPrincipal) authentication.getPrincipal();
         loginAttempts.reset(principal.getUsername());
+        SessionTimes.markAuthenticated(request.getSession(), Instant.now());
         json.write(response, HttpStatus.OK.value(), accounts.recordSuccessfulLogin(principal.getId()));
     }
 

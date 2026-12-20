@@ -184,4 +184,70 @@ class AuthFlowTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.displayName").value("Asha P."))
                 .andExpect(jsonPath("$.phone").value("+91 98765 43210"));
     }
+
+    // ---------- Change password (B2) ----------
+
+    private static String passwordJson(String current, String next) {
+        return "{\"currentPassword\":\"" + current + "\",\"newPassword\":\"" + next + "\"}";
+    }
+
+    @Test
+    void changingPasswordKeepsThisSessionAndEndsOthers() throws Exception {
+        String email = uniqueEmail();
+        register(email, Role.STUDENT);
+        MockHttpSession here = login(email, PASSWORD);
+        MockHttpSession elsewhere = login(email, PASSWORD);
+
+        mockMvc.perform(put("/api/v1/users/me/password").with(csrf()).session(here)
+                        .contentType(MediaType.APPLICATION_JSON).content(passwordJson(PASSWORD, "a-brand-new-pass-7")))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/v1/auth/me").session(here)).andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/auth/me").session(elsewhere))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error").value("SESSION_ENDED"));
+
+        assertThat(attemptLogin(email, PASSWORD).getResponse().getStatus()).isEqualTo(401);
+        MockHttpSession fresh = login(email, "a-brand-new-pass-7");
+        mockMvc.perform(get("/api/v1/auth/me").session(fresh)).andExpect(status().isOk());
+        assertThat(users.findByEmail(email).orElseThrow().getCredentialsChangedAt()).isNotNull();
+    }
+
+    @Test
+    void changingPasswordNeedsTheCurrentOneAndANewOne() throws Exception {
+        String email = uniqueEmail();
+        register(email, Role.OWNER);
+        MockHttpSession session = login(email, PASSWORD);
+
+        mockMvc.perform(put("/api/v1/users/me/password").with(csrf()).session(session)
+                        .contentType(MediaType.APPLICATION_JSON).content(passwordJson("not-my-password", "another-pass-99")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("WRONG_PASSWORD"))
+                .andExpect(jsonPath("$.fields.currentPassword").exists());
+        mockMvc.perform(put("/api/v1/users/me/password").with(csrf()).session(session)
+                        .contentType(MediaType.APPLICATION_JSON).content(passwordJson(PASSWORD, PASSWORD)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("SAME_PASSWORD"));
+        mockMvc.perform(put("/api/v1/users/me/password").with(csrf()).session(session)
+                        .contentType(MediaType.APPLICATION_JSON).content(passwordJson(PASSWORD, "short")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.newPassword").exists());
+        // Still the old password: nothing changed.
+        assertThat(attemptLogin(email, PASSWORD).getResponse().getStatus()).isEqualTo(200);
+    }
+
+    @Test
+    void wrongCurrentPasswordsCountTowardsTheLockout() throws Exception {
+        String email = uniqueEmail();
+        register(email, Role.STUDENT);
+        MockHttpSession session = login(email, PASSWORD);
+        for (int i = 0; i < 5; i++) {
+            mockMvc.perform(put("/api/v1/users/me/password").with(csrf()).session(session)
+                            .contentType(MediaType.APPLICATION_JSON).content(passwordJson("guess-number-" + i, "another-pass-99")))
+                    .andExpect(status().isBadRequest());
+        }
+        mockMvc.perform(put("/api/v1/users/me/password").with(csrf()).session(session)
+                        .contentType(MediaType.APPLICATION_JSON).content(passwordJson(PASSWORD, "another-pass-99")))
+                .andExpect(status().isTooManyRequests());
+    }
 }

@@ -1,15 +1,19 @@
 package com.campusnest.auth;
 
 import java.time.Instant;
+import java.util.Map;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.campusnest.auth.AccountDtos.ChangePasswordRequest;
 import com.campusnest.auth.AccountDtos.RegisterRequest;
 import com.campusnest.auth.AccountDtos.UpdateAccountRequest;
 import com.campusnest.auth.AccountDtos.UserResponse;
 import com.campusnest.common.error.ApiException;
+import com.campusnest.common.security.LoginAttemptService;
 import com.campusnest.owner.OwnerProfile;
 import com.campusnest.owner.OwnerProfileRepository;
 import com.campusnest.student.StudentProfile;
@@ -22,13 +26,15 @@ public class AccountService {
     private final StudentProfileRepository studentProfiles;
     private final OwnerProfileRepository ownerProfiles;
     private final PasswordEncoder passwordEncoder;
+    private final LoginAttemptService loginAttempts;
 
     public AccountService(UserAccountRepository users, StudentProfileRepository studentProfiles,
-            OwnerProfileRepository ownerProfiles, PasswordEncoder passwordEncoder) {
+            OwnerProfileRepository ownerProfiles, PasswordEncoder passwordEncoder, LoginAttemptService loginAttempts) {
         this.users = users;
         this.studentProfiles = studentProfiles;
         this.ownerProfiles = ownerProfiles;
         this.passwordEncoder = passwordEncoder;
+        this.loginAttempts = loginAttempts;
     }
 
     /**
@@ -74,6 +80,33 @@ public class AccountService {
         UserAccount user = load(userId);
         user.updateContactDetails(request.displayName(), request.phone());
         return UserResponse.from(user);
+    }
+
+    /**
+     * Change password while logged in. The current password must be given, so someone using a
+     * session left open on a shared computer cannot take over the account. Wrong current passwords
+     * count towards the same lock-out as wrong logins. Every other session is ended afterwards.
+     */
+    @Transactional
+    public Instant changePassword(Long userId, ChangePasswordRequest request) {
+        UserAccount user = load(userId);
+        if (loginAttempts.isBlocked(user.getEmail())) {
+            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_ATTEMPTS",
+                    "Too many wrong passwords. Please wait 15 minutes and try again.");
+        }
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
+            loginAttempts.recordFailure(user.getEmail());
+            throw new ApiException(HttpStatus.BAD_REQUEST, "WRONG_PASSWORD", "Your current password is not correct.",
+                    Map.of("currentPassword", "is not your current password"));
+        }
+        if (passwordEncoder.matches(request.newPassword(), user.getPasswordHash())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "SAME_PASSWORD", "Choose a password you are not using now.",
+                    Map.of("newPassword", "must be different from your current password"));
+        }
+        loginAttempts.reset(user.getEmail());
+        Instant now = Instant.now();
+        user.changePassword(passwordEncoder.encode(request.newPassword()), now);
+        return now;
     }
 
     private UserAccount load(Long userId) {

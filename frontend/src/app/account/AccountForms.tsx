@@ -15,6 +15,7 @@ export default function AccountForms() {
   return (
     <div className="mt-6 space-y-8">
       <AccountDetailsForm user={user} />
+      <ChangePasswordForm />
       {user.role === "STUDENT" && <StudentProfileForm />}
       {user.role === "OWNER" && <OwnerProfileForm />}
     </div>
@@ -89,6 +90,52 @@ function AccountDetailsForm({ user }: { user: CurrentUser }) {
         />
         {save.message && <FormMessage kind={save.message.kind}>{save.message.text}</FormMessage>}
         <SubmitButton pending={save.pending}>Save details</SubmitButton>
+      </form>
+    </Section>
+  );
+}
+
+/** B2: change password while logged in. Other devices are logged out; this one stays logged in. */
+function ChangePasswordForm() {
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [pending, setPending] = useState(false);
+  const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    setMessage(null);
+    setFieldErrors({});
+    if (next !== confirm) {
+      setFieldErrors({ confirm: "does not match the new password" });
+      return;
+    }
+    setPending(true);
+    try {
+      await api<void>("/api/v1/users/me/password", { method: "PUT", json: { currentPassword: current, newPassword: next } });
+      setCurrent("");
+      setNext("");
+      setConfirm("");
+      setMessage({ kind: "success", text: "Password changed. Any other device that was logged in has been logged out." });
+      toast("Your password is changed.");
+    } catch (e) {
+      setMessage({ kind: "error", text: errorMessage(e) });
+      if (e instanceof ApiError) setFieldErrors(e.fields);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <Section title="Change password" description="You stay logged in here. Every other device using this account is logged out.">
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <TextField label="Current password" type="password" value={current} onChange={setCurrent} autoComplete="current-password" maxLength={72} error={fieldErrors.currentPassword} />
+        <TextField label="New password" type="password" value={next} onChange={setNext} autoComplete="new-password" maxLength={72} hint="At least 8 characters." error={fieldErrors.newPassword} />
+        <TextField label="Type the new password again" type="password" value={confirm} onChange={setConfirm} autoComplete="new-password" maxLength={72} error={fieldErrors.confirm} />
+        {message && <FormMessage kind={message.kind}>{message.text}</FormMessage>}
+        <SubmitButton pending={pending}>Change password</SubmitButton>
       </form>
     </Section>
   );

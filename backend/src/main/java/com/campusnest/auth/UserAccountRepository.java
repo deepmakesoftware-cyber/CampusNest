@@ -17,6 +17,6 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
     Page<UserAccount> findByRole(Role role, Pageable pageable);
 
     /** Lightweight check used on every authenticated request (see ActiveAccountFilter). */
-    @Query("select u.status from UserAccount u where u.id = :id")
-    Optional<AccountStatus> findStatusById(Long id);
+    @Query("select new com.campusnest.auth.AccountGate(u.status, u.credentialsChangedAt) from UserAccount u where u.id = :id")
+    Optional<AccountGate> findGateById(Long id);
 }

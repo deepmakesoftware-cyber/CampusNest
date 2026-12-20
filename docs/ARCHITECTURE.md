@@ -94,7 +94,7 @@ enforced in `SecurityConfig`. Inside an area, services additionally check that a
 |---|---|---|
 | Health | `GET /health` ✔ | public |
 | Auth | `POST /auth/register` (JSON) ✔, `POST /auth/login` (form: `email`, `password`) ✔, `POST /auth/logout` ✔, `GET /auth/me` ✔, `GET /auth/csrf` ✔ | public / any logged-in |
-| Account | `PUT /users/me` (name, phone) ✔ | any logged-in |
+| Account | `PUT /users/me` (name, phone) ✔; `PUT /users/me/password` (B2: current + new; ends every other session) ✔ | any logged-in |
 | Colleges | `GET /colleges` ✔ | public |
 | Student | `GET/PUT /student/profile` ✔, `GET/PUT /student/preferences` ✔ (GET = 204 if not set), `GET /student/recommendations` ✔ (409 `COLLEGE_REQUIRED` / `PREFERENCES_REQUIRED`), `GET /student/recommendations/listings/{id}` ✔ (breakdown or exclusion reasons), `GET /student/compare?ids=1,2,3&daysPerMonth=22` ✔ (2–6 listings) | STUDENT |
 | Fare rules | `GET /fare-rules` ✔ (public, with sources), `POST /admin/fare-rules` ✔ (source + date required), `DELETE /admin/fare-rules/{id}` ✔ | public / ADMIN |

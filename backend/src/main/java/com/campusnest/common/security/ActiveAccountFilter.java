@@ -7,6 +7,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import com.campusnest.auth.AccountGate;
 import com.campusnest.auth.AccountStatus;
 import com.campusnest.auth.AppUserPrincipal;
 import com.campusnest.auth.UserAccountRepository;
@@ -22,7 +23,8 @@ import jakarta.servlet.http.HttpSession;
 /**
  * The session remembers who logged in, but an admin may suspend that account afterwards.
  * On every request from a logged-in user, this filter re-checks the account status in the
- * database and ends the session immediately if the account is no longer active.
+ * database and ends the session immediately if the account is no longer active, or if the
+ * password was changed after this session logged in (B2/B3: a password change signs out everywhere).
  */
 public class ActiveAccountFilter extends OncePerRequestFilter {
 
@@ -39,20 +41,29 @@ public class ActiveAccountFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.getPrincipal() instanceof AppUserPrincipal principal) {
-            boolean active = users.findStatusById(principal.getId())
-                    .map(status -> status == AccountStatus.ACTIVE)
-                    .orElse(false); // account deleted
-            if (!active) {
-                SecurityContextHolder.clearContext();
-                HttpSession session = request.getSession(false);
-                if (session != null) {
-                    session.invalidate();
-                }
-                json.write(response, HttpStatus.UNAUTHORIZED.value(),
-                        new ApiError("ACCOUNT_SUSPENDED", "This account has been suspended. Contact CampusNest support."));
+            AccountGate gate = users.findGateById(principal.getId()).orElse(null); // null: account deleted
+            if (gate == null || gate.status() != AccountStatus.ACTIVE) {
+                end(request, response, new ApiError("ACCOUNT_SUSPENDED",
+                        "This account has been suspended. Contact CampusNest support."));
+                return;
+            }
+            HttpSession session = request.getSession(false);
+            if (gate.credentialsChangedAt() != null && session != null
+                    && SessionTimes.authenticatedAt(session) < gate.credentialsChangedAt().toEpochMilli()) {
+                end(request, response, new ApiError("SESSION_ENDED",
+                        "The password of this account was changed, so you were logged out. Please log in again."));
                 return;
             }
         }
         chain.doFilter(request, response);
+    }
+
+    private void end(HttpServletRequest request, HttpServletResponse response, ApiError error) throws IOException {
+        SecurityContextHolder.clearContext();
+        HttpSession session = request.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
+        json.write(response, HttpStatus.UNAUTHORIZED.value(), error);
     }
 }

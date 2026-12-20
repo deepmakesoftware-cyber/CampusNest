@@ -54,6 +54,10 @@ public class UserAccount {
     @Column(name = "last_login_at")
     private Instant lastLoginAt;
 
+    // When the password last changed; sessions that logged in earlier are ended.
+    @Column(name = "credentials_changed_at")
+    private Instant credentialsChangedAt;
+
     /** Required by JPA. */
     protected UserAccount() {
     }
@@ -75,6 +79,12 @@ public class UserAccount {
     public void updateContactDetails(String displayName, String phone) {
         this.displayName = displayName.trim();
         this.phone = (phone == null || phone.isBlank()) ? null : phone.trim();
+    }
+
+    /** Stores a new password hash and records when, which ends every older session. */
+    public void changePassword(String newPasswordHash, Instant when) {
+        this.passwordHash = newPasswordHash;
+        this.credentialsChangedAt = when;
     }
 
     public void recordLogin(Instant when) {
@@ -133,5 +143,9 @@ public class UserAccount {
 
     public Instant getLastLoginAt() {
         return lastLoginAt;
+    }
+
+    public Instant getCredentialsChangedAt() {
+        return credentialsChangedAt;
     }
 }
