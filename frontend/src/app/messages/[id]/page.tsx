@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function ThreadPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-10">
+    <main className="mx-auto w-full max-w-4xl px-4 py-10">
       <RoleGate allow={["STUDENT", "OWNER"]}>
         <Suspense fallback={<p className="text-slate-600">Loading…</p>}>
           <MessageThread />

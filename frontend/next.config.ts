@@ -6,6 +6,8 @@ const backendUrl = process.env.BACKEND_URL ?? "http://localhost:8080";
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  // Hide the idle dev badge (it covered header buttons in demos); errors still show.
+  devIndicators: false,
   partialPrefetching: true,
   turbopack: {
     rules: {

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function FaresPage() {
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-10">
+    <main className="mx-auto w-full max-w-6xl px-4 py-10">
       <RoleGate allow={["ADMIN"]}>
         <FareRulesAdmin />
       </RoleGate>

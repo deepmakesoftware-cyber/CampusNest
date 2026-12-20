@@ -97,8 +97,8 @@ export default function ListingSearch() {
   }
 
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-[16rem_1fr]">
-      <aside aria-label="Filters" className="space-y-4 rounded-lg border border-slate-200 bg-white p-4 text-sm lg:self-start">
+    <div className="mt-6 grid gap-8 lg:grid-cols-[18rem_1fr]">
+      <aside aria-label="Filters" className="space-y-5 rounded-xl border border-slate-200 bg-white p-5 text-sm lg:sticky lg:top-20 lg:self-start">
         <form onSubmit={submitSearch}>
           <label htmlFor="q" className="block font-medium text-slate-800">Search</label>
           <div className="mt-1 flex gap-2">
@@ -232,7 +232,7 @@ export default function ListingSearch() {
 
 function ResultCard({ listing: l }: { listing: ListingCard }) {
   return (
-    <li className="card-hover overflow-hidden rounded-lg border border-slate-200 bg-white">
+    <li className="card-hover overflow-hidden rounded-xl border border-slate-200 bg-white">
       <Link href={`/listings/${l.id}`} className="block hover:bg-slate-50">
         {l.coverImageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- photos are served by our own API

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 // With Cache Components enabled, that read must sit inside <Suspense>.
 export default function EditListingPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-10">
+    <main className="mx-auto w-full max-w-4xl px-4 py-10">
       <RoleGate allow={["OWNER"]}>
         <Suspense fallback={<p className="text-slate-600">Loading…</p>}>
           <ListingEditor />

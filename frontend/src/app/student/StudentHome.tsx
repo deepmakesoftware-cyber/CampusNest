@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { MessageSquare, Scale, Search, SlidersHorizontal, Sparkles, Star, UserRound, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FormMessage } from "@/components/form";
 import { api, errorMessage } from "@/lib/api";
@@ -30,7 +31,7 @@ export default function StudentHome() {
       {error && <FormMessage kind="error">{error}</FormMessage>}
 
       {profile && (
-        <section className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6">
+        <section className="rounded-xl border border-slate-200 bg-white p-6">
           <h2 className="text-lg font-semibold text-slate-900">Your college</h2>
           {profile.collegeName ? (
             <p className="mt-2 text-slate-700">
@@ -49,19 +50,25 @@ export default function StudentHome() {
         </section>
       )}
 
-      <section className="grid gap-3 sm:grid-cols-3">
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { href: "/student/recommendations", title: "Recommended for you", text: "Listings ranked by suitability, with reasons" },
-          { href: "/student/preferences", title: "Your preferences", text: "Budget, commute, room type, amenities" },
-          { href: "/listings", title: "Find accommodation", text: "Search reviewed listings near your college" },
-          { href: "/student/saved", title: "Saved listings", text: "Places you bookmarked" },
-          { href: "/messages", title: "Messages", text: "Your conversations with owners" },
-          { href: "/student/roommates", title: "Roommates", text: "Compatible students, matched privately" },
-          { href: "/student/compare", title: "Compare", text: "Rent vs commute for your shortlist" },
-        ].map((card) => (
-          <Link key={card.href} href={card.href} className="card-hover rounded-lg border border-slate-200 bg-white p-4">
-            <span className="font-medium text-slate-900">{card.title}</span>
-            <span className="mt-1 block text-sm text-slate-600">{card.text}</span>
+          { href: "/student/recommendations", title: "Recommended for you", text: "Listings ranked by suitability, with reasons", icon: Sparkles },
+          { href: "/listings", title: "Find accommodation", text: "Search reviewed listings near your college", icon: Search },
+          { href: "/student/compare", title: "Compare", text: "Rent, bills and commute side by side", icon: Scale },
+          { href: "/student/roommates", title: "Roommates", text: "Compatible students, matched privately", icon: Users },
+          { href: "/student/preferences", title: "Your preferences", text: "Budget, commute, room type, amenities", icon: SlidersHorizontal },
+          { href: "/student/saved", title: "Saved listings", text: "Places you bookmarked", icon: Star },
+          { href: "/messages", title: "Messages", text: "Your conversations with owners", icon: MessageSquare },
+          { href: "/account", title: "Account", text: "Name, phone, college and course", icon: UserRound },
+        ].map(({ href, title, text, icon: Icon }) => (
+          <Link key={href} href={href} className="card-hover flex gap-4 rounded-xl border border-slate-200 bg-white p-5">
+            <span className="flex h-11 w-11 flex-none items-center justify-center rounded-lg bg-teal-50 text-teal-700">
+              <Icon className="h-6 w-6" aria-hidden="true" />
+            </span>
+            <span>
+              <span className="block font-semibold text-slate-900">{title}</span>
+              <span className="mt-1 block text-sm text-slate-600">{text}</span>
+            </span>
           </Link>
         ))}
       </section>

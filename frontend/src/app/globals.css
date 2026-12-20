@@ -14,6 +14,25 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* Desktop-first type scale: the app is mostly used on laptops, so the small sizes used for
+   labels and helper text are raised (xs 12→13px, sm 14→15px) and page titles are larger. */
+@theme {
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.625rem;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.75rem;
+  --text-2xl: 1.875rem;
+  --text-2xl--line-height: 2.25rem;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 2.625rem;
+  --text-4xl: 3rem;
+  --text-4xl--line-height: 1.1;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
