@@ -485,6 +485,32 @@ export type MyHouseholdRequest = {
   decidedAt: string | null;
 };
 
+// ---------------- Anticipated-conflict simulator (B20) ----------------
+
+export type SimState = "ASLEEP" | "OUT" | "STUDYING" | "HOME" | "GUESTS" | "NOISY";
+export type SimRisk = "NONE" | "LOW" | "MEDIUM" | "HIGH";
+export type SimCategory = "SLEEP" | "STUDY" | "GUESTS" | "MORNING" | "CLEANING" | "KITCHEN" | "SMOKING";
+export type SimHour = { day: number; hour: number; a: SimState; b: SimState; clash: SimCategory | null; severe: boolean };
+export type SimCategoryResult = {
+  category: SimCategory;
+  label: string;
+  risk: SimRisk;
+  total: number;
+  measure: string;
+  examples: { when: string; text: string }[];
+  explanation: string;
+  suggestion: string | null;
+};
+export type Simulation = {
+  nameA: string;
+  nameB: string;
+  overall: SimRisk;
+  categories: SimCategoryResult[];
+  week: SimHour[];
+  assumptions: string[];
+};
+export type SimulationView = { other: PersonPreview; whatIfApplied: boolean; simulation: Simulation };
+
 // ---------------- Trust: reviews, reports, verification (Phase 8) ----------------
 
 export type ReviewView = { id: number; reviewerName: string; rating: number; comment: string | null; createdAt: string; stayVerified: boolean };

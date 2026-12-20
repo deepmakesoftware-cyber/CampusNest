@@ -345,3 +345,56 @@ so 0.7 × 66 + 0.3 × 45 = 59.7, which rounds to **60%**. A plain average would 
 initial, course, stated habits), never full names or contact details. Members see each other's full names and
 contacts. A block between the student and any member hides the household both ways and stops requests.
 
+## Anticipated-conflict simulator (B20, added 2026-12-20)
+
+Builds a typical week (Monday to Sunday, 168 hours) for two students from their roommate profiles and counts the
+hours and evenings where their routines clash. It is a conversation starter with fixed, stated assumptions, not a
+prediction; the page lists the assumptions. Pure code in `ConflictSimulator`; nothing is stored.
+
+**Assumptions.**
+- College 9:00–17:00, Monday to Friday. They share a bedroom.
+- Asleep from: early 22:00, regular midnight, late 02:00 (matching the profile labels). Up at 6:00 / 7:00 / 8:00.
+  An hour later on Friday and Saturday nights, and an hour later up on Saturday and Sunday.
+- Study at home 19:00–21:00 on weekdays, 11:00–12:00 at weekends.
+- Noise: a "lively" studier has music or calls from 19:00 on weekdays (14:00 at weekends) until bed, including while
+  studying; "moderate" only on Friday and Saturday from 20:00.
+- Guests (1–5): 0, 1, 2, 3 or 5 evenings a week on fixed days; 18:00–22:00, until 23:00 on Friday and Saturday.
+
+**Each hour** each person is asleep, out, studying, at home, has guests, or is noisy (in that order of priority).
+- *Sleep clash*: one is asleep and the other is at home and awake. Mild (1 point) if just up; serious (3) if noisy
+  or with guests.
+- *Study clash* (3 points): one is studying and the other has guests; or a quiet studier while the other is noisy.
+
+**Weekly counts outside the hour grid.**
+- Guests: the difference in guest evenings a week.
+- Morning: weekday mornings when both get up in the same hour.
+- Cleaning: 0 / 1 / 3 / 5 disagreements for a 0 / 1 / 2 / 3+ point difference in tidiness.
+- Kitchen: dinners with food the other does not eat (non-veg 3 a week, eggs 2), for vegetarian, vegan or
+  eggetarian housemates.
+- Smoking: 5 a week for an indoor smoker with a non-smoker (7 if they cannot live with a smoker); 1 or 2 for an
+  outdoor smoker.
+
+**Risk levels** (weekly total at or above): 
+
+| Category | Low | Medium | High |
+|---|---|---|---|
+| Sleep | 1 | 8 | 30 |
+| Study | 1 | 3 | 7 |
+| Guests | 1 | 2 | 4 |
+| Morning | 1 | 3 | 6 |
+| Cleaning | 1 | 3 | 5 |
+| Kitchen | 1 | 2 | 4 |
+| Smoking | 1 | 5 | 7 |
+
+Worked example: an early sleeper with a regular one gives 21 sleep points: 22:00 and 23:00 on five nights, 23:00 and
+00:00 on Friday and Saturday nights, 06:00 on weekdays and 07:00 at weekends. That is **medium**; early with late
+gives 42, **high**.
+
+Each category shows up to three example moments (serious ones first), and a suggested house rule when there is any
+clash. **What if**: the student can change their own sleep, study style, guests and tidiness for one run; the saved
+profile is unchanged.
+
+**Who can be simulated.** Only someone whose habits the student can already see: a roommate connection, a fellow
+household member, a student with a pending request involving the student's household (either way), a member of a
+compatible household that has an open spot, or a compatible student in their matches. Blocks hide it both ways.
+

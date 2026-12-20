@@ -152,6 +152,9 @@ export default function RoommateHub() {
                 <div className="text-slate-600">{[c.course, c.college].filter(Boolean).join(" · ")}</div>
                 <div className="mt-2 text-slate-800">{c.email}{c.phone && ` · ${c.phone}`}</div>
                 <div className="text-xs text-slate-500">Connected {formatDate(c.connectedAt)}</div>
+                <Link href={`/student/roommates/simulate?with=${c.userId}`} className="mt-2 inline-block text-teal-700 underline underline-offset-4">
+                  Simulate a week together
+                </Link>
               </li>
             ))}
           </ul>
@@ -207,6 +210,9 @@ function MatchCard({ match, onConnect, onBlock }: { match: MatchView; onConnect:
         {match.relationship === "REQUEST_SENT" && <span className="text-slate-600">Request sent: waiting for their answer.</span>}
         {match.relationship === "REQUEST_RECEIVED" && <span className="text-slate-600">They asked to connect: see the Requests tab.</span>}
         {match.relationship === "CONNECTED" && <span className="text-green-800">Connected: see the Connections tab.</span>}
+        <Link href={`/student/roommates/simulate?with=${p.userId}`} className="rounded-md border border-slate-300 px-3 py-1.5 text-slate-800 hover:bg-slate-50">
+          Simulate a week together
+        </Link>
         <span className="ml-auto flex items-center gap-3">
           <ReportButton targetType="USER" targetId={p.userId} />
           <button type="button" onClick={onBlock} className="text-xs text-slate-500 underline underline-offset-4">Block</button>

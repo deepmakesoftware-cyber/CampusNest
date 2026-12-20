@@ -275,6 +275,11 @@ function FitBreakdown({ fit, applicant }: { fit: GroupFit; applicant?: string })
               <span className="w-24 shrink-0 text-right tabular-nums text-slate-700">
                 {m.result.percent == null ? "Ruled out" : `${m.result.percent}%`}
               </span>
+              {!applicant && (
+                <Link href={`/student/roommates/simulate?with=${m.person.userId}`} className="w-28 shrink-0 text-right text-xs text-teal-700 underline underline-offset-4">
+                  Simulate a week
+                </Link>
+              )}
             </div>
             {open && (
               <div className="ml-0 mt-1 grid gap-2 rounded-md bg-slate-50 p-2 sm:ml-43 sm:grid-cols-2">
@@ -497,6 +502,11 @@ function MyHousehold({ h, act, save }: { h: HouseholdView; act: Act; save: Save 
               <div className="text-slate-600">{[m.course, m.yearOfStudy && `Year ${m.yearOfStudy}`, m.college].filter(Boolean).join(" · ")}</div>
               {!m.me && <div className="mt-1 text-slate-800">{m.email}{m.phone && ` · ${m.phone}`}</div>}
               <div className="text-xs text-slate-500">Joined {formatDate(m.joinedAt)}</div>
+              {!m.me && (
+                <Link href={`/student/roommates/simulate?with=${m.userId}`} className="mt-1 inline-block text-xs text-teal-700 underline underline-offset-4">
+                  Simulate a week together
+                </Link>
+              )}
             </li>
           ))}
         </ul>
@@ -522,6 +532,9 @@ function MyHousehold({ h, act, save }: { h: HouseholdView; act: Act; save: Save 
                     {r.applicant.about && <p className="mt-1 text-sm text-slate-700">{r.applicant.about}</p>}
                     {r.message && <p className="mt-1 text-sm text-slate-700">“{r.message}”</p>}
                     <p className="text-xs text-slate-500">Asked {formatDate(r.createdAt)}</p>
+                    <Link href={`/student/roommates/simulate?with=${r.applicant.userId}`} className="text-sm text-teal-700 underline underline-offset-4">
+                      Simulate a week with {r.applicant.shortName}
+                    </Link>
                   </div>
                   {r.fit.percent != null ? <ScoreBadge fit={r.fit} /> : <span className="text-sm font-medium text-red-700">Not compatible now</span>}
                 </div>
