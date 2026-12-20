@@ -226,3 +226,11 @@ paying."*
   station computed).
 - **Commute estimates are computed once** when a listing is approved (or its location changes) and cached in
   `commute_estimates`. Searches never call an external service.
+
+## Best value: Pareto frontier (added 2026-12-20)
+
+`ParetoFrontier.of(points)` keeps the listings that no other listing beats on **both** monthly cost and commute
+time (lower is better for each). Sort by cost then minutes, sweep from cheapest to dearest keeping the quickest
+commute seen so far; a listing is kept only if it is quicker than every cheaper one (identical points are all kept).
+O(n log n). Used for recommendations (cost = rent + compulsory charges, time = estimated commute) and for each
+travel mode on the compare page (cost = estimated monthly total). Tests: `ParetoFrontierTest`, `ComparisonApiTest`.

@@ -181,7 +181,7 @@ export default function CompareView() {
       {points.length >= 1 && (
         <section className="rounded-lg border border-slate-200 bg-white p-4">
           <h2 className="font-semibold text-slate-900">Estimated monthly cost vs commute time</h2>
-          <CostCommuteChart points={points} />
+          <CostCommuteChart points={points} bestValue={data.bestValueByMode[choice] ?? []} />
         </section>
       )}
 
@@ -208,7 +208,10 @@ export default function CompareView() {
                       ×
                     </button>
                   </div>
-                  {item.sampleData && <div className="mt-1"><SampleBadge /></div>}
+                  <div className="mt-1 flex flex-wrap gap-1">
+                    {item.sampleData && <SampleBadge />}
+                    {(data.bestValueByMode[choice] ?? []).includes(item.listingId) && <BestValueBadge />}
+                  </div>
                 </th>
               ))}
             </tr>
@@ -399,6 +402,14 @@ function Row({ label, children, best: bestSet, bestLabel }: { label: string; chi
         </td>
       ))}
     </tr>
+  );
+}
+
+function BestValueBadge() {
+  return (
+    <span className="pop-in inline-block rounded bg-teal-700 px-1.5 py-0.5 text-xs font-semibold text-white" title="No other listing in this comparison is both cheaper and quicker to reach (Pareto frontier).">
+      Best value
+    </span>
   );
 }
 

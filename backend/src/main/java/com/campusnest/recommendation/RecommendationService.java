@@ -92,7 +92,11 @@ public class RecommendationService {
 
         Map<String, Integer> excludedByReason = excluded.entrySet().stream()
                 .collect(Collectors.toMap(e -> e.getKey().text(), Map.Entry::getValue));
-        return new Recommendations(ranked, excludedByReason, ctx.college().getShortName(), now);
+        List<Long> bestValue = ParetoFrontier.of(ranked.stream()
+                .filter(v -> v.result().monthlyCost() != null && v.result().commute() != null)
+                .map(v -> new ParetoFrontier.Point(v.listingId(), v.result().monthlyCost(), v.result().commute().minutes()))
+                .toList());
+        return new Recommendations(ranked, excludedByReason, bestValue, ctx.college().getShortName(), now);
     }
 
     /** The breakdown for one listing (shown on the listing page), including why it is excluded if it is. */
@@ -159,8 +163,11 @@ public class RecommendationService {
             Result result) {
     }
 
-    /** excludedByReason: how many listings were left out, and why (shown to the student for transparency). */
+    /**
+     * excludedByReason: how many listings were left out, and why (shown to the student for transparency).
+     * bestValueIds: listings no other recommendation beats on both monthly cost and commute time (Pareto frontier).
+     */
     public record Recommendations(List<RecommendedListing> items, Map<String, Integer> excludedByReason,
-            String collegeShortName, Instant generatedAt) {
+            List<Long> bestValueIds, String collegeShortName, Instant generatedAt) {
     }
 }

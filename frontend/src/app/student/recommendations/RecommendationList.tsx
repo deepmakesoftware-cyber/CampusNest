@@ -70,6 +70,13 @@ export default function RecommendationList() {
         </p>
       </details>
 
+      {data.bestValueIds.length > 0 && (
+        <p className="rounded-lg border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-900">
+          <b>{data.bestValueIds.length} best-value {data.bestValueIds.length === 1 ? "listing" : "listings"}</b> (marked below):
+          for each of them, no other recommendation is both cheaper per month and quicker to reach. Everything else is beaten on both by at least one of these.
+        </p>
+      )}
+
       {excluded.length > 0 && (
         <p className="text-sm text-slate-600">
           Not shown: {excluded.map(([reason, count]) => `${count} × ${reason.toLowerCase()}`).join("; ")}.
@@ -97,6 +104,11 @@ export default function RecommendationList() {
                       <Link href={`/listings/${item.listingId}`} className="font-semibold text-slate-900 hover:underline">{item.title}</Link>
                       {item.sampleData && <SampleBadge />}
                       <OwnerCheckedBadge status={item.ownerVerification} />
+                      {data.bestValueIds.includes(item.listingId) && (
+                        <span className="rounded bg-teal-700 px-1.5 py-0.5 text-xs font-semibold text-white" title="No other recommendation is both cheaper and quicker to reach (Pareto frontier).">
+                          Best value
+                        </span>
+                      )}
                       <CompareToggle listingId={item.listingId} />
                     </div>
                     <p className="text-sm text-slate-600">

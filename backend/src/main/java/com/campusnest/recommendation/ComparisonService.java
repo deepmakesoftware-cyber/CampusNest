@@ -2,6 +2,7 @@ package com.campusnest.recommendation;
 
 import java.time.Instant;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -85,7 +86,32 @@ public class ComparisonService {
             return compareOne(l, college, prefs, profile, maxCommute, daysPerMonth, ctx);
         }).toList();
 
-        return new Comparison(items, daysPerMonth, maxCommute, college.getShortName(), Instant.now());
+        return new Comparison(items, bestValueByMode(items), daysPerMonth, maxCommute, college.getShortName(), Instant.now());
+    }
+
+    /**
+     * For the suggested mode and each travel mode: the listings no other compared listing beats on both
+     * estimated monthly total and travel time (Pareto frontier). Listings whose total is unknown are left out.
+     */
+    static Map<String, List<Long>> bestValueByMode(List<ComparedListing> items) {
+        Map<String, List<Long>> result = new LinkedHashMap<>();
+        result.put("SUGGESTED", ParetoFrontier.of(items.stream()
+                .flatMap(i -> i.commuteOptions().stream()
+                        .filter(o -> o.mode() == i.suggestedMode() && o.available() && o.monthlyCost() != null)
+                        .map(o -> point(i, o)))
+                .toList()));
+        for (TravelMode mode : List.of(TravelMode.WALK, TravelMode.AUTO_RICKSHAW, TravelMode.BUS, TravelMode.LOCAL_TRAIN)) {
+            result.put(mode.name(), ParetoFrontier.of(items.stream()
+                    .flatMap(i -> i.commuteOptions().stream()
+                            .filter(o -> o.mode() == mode && o.available() && o.monthlyCost() != null)
+                            .map(o -> point(i, o)))
+                    .toList()));
+        }
+        return result;
+    }
+
+    private static ParetoFrontier.Point point(ComparedListing i, CommuteOption o) {
+        return new ParetoFrontier.Point(i.listingId(), i.monthlyRent() + i.compulsoryMonthlyCharges() + o.monthlyCost(), o.minutes());
     }
 
     private ComparedListing compareOne(Listing l, College college, Optional<StudentPreferences> prefs,
@@ -177,7 +203,8 @@ public class ComparisonService {
             Integer estimatedMonthlyTotal, String totalNote) {
     }
 
-    public record Comparison(List<ComparedListing> items, int daysPerMonth, int maxCommuteMinutes,
+    /** bestValueByMode: Pareto-frontier listing ids for "SUGGESTED" and for each travel mode. */
+    public record Comparison(List<ComparedListing> items, Map<String, List<Long>> bestValueByMode, int daysPerMonth, int maxCommuteMinutes,
             String collegeShortName, Instant generatedAt) {
     }
 }

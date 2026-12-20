@@ -260,6 +260,8 @@ export type RecommendedListing = {
 export type Recommendations = {
   items: RecommendedListing[];
   excludedByReason: Record<string, number>;
+  /** Pareto frontier: no other recommendation is both cheaper and quicker to reach. */
+  bestValueIds: number[];
   collegeShortName: string;
   generatedAt: string;
 };
@@ -297,6 +299,8 @@ export type ComparedListing = {
 
 export type Comparison = {
   items: ComparedListing[];
+  /** Pareto-frontier listing ids for "SUGGESTED" and each travel mode. */
+  bestValueByMode: Record<string, number[]>;
   daysPerMonth: number;
   maxCommuteMinutes: number;
   collegeShortName: string;

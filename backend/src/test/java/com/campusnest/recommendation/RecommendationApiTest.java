@@ -74,6 +74,7 @@ class RecommendationApiTest extends ListingTestSupport {
         String body = mockMvc.perform(get(RECOMMEND).session(student))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.collegeShortName").value("VJTI"))
+                .andExpect(jsonPath("$.bestValueIds").isArray())
                 .andReturn().getResponse().getContentAsString();
 
         List<Integer> ids = JsonPath.read(body, "$.items[*].listingId");

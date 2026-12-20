@@ -54,6 +54,10 @@ class ComparisonApiTest extends ListingTestSupport {
                 .andExpect(jsonPath("$.collegeShortName").value("VJTI"))
                 .andReturn().getResponse().getContentAsString();
 
+        // Best value (Pareto frontier): walking, the near one is quicker and the far one cheaper, so both are kept.
+        assertThat(JsonPath.<List<Integer>>read(body, "$.bestValueByMode.WALK")).containsExactlyInAnyOrder((int) near, (int) far);
+        assertThat(JsonPath.<List<Integer>>read(body, "$.bestValueByMode.SUGGESTED")).contains((int) near);
+
         // Near: walking is free and quick, so it is suggested; total = rent + compulsory charges.
         assertThat((String) JsonPath.read(body, "$.items[0].suggestedMode")).isEqualTo("WALK");
         assertThat((Integer) JsonPath.read(body, "$.items[0].estimatedMonthlyTotal")).isEqualTo(9500 + 800);
