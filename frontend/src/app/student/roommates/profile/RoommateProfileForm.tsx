@@ -29,11 +29,11 @@ const DEFAULTS: RoommateProfile = {
 function Scale({ label, value, onChange, low, high }: { label: string; value: number; onChange: (v: number) => void; low: string; high: string }) {
   return (
     <fieldset>
-      <legend className="text-sm font-medium text-slate-800">{label}</legend>
-      <div className="mt-1 flex items-center gap-2 text-xs text-slate-500">
+      <legend className="text-sm font-medium text-stone-800">{label}</legend>
+      <div className="mt-1 flex items-center gap-2 text-xs text-stone-500">
         <span>{low}</span>
         {[1, 2, 3, 4, 5].map((n) => (
-          <label key={n} className={`cursor-pointer rounded border px-2.5 py-1 text-sm ${value === n ? "border-teal-700 bg-teal-700 text-white" : "border-slate-300 bg-white text-slate-700"}`}>
+          <label key={n} className={`cursor-pointer rounded border px-2.5 py-1 text-sm ${value === n ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-white text-stone-700"}`}>
             <input type="radio" checked={value === n} onChange={() => onChange(n)} className="sr-only" />
             {n}
           </label>
@@ -83,45 +83,45 @@ export default function RoommateProfileForm() {
     }
   }
 
-  if (!loaded && !message) return <p className="text-slate-600">Loading…</p>;
+  if (!loaded && !message) return <p className="text-stone-600">Loading…</p>;
 
   return (
     <form onSubmit={save} className="space-y-6" noValidate>
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">Your roommate profile</h1>
-        <p className="mt-1 text-slate-600">
+        <h1 className="text-2xl font-semibold text-stone-900">Your roommate profile</h1>
+        <p className="mt-1 text-stone-600">
           Answer honestly: matches are only as good as the answers. Other students never see your email, phone, full name
           or exact budget unless you both accept a connection.
         </p>
       </div>
       {message && <FormMessage kind="error">{message}</FormMessage>}
 
-      <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
-        <label className="flex items-start gap-2 text-sm text-slate-800">
+      <section className="space-y-4 rounded-lg border border-stone-200 bg-white p-5">
+        <label className="flex items-start gap-2 text-sm text-stone-800">
           <input type="checkbox" checked={p.discoverable} onChange={(e) => set({ discoverable: e.target.checked })} className="mt-0.5" />
           <span><span className="font-medium">Show me to other students looking for roommates</span><br />
-            <span className="text-slate-500">Untick to hide yourself at any time. You can only see others while you are visible.</span></span>
+            <span className="text-stone-500">Untick to hide yourself at any time. You can only see others while you are visible.</span></span>
         </label>
       </section>
 
-      <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
-        <h2 className="font-semibold text-slate-900">Budget and area</h2>
+      <section className="space-y-4 rounded-lg border border-stone-200 bg-white p-5">
+        <h2 className="font-semibold text-stone-900">Budget and area</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField label="Minimum rent you'd pay (₹/month)" value={min} onChange={setMin} inputMode="numeric" error={fieldErrors.budgetMin} />
           <TextField label="Maximum rent (₹/month)" value={max} onChange={setMax} inputMode="numeric" error={fieldErrors.budgetMax} />
         </div>
-        <label className="flex items-center gap-2 text-sm text-slate-800">
+        <label className="flex items-center gap-2 text-sm text-stone-800">
           <input type="checkbox" checked={p.anywhereNearCollege} onChange={(e) => set({ anywhereNearCollege: e.target.checked })} />
           Anywhere near my college is fine
         </label>
         {!p.anywhereNearCollege && (
           <fieldset>
-            <legend className="text-sm font-medium text-slate-800">Preferred areas</legend>
+            <legend className="text-sm font-medium text-stone-800">Preferred areas</legend>
             <div className="mt-2 flex flex-wrap gap-2">
               {LOCALITIES.map((loc) => {
                 const on = p.preferredLocalities.includes(loc);
                 return (
-                  <label key={loc} className={`cursor-pointer rounded-full border px-3 py-1 text-sm ${on ? "border-teal-700 bg-teal-700 text-white" : "border-slate-300 bg-white text-slate-700"}`}>
+                  <label key={loc} className={`cursor-pointer rounded-full border px-3 py-1 text-sm ${on ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-white text-stone-700"}`}>
                     <input type="checkbox" checked={on} className="sr-only"
                       onChange={() => set({ preferredLocalities: on ? p.preferredLocalities.filter((x) => x !== loc) : [...p.preferredLocalities, loc] })} />
                     {loc}
@@ -133,27 +133,27 @@ export default function RoommateProfileForm() {
         )}
       </section>
 
-      <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
-        <h2 className="font-semibold text-slate-900">Daily habits</h2>
+      <section className="space-y-4 rounded-lg border border-stone-200 bg-white p-5">
+        <h2 className="font-semibold text-stone-900">Daily habits</h2>
         <SelectField label="When do you usually sleep?" value={p.sleepSchedule} onChange={(v) => set({ sleepSchedule: v as SleepSchedule })} options={optionsFrom(SLEEP_LABELS)} />
         <SelectField label="How do you like to study at home?" value={p.studyEnvironment} onChange={(v) => set({ studyEnvironment: v as StudyEnvironment })} options={optionsFrom(STUDY_LABELS)} />
         <Scale label="How tidy do you keep shared spaces?" value={p.cleanliness} onChange={(v) => set({ cleanliness: v })} low="Relaxed" high="Very tidy" />
         <Scale label="How often do you have friends over?" value={p.guests} onChange={(v) => set({ guests: v })} low="Rarely" high="Often" />
         <SelectField label="Smoking" value={p.smoking} onChange={(v) => set({ smoking: v as Smoking })} options={optionsFrom(SMOKING_LABELS)} />
-        <label className="flex items-center gap-2 text-sm text-slate-800">
+        <label className="flex items-center gap-2 text-sm text-stone-800">
           <input type="checkbox" checked={p.cannotLiveWithSmoker} onChange={(e) => set({ cannotLiveWithSmoker: e.target.checked })} />
           I cannot live with someone who smokes (a dealbreaker)
         </label>
         <SelectField label="Food habits (optional)" value={p.foodPreference ?? ""} onChange={(v) => set({ foodPreference: (v || null) as FoodPreference | null })}
           options={[{ value: "", label: "Prefer not to say" }, ...optionsFrom(FOOD_LABELS)]} hint="Leave this out and it won't count either way." />
         <SelectField label="How many roommates would you like?" value={p.sharingSize} onChange={(v) => set({ sharingSize: v as SharingSize })} options={optionsFrom(SHARING_LABELS)} />
-        <label className="flex items-start gap-2 text-sm text-slate-800">
+        <label className="flex items-start gap-2 text-sm text-stone-800">
           <input type="checkbox" checked={p.sameGenderOnly} onChange={(e) => set({ sameGenderOnly: e.target.checked })} className="mt-0.5" />
-          <span>Only match me with students of my gender<br /><span className="text-slate-500">Uses the optional gender in your account profile. Your gender is never shown to others.</span></span>
+          <span>Only match me with students of my gender<br /><span className="text-stone-500">Uses the optional gender in your account profile. Your gender is never shown to others.</span></span>
         </label>
       </section>
 
-      <section className="rounded-lg border border-slate-200 bg-white p-5">
+      <section className="rounded-lg border border-stone-200 bg-white p-5">
         <TextField label="A line about you (optional)" value={p.about ?? ""} onChange={(v) => set({ about: v })} maxLength={300}
           hint="For example your course or routine. Please don't add phone numbers or social media handles here." />
       </section>

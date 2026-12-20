@@ -76,18 +76,18 @@ export default function GapStayPlanner() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-semibold text-slate-900">Where to stay until your room is free</h1>
-        <p className="mt-2 max-w-3xl text-slate-600">
+        <h1 className="text-3xl font-semibold text-stone-900">Where to stay until your room is free</h1>
+        <p className="mt-2 max-w-3xl text-stone-600">
           Found a place, but the bed is free only in a couple of weeks? Enter when you arrive and when you can move in.
           CampusNest lists places whose owners take short stays, with the total for exactly those nights.
         </p>
       </div>
 
-      <form onSubmit={submit} noValidate className="rounded-lg border border-slate-200 bg-white p-5">
+      <form onSubmit={submit} noValidate className="rounded-lg border border-stone-200 bg-white p-5">
         {target && (
-          <p className="mb-4 text-sm text-slate-700">
+          <p className="mb-4 text-sm text-stone-700">
             Waiting for{" "}
-            <Link href={`/listings/${target.listingId}`} className="font-medium text-teal-700 underline underline-offset-4">{target.title}</Link>
+            <Link href={`/listings/${target.listingId}`} className="font-medium text-brand-700 underline underline-offset-4">{target.title}</Link>
             {target.locality && `, ${target.locality}`} · {ROOM_TYPE_LABELS[target.roomType]}
             {target.nextFreeOn ? ` · owner says the next bed is free on ${day(target.nextFreeOn)}` : " · the owner has not said when a bed will be free"}
           </p>
@@ -112,7 +112,7 @@ export default function GapStayPlanner() {
       {error && !error.fields.arriveOn && !error.fields.moveInOn && (
         <div className="space-y-2">
           <FormMessage kind="error">{error.text}</FormMessage>
-          {error.code === "COLLEGE_REQUIRED" && <Link href="/account" className="text-teal-700 underline underline-offset-4">Add your college</Link>}
+          {error.code === "COLLEGE_REQUIRED" && <Link href="/account" className="text-brand-700 underline underline-offset-4">Add your college</Link>}
         </div>
       )}
 
@@ -125,7 +125,7 @@ export default function GapStayPlanner() {
 
       {plan && !plan.noGapNeeded && plan.moveInOn && (
         <section className="space-y-4">
-          <div className="rounded-lg border border-teal-200 bg-teal-50 p-4 text-teal-950">
+          <div className="rounded-lg border border-brand-200 bg-brand-50 p-4 text-brand-950">
             <p className="text-lg font-semibold">
               {plan.nights} {plan.nights === 1 ? "night" : "nights"} to cover: {day(plan.arriveOn)} → {day(plan.moveInOn)}
             </p>
@@ -137,18 +137,18 @@ export default function GapStayPlanner() {
           </div>
 
           {Object.keys(plan.excludedByReason).length > 0 && (
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-stone-600">
               Not shown: {Object.entries(plan.excludedByReason).map(([reason, n]) => `${n} × ${reason.toLowerCase()}`).join("; ")}.
             </p>
           )}
 
           {plan.options.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-slate-300 bg-white p-6 text-slate-700">
+            <div className="rounded-lg border border-dashed border-stone-300 bg-white p-6 text-stone-700">
               <p className="font-medium">What you can do</p>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
                 {target && <li>Ask the owner of {target.title} if they can hold the bed, or have a free bed in another room type until then.</li>}
                 <li>Try a later arrival date: some places need a minimum number of nights.</li>
-                <li>For more than a few weeks, a normal monthly room may cost less; see <Link href="/student/recommendations" className="text-teal-700 underline underline-offset-4">your recommendations</Link>.</li>
+                <li>For more than a few weeks, a normal monthly room may cost less; see <Link href="/student/recommendations" className="text-brand-700 underline underline-offset-4">your recommendations</Link>.</li>
               </ul>
             </div>
           ) : (
@@ -162,7 +162,7 @@ export default function GapStayPlanner() {
       )}
 
       {!canPlan && (
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-stone-600">
           Tip: on a listing page, a full room shows “Where to stay until then?”; it opens this planner with the owner’s date filled in.
         </p>
       )}
@@ -197,29 +197,29 @@ function OptionCard({ option: o, plan }: { option: GapStayOption; plan: GapStayP
   }
 
   return (
-    <li className="card-hover rounded-lg border border-slate-200 bg-white p-5">
+    <li className="card-hover rounded-lg border border-stone-200 bg-white p-5">
       <div className="grid items-start gap-4 sm:grid-cols-[1fr_auto]">
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <Link href={`/listings/${o.listingId}`} className="text-lg font-semibold text-slate-900 hover:text-teal-800">{o.title}</Link>
+            <Link href={`/listings/${o.listingId}`} className="text-lg font-semibold text-stone-900 hover:text-brand-800">{o.title}</Link>
             {o.sampleData && <SampleBadge />}
-            {o.cheapest && <span className="rounded bg-teal-700 px-1.5 py-0.5 text-xs font-semibold text-white">Cheapest</span>}
+            {o.cheapest && <span className="rounded bg-brand-700 px-1.5 py-0.5 text-xs font-semibold text-white">Cheapest</span>}
             {o.quickest && <span className="rounded bg-sky-700 px-1.5 py-0.5 text-xs font-semibold text-white">Quickest to {plan.collegeShortName}</span>}
           </div>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-stone-600">
             {o.locality} · {GENDER_POLICY_LABELS[o.genderPolicy]} · free now: {o.freeRoomTypes.map((t) => ROOM_TYPE_LABELS[t]).join(", ")}
           </p>
-          <p className="text-sm text-slate-700">
+          <p className="text-sm text-stone-700">
             {o.commuteMinutes !== null ? `About ${o.commuteMinutes} min to ${plan.collegeShortName}` : "Commute not known"}
             {o.kmToTarget !== null && plan.target && (o.kmToTarget === 0
               ? ` · same place as ${plan.target.title}: no move later`
               : ` · ${o.kmToTarget} km from ${plan.target.title} (for moving your things)`)}
           </p>
-          <p className="text-xs text-slate-500">Minimum stay {o.minNights} {o.minNights === 1 ? "night" : "nights"}{o.commuteMethod && ` · ${o.commuteMethod}`}</p>
+          <p className="text-xs text-stone-500">Minimum stay {o.minNights} {o.minNights === 1 ? "night" : "nights"}{o.commuteMethod && ` · ${o.commuteMethod}`}</p>
         </div>
         <div className="sm:text-right">
-          <p className="text-2xl font-semibold text-slate-900">{formatRupees(o.totalCost)}</p>
-          <p className="text-sm text-slate-600">{formatRupees(o.nightlyRate)} × {o.nights} {o.nights === 1 ? "night" : "nights"}</p>
+          <p className="text-2xl font-semibold text-stone-900">{formatRupees(o.totalCost)}</p>
+          <p className="text-sm text-stone-600">{formatRupees(o.nightlyRate)} × {o.nights} {o.nights === 1 ? "night" : "nights"}</p>
         </div>
       </div>
 
@@ -229,23 +229,23 @@ function OptionCard({ option: o, plan }: { option: GapStayOption; plan: GapStayP
         </p>
       ) : asking ? (
         <form onSubmit={send} className="mt-3 space-y-2" noValidate>
-          <label className="block text-sm font-medium text-slate-800" htmlFor={`ask-${o.listingId}`}>Message to the owner</label>
+          <label className="block text-sm font-medium text-stone-800" htmlFor={`ask-${o.listingId}`}>Message to the owner</label>
           <textarea
             id={`ask-${o.listingId}`}
             value={text}
             onChange={(e) => setText(e.target.value)}
             maxLength={2000}
             rows={3}
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+            className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm"
           />
           {error && <FormMessage kind="error">{error}</FormMessage>}
           <div className="flex gap-2">
             <SubmitButton pending={pending}>Send</SubmitButton>
-            <button type="button" onClick={() => setAsking(false)} className="rounded-md border border-slate-300 px-3 py-1.5 text-sm">Cancel</button>
+            <button type="button" onClick={() => setAsking(false)} className="rounded-md border border-stone-300 px-3 py-1.5 text-sm">Cancel</button>
           </div>
         </form>
       ) : (
-        <button type="button" onClick={() => setAsking(true)} className="mt-3 rounded-md border border-teal-700 px-3 py-1.5 text-sm font-medium text-teal-800 hover:bg-teal-50">
+        <button type="button" onClick={() => setAsking(true)} className="mt-3 rounded-md border border-brand-700 px-3 py-1.5 text-sm font-medium text-brand-800 hover:bg-brand-50">
           Ask about a short stay
         </button>
       )}

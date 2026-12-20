@@ -54,27 +54,27 @@ export default function OwnerHome() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">Hi, {name}</h1>
-        <p className="mt-1 text-slate-600">Manage your accommodation listings on CampusNest.</p>
+        <h1 className="text-2xl font-semibold text-stone-900">Hi, {name}</h1>
+        <p className="mt-1 text-stone-600">Manage your accommodation listings on CampusNest.</p>
       </div>
 
       {error && <FormMessage kind="error">{error}</FormMessage>}
 
-      <section className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6">
-        <h2 className="text-lg font-semibold text-slate-900">Your listings</h2>
-        {listings === null && !error && <p className="mt-3 text-slate-600">Loading…</p>}
+      <section className="rounded-lg border border-stone-200 bg-white p-5 sm:p-6">
+        <h2 className="text-lg font-semibold text-stone-900">Your listings</h2>
+        {listings === null && !error && <p className="mt-3 text-stone-600">Loading…</p>}
         {listings && listings.length === 0 && (
-          <p className="mt-3 text-slate-600">You haven&apos;t created any listings yet. Start with a title below.</p>
+          <p className="mt-3 text-stone-600">You haven&apos;t created any listings yet. Start with a title below.</p>
         )}
         {listings && listings.length > 0 && (
-          <ul className="mt-4 divide-y divide-slate-100">
+          <ul className="mt-4 divide-y divide-stone-100">
             {listings.map((l) => (
               <li key={l.id} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <Link href={`/owner/listings/${l.id}`} className="font-medium text-slate-900 hover:underline">
+                  <Link href={`/owner/listings/${l.id}`} className="font-medium text-stone-900 hover:underline">
                     {l.title}
                   </Link>
-                  <div className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-slate-600">
+                  <div className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-stone-600">
                     <ListingStatusBadge status={l.status} />
                     {l.locality && <span>{l.locality}</span>}
                     {l.minimumRent !== null && <span>from {formatRupees(l.minimumRent)}/month</span>}
@@ -82,7 +82,7 @@ export default function OwnerHome() {
                   </div>
                   {l.statusReason && <p className="mt-1 text-sm text-orange-800">“{l.statusReason}”</p>}
                 </div>
-                <Link href={`/owner/listings/${l.id}`} className="text-sm text-teal-700 underline underline-offset-4">
+                <Link href={`/owner/listings/${l.id}`} className="text-sm text-brand-700 underline underline-offset-4">
                   {l.status === "DRAFT" || l.status === "CHANGES_REQUESTED" ? "Continue editing" : "View"}
                 </Link>
               </li>
@@ -90,7 +90,7 @@ export default function OwnerHome() {
           </ul>
         )}
 
-        <form onSubmit={createListing} className="mt-6 flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-end" noValidate>
+        <form onSubmit={createListing} className="mt-6 flex flex-col gap-3 border-t border-stone-100 pt-5 sm:flex-row sm:items-end" noValidate>
           <div className="flex-1">
             <TextField
               label="New listing title"
@@ -106,12 +106,12 @@ export default function OwnerHome() {
       </section>
 
       {profile && (
-        <section className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6">
-          <h2 className="text-lg font-semibold text-slate-900">Provider profile</h2>
-          <p className="mt-2 text-slate-700">{VERIFICATION_TEXT[profile.verificationStatus]}</p>
+        <section className="rounded-lg border border-stone-200 bg-white p-5 sm:p-6">
+          <h2 className="text-lg font-semibold text-stone-900">Provider profile</h2>
+          <p className="mt-2 text-stone-700">{VERIFICATION_TEXT[profile.verificationStatus]}</p>
           {(profile.verificationStatus === "UNVERIFIED" || profile.verificationStatus === "REJECTED") && (
             <div className="mt-2 text-sm">
-              <p className="text-slate-600">
+              <p className="text-stone-600">
                 Ask CampusNest to check your identity. An administrator will contact you (for example by phone) and, if it
                 matches, your listings show “Owner identity checked”. No ID documents are stored.
               </p>
@@ -125,15 +125,15 @@ export default function OwnerHome() {
                     setError(errorMessage(e));
                   }
                 }}
-                className="mt-2 rounded-md border border-teal-700 px-3 py-1.5 font-medium text-teal-800 hover:bg-teal-50"
+                className="mt-2 rounded-md border border-brand-700 px-3 py-1.5 font-medium text-brand-800 hover:bg-brand-50"
               >
                 Request identity verification
               </button>
             </div>
           )}
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-stone-600">
             {profile.businessName ?? "No business name added."}{" "}
-            <Link href="/account" className="text-teal-700 underline underline-offset-4">
+            <Link href="/account" className="text-brand-700 underline underline-offset-4">
               Edit profile
             </Link>
           </p>

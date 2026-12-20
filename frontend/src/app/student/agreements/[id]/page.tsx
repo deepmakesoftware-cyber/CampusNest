@@ -9,9 +9,9 @@ export const metadata: Metadata = {
 
 export default function AgreementPage() {
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-10 print:max-w-none print:p-0">
+    <main className="mx-auto w-full max-w-reading page-x py-10 print:max-w-none print:p-0">
       <RoleGate allow={["STUDENT"]}>
-        <Suspense fallback={<p className="text-slate-600">Loading…</p>}>
+        <Suspense fallback={<p className="text-stone-600">Loading…</p>}>
           <AgreementEditor />
         </Suspense>
       </RoleGate>

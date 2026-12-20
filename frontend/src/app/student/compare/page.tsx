@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 // The listing ids come from the URL (?ids=1,2,3), read with useSearchParams inside <Suspense>.
 export default function ComparePage() {
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-10">
+    <main className="mx-auto w-full max-w-page page-x py-10">
       <RoleGate allow={["STUDENT"]}>
-        <Suspense fallback={<p className="text-slate-600">Loading…</p>}>
+        <Suspense fallback={<p className="text-stone-600">Loading…</p>}>
           <CompareView />
         </Suspense>
       </RoleGate>

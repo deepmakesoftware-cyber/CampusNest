@@ -82,18 +82,18 @@ export default function PreferencesForm() {
     }
   }
 
-  if (!loaded && !message) return <p className="text-slate-600">Loading…</p>;
+  if (!loaded && !message) return <p className="text-stone-600">Loading…</p>;
 
   return (
     <form onSubmit={save} className="space-y-6" noValidate>
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">What are you looking for?</h1>
-        <p className="mt-1 text-slate-600">CampusNest uses these answers to score and rank listings for you. You can change them any time.</p>
+        <h1 className="text-2xl font-semibold text-stone-900">What are you looking for?</h1>
+        <p className="mt-1 text-stone-600">CampusNest uses these answers to score and rank listings for you. You can change them any time.</p>
       </div>
       {message && <FormMessage kind={message.kind}>{message.text}</FormMessage>}
 
-      <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
-        <h2 className="font-semibold text-slate-900">Budget and commute</h2>
+      <section className="space-y-4 rounded-lg border border-stone-200 bg-white p-5">
+        <h2 className="font-semibold text-stone-900">Budget and commute</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField label="Rent budget per month (₹)" value={rentBudget} onChange={setRentBudget} inputMode="numeric" error={fieldErrors.rentBudget} />
           <TextField
@@ -105,7 +105,7 @@ export default function PreferencesForm() {
             error={fieldErrors.billsBudget}
           />
         </div>
-        <p className="rounded-md bg-slate-50 px-3 py-2 text-sm text-slate-700">
+        <p className="rounded-md bg-stone-50 px-3 py-2 text-sm text-stone-700">
           Total monthly budget: <b>{formatRupees((Number(rentBudget) || 0) + (Number(billsBudget) || 0))}</b>. Listings are scored on the total,
           and each listing shows its rent and bills against these two budgets.
         </p>
@@ -113,8 +113,8 @@ export default function PreferencesForm() {
         <SelectField label="How will you usually travel?" value={mode} onChange={(v) => setMode(v as TravelMode)} options={MODES} />
       </section>
 
-      <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
-        <h2 className="font-semibold text-slate-900">Room type, in order of preference</h2>
+      <section className="space-y-4 rounded-lg border border-stone-200 bg-white p-5">
+        <h2 className="font-semibold text-stone-900">Room type, in order of preference</h2>
         <div className="grid gap-3 sm:grid-cols-3">
           {["1st choice", "2nd choice", "3rd choice"].map((label, i) => (
             <SelectField key={label} label={label} value={rooms[i]} onChange={(v) => setRooms(rooms.map((r, j) => (j === i ? v : r)))} options={ROOM_OPTIONS} />
@@ -122,19 +122,19 @@ export default function PreferencesForm() {
         </div>
       </section>
 
-      <section className="rounded-lg border border-slate-200 bg-white p-5">
-        <h2 className="font-semibold text-slate-900">Amenities</h2>
-        <p className="mt-1 text-sm text-slate-600">“Must have” counts twice as much as “nice to have”.</p>
+      <section className="rounded-lg border border-stone-200 bg-white p-5">
+        <h2 className="font-semibold text-stone-900">Amenities</h2>
+        <p className="mt-1 text-sm text-stone-600">“Must have” counts twice as much as “nice to have”.</p>
         <div className="mt-4 space-y-2">
           {amenities.map((a) => (
-            <fieldset key={a.code} className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+            <fieldset key={a.code} className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-2">
               <legend className="sr-only">{a.name}</legend>
-              <span aria-hidden="true" className="text-sm text-slate-800">{a.name}</span>
+              <span aria-hidden="true" className="text-sm text-stone-800">{a.name}</span>
               <div className="flex gap-1 text-xs">
                 {(["must", "nice", "none"] as Wish[]).map((w) => {
                   const checked = (wishes[a.code] ?? "none") === w;
                   return (
-                    <label key={w} className={`cursor-pointer rounded border px-2 py-1 ${checked ? "border-teal-700 bg-teal-700 text-white" : "border-slate-300 bg-white text-slate-700"}`}>
+                    <label key={w} className={`cursor-pointer rounded border px-2 py-1 ${checked ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-white text-stone-700"}`}>
                       <input type="radio" name={`wish-${a.code}`} checked={checked} onChange={() => setWishes({ ...wishes, [a.code]: w })} className="sr-only" />
                       {w === "must" ? "Must have" : w === "nice" ? "Nice to have" : "Don't mind"}
                     </label>

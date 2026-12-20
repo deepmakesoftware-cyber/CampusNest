@@ -31,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <AuthProvider>
           {/* the header reads the current URL (active link), which Cache Components requires inside <Suspense> */}
-          <Suspense fallback={<div className="h-16 border-b border-slate-200 bg-white" />}>
+          <Suspense fallback={<div className="h-16 border-b border-stone-200 bg-white" />}>
             <SiteHeader />
           </Suspense>
           <div className="flex flex-1 flex-col">{children}</div>

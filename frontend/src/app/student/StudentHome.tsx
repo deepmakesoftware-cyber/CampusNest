@@ -26,8 +26,8 @@ export default function StudentHome() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">Hi, {name}</h1>
-        <p className="mt-1 text-slate-600">Your CampusNest student dashboard.</p>
+        <h1 className="text-2xl font-semibold text-stone-900">Hi, {name}</h1>
+        <p className="mt-1 text-stone-600">Your CampusNest student dashboard.</p>
       </div>
 
       {error && <FormMessage kind="error">{error}</FormMessage>}
@@ -45,18 +45,18 @@ export default function StudentHome() {
       )}
 
       {profile && (
-        <section className="rounded-xl border border-slate-200 bg-white p-6">
-          <h2 className="text-lg font-semibold text-slate-900">Your college</h2>
+        <section className="rounded-xl border border-stone-200 bg-white p-6">
+          <h2 className="text-lg font-semibold text-stone-900">Your college</h2>
           {profile.collegeName ? (
-            <p className="mt-2 text-slate-700">
+            <p className="mt-2 text-stone-700">
               {profile.collegeName}
               {profile.course && ` · ${profile.course}`}
               {profile.yearOfStudy && ` · Year ${profile.yearOfStudy}`}
             </p>
           ) : (
-            <p className="mt-2 text-slate-700">
+            <p className="mt-2 text-stone-700">
               You haven&apos;t chosen your college yet. CampusNest needs it to estimate commute times.{" "}
-              <Link href="/account" className="text-teal-700 underline underline-offset-4">
+              <Link href="/account" className="text-brand-700 underline underline-offset-4">
                 Add your college
               </Link>
             </p>
@@ -75,21 +75,21 @@ export default function StudentHome() {
           { href: "/messages", title: "Messages", text: "Your conversations with owners", icon: MessageSquare },
           { href: "/student/gap-stay", title: "Gap-stay planner", text: "Where to stay until your room is free", icon: CalendarClock },
         ].map(({ href, title, text, icon: Icon }) => (
-          <Link key={href} href={href} className="card-hover flex gap-4 rounded-xl border border-slate-200 bg-white p-5">
-            <span className="flex h-11 w-11 flex-none items-center justify-center rounded-lg bg-teal-50 text-teal-700">
+          <Link key={href} href={href} className="card-hover flex gap-4 rounded-xl border border-stone-200 bg-white p-5">
+            <span className="flex h-11 w-11 flex-none items-center justify-center rounded-lg bg-brand-50 text-brand-700">
               <Icon className="h-6 w-6" aria-hidden="true" />
             </span>
             <span>
-              <span className="block font-semibold text-slate-900">{title}</span>
-              <span className="mt-1 block text-sm text-slate-600">{text}</span>
+              <span className="block font-semibold text-stone-900">{title}</span>
+              <span className="mt-1 block text-sm text-stone-600">{text}</span>
             </span>
           </Link>
         ))}
       </section>
 
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-stone-600">
         Did a place fall through, or do you have to move out suddenly?{" "}
-        <Link href="/student/recovery" className="font-medium text-teal-700 underline underline-offset-4">Plan B: find a place fast</Link>
+        <Link href="/student/recovery" className="font-medium text-brand-700 underline underline-offset-4">Plan B: find a place fast</Link>
       </p>
     </div>
   );

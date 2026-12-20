@@ -41,7 +41,7 @@ export default function ListingsMap({ listings, college }: Props) {
       if (college) {
         const p: [number, number] = [college.latitude, college.longitude];
         points.push(p);
-        L.rectangle([[p[0] - 0.0012, p[1] - 0.0012], [p[0] + 0.0012, p[1] + 0.0012]], { color: "#1e293b", weight: 2, fillOpacity: 0.9 })
+        L.rectangle([[p[0] - 0.0012, p[1] - 0.0012], [p[0] + 0.0012, p[1] + 0.0012]], { color: "#292524", weight: 2, fillOpacity: 0.9 })
           .bindTooltip(college.name)
           .addTo(layer);
       }
@@ -58,8 +58,8 @@ export default function ListingsMap({ listings, college }: Props) {
         popup.append(link, info);
         L.circleMarker(p, {
           radius: 8,
-          color: l.bedsAvailable > 0 ? "#0f766e" : "#64748b",
-          fillColor: l.bedsAvailable > 0 ? "#14b8a6" : "#94a3b8",
+          color: l.bedsAvailable > 0 ? "#4338ca" : "#78716c",
+          fillColor: l.bedsAvailable > 0 ? "#818cf8" : "#a8a29e",
           fillOpacity: 0.85,
         })
           .bindPopup(popup)
@@ -89,7 +89,7 @@ export default function ListingsMap({ listings, college }: Props) {
       ref={containerRef}
       role="img"
       aria-label={`Map of ${listings.length} listings${college ? ` around ${college.name}` : ""}`}
-      className="relative z-0 h-96 w-full overflow-hidden rounded-lg border border-slate-300"
+      className="relative z-0 h-96 w-full overflow-hidden rounded-lg border border-stone-300"
     />
   );
 }

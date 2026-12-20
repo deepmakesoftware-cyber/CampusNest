@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 // Dates and the listing come from the URL (?listingId=&roomId=&arriveOn=&moveInOn=), read inside <Suspense>.
 export default function GapStayPage() {
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-10">
+    <main className="mx-auto w-full max-w-reading page-x py-10">
       <RoleGate allow={["STUDENT"]}>
-        <Suspense fallback={<p className="text-slate-600">Loading…</p>}>
+        <Suspense fallback={<p className="text-stone-600">Loading…</p>}>
           <GapStayPlanner />
         </Suspense>
       </RoleGate>

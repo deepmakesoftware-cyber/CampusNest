@@ -8,8 +8,8 @@ export const metadata: Metadata = {
 
 export default function ListingPage() {
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-8">
-      <Suspense fallback={<p className="text-slate-600">Loading…</p>}>
+    <main className="mx-auto w-full max-w-page page-x py-8">
+      <Suspense fallback={<p className="text-stone-600">Loading…</p>}>
         <PublicListingPage />
       </Suspense>
     </main>

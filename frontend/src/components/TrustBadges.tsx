@@ -16,7 +16,7 @@ export function OwnerCheckedBadge({ status }: { status: VerificationStatus }) {
   if (status !== "VERIFIED") return null;
   return (
     <span
-      className="inline-block rounded bg-teal-50 px-1.5 py-0.5 text-xs font-medium text-teal-800"
+      className="inline-block rounded bg-brand-50 px-1.5 py-0.5 text-xs font-medium text-brand-800"
       title="A CampusNest administrator checked this owner's identity. This is not a guarantee of the property's condition or safety."
     >
       Owner identity checked

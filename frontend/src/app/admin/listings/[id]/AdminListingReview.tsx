@@ -76,7 +76,7 @@ export default function AdminListingReview() {
   }
 
   if (loadError) return <FormMessage kind="error">{loadError}</FormMessage>;
-  if (!data) return <p className="text-slate-600">Loading…</p>;
+  if (!data) return <p className="text-stone-600">Loading…</p>;
 
   const { listing, owner } = data;
   const status = listing.status;
@@ -84,34 +84,34 @@ export default function AdminListingReview() {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
       <div className="space-y-4">
-        <Link href="/admin/listings" className="text-sm text-teal-700 underline underline-offset-4">
+        <Link href="/admin/listings" className="text-sm text-brand-700 underline underline-offset-4">
           ← Listing review
         </Link>
         <div className="flex flex-wrap items-center gap-3">
           <ListingStatusBadge status={status} />
-          <span className="text-sm text-slate-500">Submitted {formatDate(listing.submittedAt)}</span>
+          <span className="text-sm text-stone-500">Submitted {formatDate(listing.submittedAt)}</span>
         </div>
         {listing.statusReason && (
-          <p className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
+          <p className="rounded-md border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-stone-700">
             Latest message to owner: “{listing.statusReason}”
           </p>
         )}
-        <div className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6">
+        <div className="rounded-lg border border-stone-200 bg-white p-5 sm:p-6">
           <ListingDetailsView listing={listing} />
         </div>
       </div>
 
       <aside className="space-y-4">
-        <section className="rounded-lg border border-slate-200 bg-white p-5">
-          <h2 className="font-semibold text-slate-900">Decision</h2>
+        <section className="rounded-lg border border-stone-200 bg-white p-5">
+          <h2 className="font-semibold text-stone-900">Decision</h2>
           {message && <div className="mt-3"><FormMessage kind={message.kind}>{message.text}</FormMessage></div>}
 
           {status === "PENDING_VERIFICATION" && (
             <div className="mt-3 space-y-2">
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-stone-600">
                 Check the photos, address, location pin and charges look genuine and consistent before approving.
               </p>
-              <button type="button" disabled={pending} onClick={() => act("approve", "Approved. Students can now see this listing.")} className="w-full rounded-md bg-teal-700 px-3 py-2 font-medium text-white hover:bg-teal-800 disabled:opacity-60">
+              <button type="button" disabled={pending} onClick={() => act("approve", "Approved. Students can now see this listing.")} className="w-full rounded-md bg-brand-700 px-3 py-2 font-medium text-white hover:bg-brand-800 disabled:opacity-60">
                 Approve and publish
               </button>
               <ReasonButton action="request-changes" current={reasonAction} onSelect={setReasonAction} />
@@ -120,33 +120,33 @@ export default function AdminListingReview() {
           )}
           {status.startsWith("PUBLISHED") && (
             <div className="mt-3 space-y-2">
-              <p className="text-sm text-slate-600">This listing is visible to students.</p>
+              <p className="text-sm text-stone-600">This listing is visible to students.</p>
               <ReasonButton action="suspend" current={reasonAction} onSelect={setReasonAction} />
             </div>
           )}
           {status === "SUSPENDED" && (
             <div className="mt-3 space-y-2">
-              <p className="text-sm text-slate-600">Reinstated listings return as “full” until the owner re-confirms availability.</p>
-              <button type="button" disabled={pending} onClick={() => act("reinstate", "Reinstated.")} className="w-full rounded-md border border-teal-700 px-3 py-2 font-medium text-teal-800 hover:bg-teal-50 disabled:opacity-60">
+              <p className="text-sm text-stone-600">Reinstated listings return as “full” until the owner re-confirms availability.</p>
+              <button type="button" disabled={pending} onClick={() => act("reinstate", "Reinstated.")} className="w-full rounded-md border border-brand-700 px-3 py-2 font-medium text-brand-800 hover:bg-brand-50 disabled:opacity-60">
                 Reinstate
               </button>
             </div>
           )}
           {(status === "CHANGES_REQUESTED" || status === "REJECTED") && (
-            <p className="mt-3 text-sm text-slate-600">
+            <p className="mt-3 text-sm text-stone-600">
               {status === "REJECTED" ? "This listing was rejected. No further actions." : "Waiting for the owner to update and resubmit."}
             </p>
           )}
 
           {reasonAction && (
             <form onSubmit={submitReason} className="mt-4 space-y-2">
-              <label htmlFor="reason" className="block text-sm text-slate-800">{REASON_ACTIONS[reasonAction].prompt}</label>
-              <textarea id="reason" value={reason} onChange={(e) => setReason(e.target.value)} rows={4} maxLength={1000} className="block w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
+              <label htmlFor="reason" className="block text-sm text-stone-800">{REASON_ACTIONS[reasonAction].prompt}</label>
+              <textarea id="reason" value={reason} onChange={(e) => setReason(e.target.value)} rows={4} maxLength={1000} className="block w-full rounded-md border border-stone-300 px-3 py-2 text-sm" />
               <div className="flex gap-2">
-                <button type="submit" disabled={pending || !reason.trim()} className={`rounded-md px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50 ${REASON_ACTIONS[reasonAction].danger ? "bg-red-700" : "bg-teal-700"}`}>
+                <button type="submit" disabled={pending || !reason.trim()} className={`rounded-md px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50 ${REASON_ACTIONS[reasonAction].danger ? "bg-red-700" : "bg-brand-700"}`}>
                   {REASON_ACTIONS[reasonAction].button}
                 </button>
-                <button type="button" onClick={() => setReasonAction(null)} className="rounded-md border border-slate-300 px-3 py-1.5 text-sm">
+                <button type="button" onClick={() => setReasonAction(null)} className="rounded-md border border-stone-300 px-3 py-1.5 text-sm">
                   Cancel
                 </button>
               </div>
@@ -154,20 +154,20 @@ export default function AdminListingReview() {
           )}
         </section>
 
-        <section className="rounded-lg border border-slate-200 bg-white p-5 text-sm">
-          <h2 className="font-semibold text-slate-900">Owner</h2>
-          <dl className="mt-2 space-y-1 text-slate-700">
-            <div><dt className="inline text-slate-500">Name: </dt><dd className="inline">{owner.displayName}</dd></div>
-            <div><dt className="inline text-slate-500">Email: </dt><dd className="inline break-all">{owner.email}</dd></div>
-            <div><dt className="inline text-slate-500">Phone: </dt><dd className="inline">{owner.phone ?? "Not provided"}</dd></div>
-            <div><dt className="inline text-slate-500">Type: </dt><dd className="inline">{owner.ownerType ? OWNER_TYPE[owner.ownerType] : "—"}{owner.businessName && ` · ${owner.businessName}`}</dd></div>
-            <div><dt className="inline text-slate-500">Identity: </dt><dd className="inline">{VERIFICATION[owner.verificationStatus]}</dd></div>
+        <section className="rounded-lg border border-stone-200 bg-white p-5 text-sm">
+          <h2 className="font-semibold text-stone-900">Owner</h2>
+          <dl className="mt-2 space-y-1 text-stone-700">
+            <div><dt className="inline text-stone-500">Name: </dt><dd className="inline">{owner.displayName}</dd></div>
+            <div><dt className="inline text-stone-500">Email: </dt><dd className="inline break-all">{owner.email}</dd></div>
+            <div><dt className="inline text-stone-500">Phone: </dt><dd className="inline">{owner.phone ?? "Not provided"}</dd></div>
+            <div><dt className="inline text-stone-500">Type: </dt><dd className="inline">{owner.ownerType ? OWNER_TYPE[owner.ownerType] : "—"}{owner.businessName && ` · ${owner.businessName}`}</dd></div>
+            <div><dt className="inline text-stone-500">Identity: </dt><dd className="inline">{VERIFICATION[owner.verificationStatus]}</dd></div>
           </dl>
-          <p className="mt-2 text-xs text-slate-500">Approving a listing does not verify the owner&apos;s identity; that is a separate check.</p>
+          <p className="mt-2 text-xs text-stone-500">Approving a listing does not verify the owner&apos;s identity; that is a separate check.</p>
         </section>
 
-        <section className="rounded-lg border border-slate-200 bg-white p-5">
-          <h2 className="font-semibold text-slate-900">History</h2>
+        <section className="rounded-lg border border-stone-200 bg-white p-5">
+          <h2 className="font-semibold text-stone-900">History</h2>
           <div className="mt-3">
             <StatusHistory history={listing.history} />
           </div>
@@ -185,7 +185,7 @@ function ReasonButton({ action, current, onSelect }: { action: ReasonAction; cur
       onClick={() => onSelect(action)}
       aria-pressed={current === action}
       className={`w-full rounded-md border px-3 py-2 text-sm font-medium ${
-        config.danger ? "border-red-300 text-red-800 hover:bg-red-50" : "border-slate-300 text-slate-800 hover:bg-slate-50"
+        config.danger ? "border-red-300 text-red-800 hover:bg-red-50" : "border-stone-300 text-stone-800 hover:bg-stone-50"
       }`}
     >
       {config.label}…

@@ -22,18 +22,18 @@ export default function RoleGate({ allow, children }: { allow: Role[]; children:
   }, [state.status, router]);
 
   if (state.status !== "authenticated") {
-    return <p className="px-4 py-12 text-center text-slate-600">Loading…</p>;
+    return <p className="px-4 py-12 text-center text-stone-600">Loading…</p>;
   }
 
   const { role } = state.user;
   if (!allow.includes(role)) {
     return (
       <div className="mx-auto max-w-md px-4 py-16 text-center">
-        <h1 className="text-xl font-semibold text-slate-900">This page isn&apos;t available to you</h1>
-        <p className="mt-2 text-slate-600">
+        <h1 className="text-xl font-semibold text-stone-900">This page isn&apos;t available to you</h1>
+        <p className="mt-2 text-stone-600">
           It is only for {allow.map((r) => ROLE_LABELS[r].toLowerCase()).join(" or ")} accounts.
         </p>
-        <Link href={ROLE_HOME[role]} className="mt-6 inline-block text-teal-700 underline underline-offset-4">
+        <Link href={ROLE_HOME[role]} className="mt-6 inline-block text-brand-700 underline underline-offset-4">
           Go to your dashboard
         </Link>
       </div>

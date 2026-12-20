@@ -34,7 +34,7 @@ export default function HealthStatus() {
   }, []);
 
   if (state.kind === "loading") {
-    return <p className="text-slate-600">Checking services…</p>;
+    return <p className="text-stone-600">Checking services…</p>;
   }
 
   if (state.kind === "error") {
@@ -48,17 +48,17 @@ export default function HealthStatus() {
   const { health } = state;
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
-      <dt className="text-slate-600">Frontend</dt>
+      <dt className="text-stone-600">Frontend</dt>
       <dd className="font-medium text-green-700">UP</dd>
-      <dt className="text-slate-600">Backend API</dt>
+      <dt className="text-stone-600">Backend API</dt>
       <dd className={health.status === "UP" ? "font-medium text-green-700" : "font-medium text-amber-700"}>
         {health.status}
       </dd>
-      <dt className="text-slate-600">Database</dt>
+      <dt className="text-stone-600">Database</dt>
       <dd className={health.database === "UP" ? "font-medium text-green-700" : "font-medium text-red-700"}>
         {health.database}
       </dd>
-      <dt className="text-slate-600">Checked at</dt>
+      <dt className="text-stone-600">Checked at</dt>
       <dd>{new Date(health.checkedAt).toLocaleString()}</dd>
     </dl>
   );

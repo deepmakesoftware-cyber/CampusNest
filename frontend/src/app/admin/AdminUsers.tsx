@@ -59,8 +59,8 @@ export default function AdminUsers() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold text-slate-900">Users</h1>
-      <p className="mt-1 text-slate-600">Review accounts and suspend or reinstate access.</p>
+      <h1 className="text-2xl font-semibold text-stone-900">Users</h1>
+      <p className="mt-1 text-stone-600">Review accounts and suspend or reinstate access.</p>
 
       <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filter by role">
         {FILTERS.map((f) => (
@@ -73,7 +73,7 @@ export default function AdminUsers() {
             }}
             aria-pressed={roleFilter === f.value}
             className={`rounded-full border px-3 py-1 text-sm ${
-              roleFilter === f.value ? "border-teal-700 bg-teal-700 text-white" : "border-slate-300 bg-white text-slate-700"
+              roleFilter === f.value ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-white text-stone-700"
             }`}
           >
             {f.label}
@@ -95,13 +95,13 @@ export default function AdminUsers() {
       )}
 
       {data && data.items.length === 0 && (
-        <p className="mt-8 text-slate-600">{roleFilter === "LANGUAGE" ? "No refused texts in the last 30 days." : "No users match this filter."}</p>
+        <p className="mt-8 text-stone-600">{roleFilter === "LANGUAGE" ? "No refused texts in the last 30 days." : "No users match this filter."}</p>
       )}
 
       {data && data.items.length > 0 && (
-        <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div className="mt-4 overflow-x-auto rounded-lg border border-stone-200 bg-white">
           <table className="min-w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+            <thead className="border-b border-stone-200 bg-stone-50 text-stone-600">
               <tr>
                 <th scope="col" className="px-4 py-2 font-medium">Name</th>
                 <th scope="col" className="px-4 py-2 font-medium">Role</th>
@@ -111,7 +111,7 @@ export default function AdminUsers() {
                 <th scope="col" className="px-4 py-2 font-medium"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-stone-100">
               {data.items.map((user) => (
                 <UserRow
                   key={user.id}
@@ -137,13 +137,13 @@ export default function AdminUsers() {
 
       {data && data.totalPages > 1 && (
         <div className="mt-4 flex items-center gap-3 text-sm">
-          <button type="button" disabled={page === 0} onClick={() => setPage(page - 1)} className="rounded border border-slate-300 px-3 py-1 disabled:opacity-50">
+          <button type="button" disabled={page === 0} onClick={() => setPage(page - 1)} className="rounded border border-stone-300 px-3 py-1 disabled:opacity-50">
             Previous
           </button>
-          <span className="text-slate-600">
+          <span className="text-stone-600">
             Page {data.page + 1} of {data.totalPages}
           </span>
-          <button type="button" disabled={page + 1 >= data.totalPages} onClick={() => setPage(page + 1)} className="rounded border border-slate-300 px-3 py-1 disabled:opacity-50">
+          <button type="button" disabled={page + 1 >= data.totalPages} onClick={() => setPage(page + 1)} className="rounded border border-stone-300 px-3 py-1 disabled:opacity-50">
             Next
           </button>
         </div>
@@ -184,8 +184,8 @@ function UserRow({ user, suspending, onStartSuspend, onCancelSuspend, onSuspende
     <>
       <tr>
         <td className="px-4 py-3">
-          <div className="font-medium text-slate-900">{user.displayName}</div>
-          <div className="text-slate-500">{user.email}</div>
+          <div className="font-medium text-stone-900">{user.displayName}</div>
+          <div className="text-stone-500">{user.email}</div>
           {user.language && (
             <div
               className={`mt-1 inline-block rounded px-1.5 py-0.5 text-xs ${user.language.count >= 3 ? "bg-red-50 text-red-800" : "bg-amber-50 text-amber-900"}`}
@@ -196,7 +196,7 @@ function UserRow({ user, suspending, onStartSuspend, onCancelSuspend, onSuspende
             </div>
           )}
         </td>
-        <td className="px-4 py-3 text-slate-700">{ROLE_LABELS[user.role]}</td>
+        <td className="px-4 py-3 text-stone-700">{ROLE_LABELS[user.role]}</td>
         <td className="px-4 py-3">
           {user.status === "ACTIVE" ? (
             <span className="rounded bg-green-50 px-1.5 py-0.5 text-green-800">Active</span>
@@ -206,8 +206,8 @@ function UserRow({ user, suspending, onStartSuspend, onCancelSuspend, onSuspende
             </span>
           )}
         </td>
-        <td className="px-4 py-3 text-slate-700">{formatDate(user.createdAt)}</td>
-        <td className="px-4 py-3 text-slate-700">{formatDate(user.lastLoginAt)}</td>
+        <td className="px-4 py-3 text-stone-700">{formatDate(user.createdAt)}</td>
+        <td className="px-4 py-3 text-stone-700">{formatDate(user.lastLoginAt)}</td>
         <td className="px-4 py-3 text-right">
           {user.role !== "ADMIN" && user.status === "ACTIVE" && !suspending && (
             <button type="button" onClick={onStartSuspend} className="text-red-700 hover:underline">
@@ -215,7 +215,7 @@ function UserRow({ user, suspending, onStartSuspend, onCancelSuspend, onSuspende
             </button>
           )}
           {user.status === "SUSPENDED" && (
-            <button type="button" onClick={onReinstate} className="text-teal-700 hover:underline">
+            <button type="button" onClick={onReinstate} className="text-brand-700 hover:underline">
               Reinstate
             </button>
           )}
@@ -223,7 +223,7 @@ function UserRow({ user, suspending, onStartSuspend, onCancelSuspend, onSuspende
       </tr>
       {user.status === "SUSPENDED" && user.statusReason && (
         <tr>
-          <td colSpan={6} className="px-4 pb-3 text-xs text-slate-500">
+          <td colSpan={6} className="px-4 pb-3 text-xs text-stone-500">
             Reason: {user.statusReason}
           </td>
         </tr>
@@ -239,7 +239,7 @@ function UserRow({ user, suspending, onStartSuspend, onCancelSuspend, onSuspende
                   onChange={(e) => setReason(e.target.value)}
                   maxLength={300}
                   placeholder="Reason (required, recorded)"
-                  className="w-full rounded-md border border-slate-300 px-3 py-1.5"
+                  className="w-full rounded-md border border-stone-300 px-3 py-1.5"
                 />
                 {error && <span className="mt-1 block text-red-700">{error}</span>}
               </label>
@@ -247,7 +247,7 @@ function UserRow({ user, suspending, onStartSuspend, onCancelSuspend, onSuspende
                 <button type="submit" disabled={pending || !reason.trim()} className="rounded-md bg-red-700 px-3 py-1.5 text-white disabled:opacity-50">
                   {pending ? "Suspending…" : "Confirm suspend"}
                 </button>
-                <button type="button" onClick={onCancelSuspend} className="rounded-md border border-slate-300 px-3 py-1.5">
+                <button type="button" onClick={onCancelSuspend} className="rounded-md border border-stone-300 px-3 py-1.5">
                   Cancel
                 </button>
               </div>

@@ -46,7 +46,7 @@ function total(item: ComparedListing, option: CommuteOption | null): number | nu
 
 /** "₹500 under" / "₹1,000 over" / "exactly on" a budget. */
 function vsBudget(amount: number, budget: number): ReactNode {
-  if (amount === budget) return <span className="text-slate-700">Exactly on budget</span>;
+  if (amount === budget) return <span className="text-stone-700">Exactly on budget</span>;
   return amount < budget
     ? <span className="text-emerald-800">{formatRupees(budget - amount)} under</span>
     : <span className="font-medium text-amber-800">{formatRupees(amount - budget)} over</span>;
@@ -136,9 +136,9 @@ export default function CompareView() {
 
   if (!ids) {
     return (
-      <div className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center text-slate-600">
+      <div className="rounded-lg border border-dashed border-stone-300 bg-white p-8 text-center text-stone-600">
         Choose 2 to {MAX_COMPARE} listings with “+ Compare” on the search or recommendations page.{" "}
-        <Link href="/listings" className="text-teal-700 underline underline-offset-4">Browse listings</Link>
+        <Link href="/listings" className="text-brand-700 underline underline-offset-4">Browse listings</Link>
       </div>
     );
   }
@@ -146,11 +146,11 @@ export default function CompareView() {
     return (
       <div className="space-y-3">
         <FormMessage kind="error">{error.text}</FormMessage>
-        {error.code === "COLLEGE_REQUIRED" && <Link href="/account" className="text-teal-700 underline underline-offset-4">Add your college</Link>}
+        {error.code === "COLLEGE_REQUIRED" && <Link href="/account" className="text-brand-700 underline underline-offset-4">Add your college</Link>}
       </div>
     );
   }
-  if (!data) return <p className="text-slate-600">Comparing…</p>;
+  if (!data) return <p className="text-stone-600">Comparing…</p>;
 
   const sources = Array.from(new Map(fares.map((f) => [f.sourceName, f])).values());
   const items = data.items;
@@ -162,56 +162,56 @@ export default function CompareView() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Compare listings</h1>
-          <p className="mt-1 text-slate-600">
+          <h1 className="text-2xl font-semibold text-stone-900">Compare listings</h1>
+          <p className="mt-1 text-stone-600">
             {items.length} listings side by side. Rent and charges come from the listings. Travel times and transport costs are <strong>estimates</strong> for trips to {data.collegeShortName}, not confirmed amounts. The best value in each row is marked.
           </p>
         </div>
-        <button type="button" onClick={clear} className="text-sm text-slate-600 underline underline-offset-4">Clear shortlist</button>
+        <button type="button" onClick={clear} className="text-sm text-stone-600 underline underline-offset-4">Clear shortlist</button>
       </div>
 
-      <div className="flex flex-wrap items-end gap-4 rounded-lg border border-slate-200 bg-white p-4 text-sm">
+      <div className="flex flex-wrap items-end gap-4 rounded-lg border border-stone-200 bg-white p-4 text-sm">
         <div>
-          <label htmlFor="mode" className="block font-medium text-slate-800">Assume travel by</label>
-          <select id="mode" value={choice} onChange={(e) => setChoice(e.target.value as Choice)} className="mt-1 rounded-md border border-slate-300 bg-white px-2 py-1.5">
+          <label htmlFor="mode" className="block font-medium text-stone-800">Assume travel by</label>
+          <select id="mode" value={choice} onChange={(e) => setChoice(e.target.value as Choice)} className="mt-1 rounded-md border border-stone-300 bg-white px-2 py-1.5">
             <option value="SUGGESTED">Suggested (cheapest within your {data.maxCommuteMinutes}-min limit)</option>
             {MODES.map((m) => <option key={m} value={m}>{MODE_LABELS[m]}</option>)}
           </select>
         </div>
         <form onSubmit={(e) => { e.preventDefault(); const n = Number(days); if (n >= 1 && n <= 31) setAppliedDays(n); }}>
-          <label htmlFor="days" className="block font-medium text-slate-800">College days per month</label>
+          <label htmlFor="days" className="block font-medium text-stone-800">College days per month</label>
           <div className="mt-1 flex gap-2">
-            <input id="days" value={days} onChange={(e) => setDays(e.target.value)} inputMode="numeric" className="w-20 rounded-md border border-slate-300 px-2 py-1.5" />
-            <button type="submit" className="rounded-md border border-slate-300 px-3 hover:border-teal-600">Update</button>
+            <input id="days" value={days} onChange={(e) => setDays(e.target.value)} inputMode="numeric" className="w-20 rounded-md border border-stone-300 px-2 py-1.5" />
+            <button type="submit" className="rounded-md border border-stone-300 px-3 hover:border-brand-600">Update</button>
           </div>
         </form>
-        <p className="text-slate-500">Each day counts as 2 trips (there and back).</p>
+        <p className="text-stone-500">Each day counts as 2 trips (there and back).</p>
       </div>
 
       {points.length >= 1 && (
-        <section className="rounded-lg border border-slate-200 bg-white p-4">
-          <h2 className="font-semibold text-slate-900">Estimated monthly cost vs commute time</h2>
+        <section className="rounded-lg border border-stone-200 bg-white p-4">
+          <h2 className="font-semibold text-stone-900">Estimated monthly cost vs commute time</h2>
           <CostCommuteChart points={points} bestValue={data.bestValueByMode[choice] ?? []} />
         </section>
       )}
 
-      <section className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+      <section className="overflow-x-auto rounded-lg border border-stone-200 bg-white">
         <table className="min-w-full text-left text-sm">
           <caption className="sr-only">Comparison of selected listings</caption>
-          <thead className="border-b border-slate-200 bg-slate-50 align-top">
+          <thead className="border-b border-stone-200 bg-stone-50 align-top">
             <tr>
-              <th scope="col" className="w-36 px-4 py-3 font-medium text-slate-600"> </th>
+              <th scope="col" className="w-36 px-4 py-3 font-medium text-stone-600"> </th>
               {items.map((item) => (
                 <th key={item.listingId} scope="col" className="min-w-40 px-4 py-3">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <Link href={`/listings/${item.listingId}`} className="font-semibold text-slate-900 hover:text-teal-700 hover:underline">{item.title}</Link>
-                      <div className="font-normal text-slate-600">{item.locality}</div>
+                      <Link href={`/listings/${item.listingId}`} className="font-semibold text-stone-900 hover:text-brand-700 hover:underline">{item.title}</Link>
+                      <div className="font-normal text-stone-600">{item.locality}</div>
                     </div>
                     <button
                       type="button"
                       onClick={() => removeFromComparison(item.listingId)}
-                      className="flex h-7 w-7 flex-none items-center justify-center rounded-full text-slate-400 hover:bg-red-50 hover:text-red-700"
+                      className="flex h-7 w-7 flex-none items-center justify-center rounded-full text-stone-400 hover:bg-red-50 hover:text-red-700"
                       aria-label={`Remove ${item.title} from the comparison`}
                       title="Remove from comparison"
                     >
@@ -226,7 +226,7 @@ export default function CompareView() {
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-stone-100">
             <Section label="Fit for you" span={items.length + 1} />
             <Row
               label="Your suitability score"
@@ -259,13 +259,13 @@ export default function CompareView() {
                 const d = extra(i)?.detail;
                 if (!d) return <Loading key={i.listingId} />;
                 const monthly = d.charges.filter((c) => c.frequency === "MONTHLY");
-                if (monthly.length === 0) return <span key={i.listingId} className="text-slate-500">None listed</span>;
+                if (monthly.length === 0) return <span key={i.listingId} className="text-stone-500">None listed</span>;
                 return (
                   <ul key={i.listingId} className="space-y-0.5 text-sm">
                     {monthly.map((c, n) => (
                       <li key={n}>
                         {CHARGE_TYPE_LABELS[c.chargeType]} {formatRupees(c.amount)}
-                        <span className="text-xs text-slate-500"> · {c.mandatory ? "every tenant" : "optional"}</span>
+                        <span className="text-xs text-stone-500"> · {c.mandatory ? "every tenant" : "optional"}</span>
                       </li>
                     ))}
                   </ul>
@@ -283,10 +283,10 @@ export default function CompareView() {
               {items.map((i) => `${i.straightLineKm} km`)}
             </Row>
             {MODES.map((mode) => (
-              <tr key={mode} className={choice === mode ? "bg-teal-50/40" : ""}>
-                <th scope="row" className="px-4 py-3 font-medium text-slate-700">
+              <tr key={mode} className={choice === mode ? "bg-brand-50/40" : ""}>
+                <th scope="row" className="px-4 py-3 font-medium text-stone-700">
                   {MODE_LABELS[mode]}
-                  <span className="block text-xs font-normal text-slate-500">time · cost / month (estimated)</span>
+                  <span className="block text-xs font-normal text-stone-500">time · cost / month (estimated)</span>
                 </th>
                 {items.map((item) => {
                   const o = item.commuteOptions.find((x) => x.mode === mode);
@@ -294,16 +294,16 @@ export default function CompareView() {
                   return (
                     <td key={item.listingId} className="px-4 py-3 align-top">
                       {!o || !o.available ? (
-                        <span className="text-slate-500">{o?.unavailableReason ?? "Not available"}</span>
+                        <span className="text-stone-500">{o?.unavailableReason ?? "Not available"}</span>
                       ) : (
                         <details>
-                          <summary className="cursor-pointer list-none hover:text-teal-800">
-                            <span className="font-medium text-slate-900">≈ {o.minutes} min</span>
-                            <span className="text-slate-600"> · {o.monthlyCost !== null ? `≈ ${formatRupees(o.monthlyCost)}` : "cost n/a"}</span>
-                            {isSuggested && <span className="ml-1 rounded bg-teal-50 px-1 text-xs text-teal-800">suggested</span>}
+                          <summary className="cursor-pointer list-none hover:text-brand-800">
+                            <span className="font-medium text-stone-900">≈ {o.minutes} min</span>
+                            <span className="text-stone-600"> · {o.monthlyCost !== null ? `≈ ${formatRupees(o.monthlyCost)}` : "cost n/a"}</span>
+                            {isSuggested && <span className="ml-1 rounded bg-brand-50 px-1 text-xs text-brand-800">suggested</span>}
                           </summary>
-                          <p className="mt-1 text-xs text-slate-500">{o.method}</p>
-                          <p className="mt-1 text-xs text-slate-500">{o.costNote}</p>
+                          <p className="mt-1 text-xs text-stone-500">{o.method}</p>
+                          <p className="mt-1 text-xs text-stone-500">{o.costNote}</p>
                         </details>
                       )}
                     </td>
@@ -311,10 +311,10 @@ export default function CompareView() {
                 })}
               </tr>
             ))}
-            <tr className="bg-slate-50">
-              <th scope="row" className="px-4 py-3 font-semibold text-slate-900">
+            <tr className="bg-stone-50">
+              <th scope="row" className="px-4 py-3 font-semibold text-stone-900">
                 Estimated total / month
-                <span className="block text-xs font-normal text-slate-500">rent + compulsory charges + travel</span>
+                <span className="block text-xs font-normal text-stone-500">rent + compulsory charges + travel</span>
               </th>
               {items.map((item, index) => {
                 const option = chosenOption(item, choice);
@@ -323,9 +323,9 @@ export default function CompareView() {
                   <td key={item.listingId} className="px-4 py-3 align-top">
                     {t !== null ? (
                       <>
-                        <span className="text-lg font-semibold text-slate-900">≈ {formatRupees(t)}</span>
+                        <span className="text-lg font-semibold text-stone-900">≈ {formatRupees(t)}</span>
                         {best(totals, "min").has(index) && <BestPill label="Lowest total" />}
-                        <span className="block text-xs text-slate-500">with {MODE_LABELS[option!.mode as keyof typeof MODE_LABELS].toLowerCase()}</span>
+                        <span className="block text-xs text-stone-500">with {MODE_LABELS[option!.mode as keyof typeof MODE_LABELS].toLowerCase()}</span>
                       </>
                     ) : (
                       <span className="text-sm text-amber-800">
@@ -356,7 +356,7 @@ export default function CompareView() {
                 if (!d) return <Loading key={i.listingId} />;
                 return d.owner.verificationStatus === "VERIFIED"
                   ? <OwnerCheckedBadge key={i.listingId} status="VERIFIED" />
-                  : <span key={i.listingId} className="text-slate-500">Identity not checked</span>;
+                  : <span key={i.listingId} className="text-stone-500">Identity not checked</span>;
               })}
             </Row>
             <Row label="Availability">
@@ -366,7 +366,7 @@ export default function CompareView() {
                 return (
                   <span key={i.listingId}>
                     <FreshnessNote freshness={d.freshness} />
-                    <span className="block text-xs text-slate-500">Confirmed {formatDate(d.lastConfirmedAt)}</span>
+                    <span className="block text-xs text-stone-500">Confirmed {formatDate(d.lastConfirmedAt)}</span>
                   </span>
                 );
               })}
@@ -374,10 +374,10 @@ export default function CompareView() {
             <Row label="Student rating" best={best(items.map((i) => extra(i)?.reviews?.average ?? null), "max")} bestLabel="Top rated">
               {items.map((i) => {
                 const r = extra(i)?.reviews;
-                if (!r) return <span key={i.listingId} className="text-slate-500">No reviews yet</span>;
+                if (!r) return <span key={i.listingId} className="text-stone-500">No reviews yet</span>;
                 return r.count === 0 || r.average === null
-                  ? <span key={i.listingId} className="text-slate-500">No reviews yet</span>
-                  : <span key={i.listingId}><span className="font-medium">{r.average.toFixed(1)} ★</span> <span className="text-slate-500">({r.count} {r.count === 1 ? "review" : "reviews"})</span></span>;
+                  ? <span key={i.listingId} className="text-stone-500">No reviews yet</span>
+                  : <span key={i.listingId}><span className="font-medium">{r.average.toFixed(1)} ★</span> <span className="text-stone-500">({r.count} {r.count === 1 ? "review" : "reviews"})</span></span>;
               })}
             </Row>
 
@@ -392,13 +392,13 @@ export default function CompareView() {
                   return answer === true
                     ? (
                         <span key={i.listingId}>
-                          <span className="font-medium text-teal-700">✓ Yes</span>
+                          <span className="font-medium text-brand-700">✓ Yes</span>
                           {found?.note && <span className="block text-xs text-amber-800">{found.note}</span>}
                         </span>
                       )
                     : answer === false
-                      ? <span key={i.listingId} className="text-slate-500">✗ No</span>
-                      : <span key={i.listingId} className="text-slate-400">Not specified</span>;
+                      ? <span key={i.listingId} className="text-stone-500">✗ No</span>
+                      : <span key={i.listingId} className="text-stone-400">Not specified</span>;
                 })}
               </Row>
             ))}
@@ -406,15 +406,15 @@ export default function CompareView() {
         </table>
       </section>
 
-      <section className="space-y-2 text-xs text-slate-500">
+      <section className="space-y-2 text-xs text-stone-500">
         <p>
-          <strong className="text-slate-700">How these estimates are made.</strong> Road distance is the straight line × 1.3. Walking 4.5 km/h;
+          <strong className="text-stone-700">How these estimates are made.</strong> Road distance is the straight line × 1.3. Walking 4.5 km/h;
           auto-rickshaw 18 km/h + 5 min waiting; BEST bus 13 km/h + 10 min waiting (assumes a direct route; check before relying on it);
           local train: walk to the nearest station, about 8 min wait, rail at 30 km/h, walk from the station nearest your college.
           These are assumptions, not timetables.
         </p>
         <p>
-          <strong className="text-slate-700">Fare sources.</strong>{" "}
+          <strong className="text-stone-700">Fare sources.</strong>{" "}
           {sources.map((f, i) => (
             <span key={f.sourceName}>
               {i > 0 && "; "}
@@ -431,18 +431,18 @@ export default function CompareView() {
 
 function Section({ label, span }: { label: string; span: number }) {
   return (
-    <tr className="bg-teal-50/60">
-      <th scope="colgroup" colSpan={span} className="px-4 py-2 text-xs font-semibold text-teal-900">{label}</th>
+    <tr className="bg-brand-50/60">
+      <th scope="colgroup" colSpan={span} className="px-4 py-2 text-xs font-semibold text-brand-900">{label}</th>
     </tr>
   );
 }
 
 function Row({ label, children, best: bestSet, bestLabel }: { label: string; children: ReactNode[]; best?: Set<number>; bestLabel?: string }) {
   return (
-    <tr className="hover:bg-slate-50/70">
-      <th scope="row" className="px-4 py-3 font-medium text-slate-700">{label}</th>
+    <tr className="hover:bg-stone-50/70">
+      <th scope="row" className="px-4 py-3 font-medium text-stone-700">{label}</th>
       {children.map((c, i) => (
-        <td key={i} className={`px-4 py-3 text-slate-800 ${bestSet?.has(i) ? "bg-teal-50" : ""}`}>
+        <td key={i} className={`px-4 py-3 text-stone-800 ${bestSet?.has(i) ? "bg-brand-50" : ""}`}>
           {c}
           {bestSet?.has(i) && bestLabel && <BestPill label={bestLabel} />}
         </td>
@@ -453,33 +453,33 @@ function Row({ label, children, best: bestSet, bestLabel }: { label: string; chi
 
 function BestValueBadge() {
   return (
-    <span className="pop-in inline-block rounded bg-teal-700 px-1.5 py-0.5 text-xs font-semibold text-white" title="No other listing in this comparison is both cheaper and quicker to reach (Pareto frontier).">
+    <span className="pop-in inline-block rounded bg-brand-700 px-1.5 py-0.5 text-xs font-semibold text-white" title="No other listing in this comparison is both cheaper and quicker to reach (Pareto frontier).">
       Best value
     </span>
   );
 }
 
 function BestPill({ label }: { label: string }) {
-  return <span className="pop-in ml-1.5 inline-block rounded-full bg-teal-700 px-2 py-0.5 text-xs font-semibold text-white">{label}</span>;
+  return <span className="pop-in ml-1.5 inline-block rounded-full bg-brand-700 px-2 py-0.5 text-xs font-semibold text-white">{label}</span>;
 }
 
 function Loading() {
-  return <span className="inline-block h-3 w-16 animate-pulse rounded bg-slate-200" aria-label="Loading" />;
+  return <span className="inline-block h-3 w-16 animate-pulse rounded bg-stone-200" aria-label="Loading" />;
 }
 
 function ScoreCell({ extra }: { extra: Extra | undefined }) {
   if (!extra) return <Loading />;
   if (extra.needsPreferences) {
-    return <Link href="/student/preferences" className="text-teal-700 underline underline-offset-4">Set preferences to see it</Link>;
+    return <Link href="/student/preferences" className="text-brand-700 underline underline-offset-4">Set preferences to see it</Link>;
   }
   const s = extra.score;
-  if (!s) return <span className="text-slate-500">Not available</span>;
+  if (!s) return <span className="text-stone-500">Not available</span>;
   if (!s.eligible || s.totalScore === null) return <span className="text-amber-800">Not recommended for you</span>;
-  const colour = s.totalScore >= 85 ? "bg-teal-700" : s.totalScore >= 70 ? "bg-teal-600" : s.totalScore >= 50 ? "bg-amber-600" : "bg-slate-500";
+  const colour = s.totalScore >= 85 ? "bg-brand-700" : s.totalScore >= 70 ? "bg-brand-600" : s.totalScore >= 50 ? "bg-amber-600" : "bg-stone-500";
   return (
     <span className="inline-flex items-center gap-2">
       <span className={`pop-in inline-flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold text-white ${colour}`}>{s.totalScore}</span>
-      <span className="text-slate-700">{s.band}</span>
+      <span className="text-stone-700">{s.band}</span>
     </span>
   );
 }

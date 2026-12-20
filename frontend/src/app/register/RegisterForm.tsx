@@ -44,13 +44,13 @@ export default function RegisterForm() {
       {error && <FormMessage kind="error">{error}</FormMessage>}
 
       <fieldset>
-        <legend className="text-sm font-medium text-slate-800">Account type</legend>
+        <legend className="text-sm font-medium text-stone-800">Account type</legend>
         <div className="mt-2 grid gap-3 sm:grid-cols-2">
           {ROLE_CHOICES.map((choice) => (
             <label
               key={choice.value}
               className={`cursor-pointer rounded-lg border p-3 ${
-                role === choice.value ? "border-teal-600 bg-teal-50 ring-1 ring-teal-600" : "border-slate-300 bg-white"
+                role === choice.value ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600" : "border-stone-300 bg-white"
               }`}
             >
               <input
@@ -61,8 +61,8 @@ export default function RegisterForm() {
                 onChange={() => setRole(choice.value)}
                 className="sr-only"
               />
-              <span className="block font-medium text-slate-900">{choice.title}</span>
-              <span className="mt-0.5 block text-sm text-slate-600">{choice.description}</span>
+              <span className="block font-medium text-stone-900">{choice.title}</span>
+              <span className="mt-0.5 block text-sm text-stone-600">{choice.description}</span>
             </label>
           ))}
         </div>
@@ -99,9 +99,9 @@ export default function RegisterForm() {
       />
 
       <SubmitButton pending={pending}>Create account</SubmitButton>
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-stone-600">
         Already registered?{" "}
-        <Link href="/login" className="text-teal-700 underline underline-offset-4">
+        <Link href="/login" className="text-brand-700 underline underline-offset-4">
           Log in
         </Link>
       </p>

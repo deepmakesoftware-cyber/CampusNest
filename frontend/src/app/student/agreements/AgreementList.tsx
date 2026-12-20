@@ -39,8 +39,8 @@ export default function AgreementList() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">Roommate agreements</h1>
-        <p className="mt-1 text-slate-600">
+        <h1 className="text-2xl font-semibold text-stone-900">Roommate agreements</h1>
+        <p className="mt-1 text-stone-600">
           House rules written from everyone&apos;s roommate profile. Where you agree, the rule says so; where you differ,
           it proposes a middle way and marks it for discussion. Edit it together until everyone is happy.
         </p>
@@ -49,25 +49,25 @@ export default function AgreementList() {
       {error && <FormMessage kind="error">{error}</FormMessage>}
 
       <section aria-labelledby="mine-heading" className="space-y-3">
-        <h2 id="mine-heading" className="text-lg font-semibold text-slate-900">Your agreements</h2>
-        {agreements === null ? <p className="text-slate-600">Loading…</p> : agreements.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-slate-300 bg-white p-6 text-center text-slate-600">
+        <h2 id="mine-heading" className="text-lg font-semibold text-stone-900">Your agreements</h2>
+        {agreements === null ? <p className="text-stone-600">Loading…</p> : agreements.length === 0 ? (
+          <p className="rounded-lg border border-dashed border-stone-300 bg-white p-6 text-center text-stone-600">
             No agreements yet. Start one below with a roommate connection or your household.
           </p>
         ) : (
           <ul className="space-y-3">
             {agreements.map((a) => (
               <li key={a.id}>
-                <Link href={`/student/agreements/${a.id}`} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-4 hover:border-teal-600">
+                <Link href={`/student/agreements/${a.id}`} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-stone-200 bg-white p-4 hover:border-brand-600">
                   <span>
-                    <span className="block font-semibold text-slate-900">{a.title}</span>
-                    <span className="text-sm text-slate-600">{a.partyNames.join(", ")} · changed {formatDate(a.updatedAt)}</span>
+                    <span className="block font-semibold text-stone-900">{a.title}</span>
+                    <span className="text-sm text-stone-600">{a.partyNames.join(", ")} · changed {formatDate(a.updatedAt)}</span>
                   </span>
                   <span className="flex flex-wrap gap-2">
                     <span className={`rounded-full px-3 py-1 text-sm font-medium ${a.toDiscuss ? "bg-amber-50 text-amber-900" : "bg-green-50 text-green-800"}`}>
                       {a.toDiscuss ? `${a.toDiscuss} to discuss` : "All agreed"}
                     </span>
-                    <span className={`rounded-full px-3 py-1 text-sm font-medium ${a.status === "SIGNED" ? "bg-green-50 text-green-800" : a.status === "SIGNING" ? "bg-amber-50 text-amber-900" : "bg-slate-100 text-slate-700"}`}>
+                    <span className={`rounded-full px-3 py-1 text-sm font-medium ${a.status === "SIGNED" ? "bg-green-50 text-green-800" : a.status === "SIGNING" ? "bg-amber-50 text-amber-900" : "bg-stone-100 text-stone-700"}`}>
                       {a.status === "SIGNED" ? "Signed" : a.status === "SIGNING" ? "Being signed" : "Not signed"}
                     </span>
                   </span>
@@ -78,41 +78,41 @@ export default function AgreementList() {
         )}
       </section>
 
-      <section aria-labelledby="start-heading" className="space-y-3 rounded-lg border border-slate-200 bg-white p-5">
-        <h2 id="start-heading" className="text-lg font-semibold text-slate-900">Start an agreement</h2>
+      <section aria-labelledby="start-heading" className="space-y-3 rounded-lg border border-stone-200 bg-white p-5">
+        <h2 id="start-heading" className="text-lg font-semibold text-stone-900">Start an agreement</h2>
         {household && household.members.length >= 2 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-slate-50 p-3">
-            <span className="text-sm text-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-stone-50 p-3">
+            <span className="text-sm text-stone-800">
               <span className="font-medium">{household.name}</span> · {household.members.map((m) => m.displayName).join(", ")}
             </span>
             <button type="button" disabled={busy} onClick={() => start({ householdId: household.id })}
-              className="rounded-md bg-teal-700 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60">
+              className="rounded-md bg-brand-700 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60">
               House agreement
             </button>
           </div>
         )}
         {connections.length === 0 ? (
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-stone-600">
             Agreements are for people you have connected with. Find someone in{" "}
-            <Link href="/student/roommates" className="text-teal-700 underline underline-offset-4">roommate matches</Link>.
+            <Link href="/student/roommates" className="text-brand-700 underline underline-offset-4">roommate matches</Link>.
           </p>
         ) : (
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-stone-100">
             {connections.map((c) => (
               <li key={c.userId} className="flex flex-wrap items-center justify-between gap-3 py-2">
-                <span className="text-sm text-slate-800">
+                <span className="text-sm text-stone-800">
                   <span className="font-medium">{c.displayName}</span>
-                  <span className="text-slate-500"> · {[c.course, c.college].filter(Boolean).join(" · ")}</span>
+                  <span className="text-stone-500"> · {[c.course, c.college].filter(Boolean).join(" · ")}</span>
                 </span>
                 <button type="button" disabled={busy} onClick={() => start({ withUserId: c.userId })}
-                  className="rounded-md border border-teal-700 px-3 py-1.5 text-sm font-medium text-teal-800 hover:bg-teal-50 disabled:opacity-60">
+                  className="rounded-md border border-brand-700 px-3 py-1.5 text-sm font-medium text-brand-800 hover:bg-brand-50 disabled:opacity-60">
                   Agreement with {c.displayName.split(" ")[0]}
                 </button>
               </li>
             ))}
           </ul>
         )}
-        <p className="text-xs text-slate-500">If one already exists for the same people, it opens instead of starting a new one.</p>
+        <p className="text-xs text-stone-500">If one already exists for the same people, it opens instead of starting a new one.</p>
       </section>
     </div>
   );

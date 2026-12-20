@@ -192,7 +192,7 @@ export default function ListingEditor() {
   }, [id]);
 
   if (loadError) return <FormMessage kind="error">{loadError}</FormMessage>;
-  if (!listing || !form) return <p className="text-slate-600">Loading…</p>;
+  if (!listing || !form) return <p className="text-stone-600">Loading…</p>;
 
   const update = (patch: Partial<FormState>) => setForm({ ...form, ...patch });
   const canSubmit = listing.status === "DRAFT" || listing.status === "CHANGES_REQUESTED";
@@ -257,14 +257,14 @@ export default function ListingEditor() {
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/owner" className="text-sm text-teal-700 underline underline-offset-4">
+        <Link href="/owner" className="text-sm text-brand-700 underline underline-offset-4">
           ← Your listings
         </Link>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold text-slate-900">{listing.title}</h1>
+          <h1 className="text-2xl font-semibold text-stone-900">{listing.title}</h1>
           <ListingStatusBadge status={listing.status} />
         </div>
-        <p className="mt-1 text-slate-600">{STATUS_EXPLANATIONS[listing.status]}</p>
+        <p className="mt-1 text-stone-600">{STATUS_EXPLANATIONS[listing.status]}</p>
         {listing.statusReason && (
           <div className="mt-3 rounded-md border border-orange-200 bg-orange-50 px-3 py-2 text-sm text-orange-900">
             <span className="font-medium">Message from CampusNest:</span> {listing.statusReason}
@@ -313,7 +313,7 @@ export default function ListingEditor() {
                 <SelectField label="Who can stay" value={form.genderPolicy} onChange={(v) => update({ genderPolicy: v as GenderPolicy })} options={optionsFrom(GENDER_POLICY_LABELS)} />
               </div>
               <div>
-                <label htmlFor="description" className="block text-sm font-medium text-slate-800">Description</label>
+                <label htmlFor="description" className="block text-sm font-medium text-stone-800">Description</label>
                 <textarea
                   id="description"
                   value={form.description}
@@ -321,9 +321,9 @@ export default function ListingEditor() {
                   maxLength={4000}
                   rows={5}
                   aria-describedby="description-hint"
-                  className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/30"
+                  className="mt-1 block w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-stone-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30"
                 />
-                <p id="description-hint" className="mt-1 text-xs text-slate-500">
+                <p id="description-hint" className="mt-1 text-xs text-stone-500">
                   At least 30 characters. Describe the rooms, house rules and what is nearby. {form.description.length}/4000
                 </p>
               </div>
@@ -352,14 +352,14 @@ export default function ListingEditor() {
 
           <Card title="Rooms and rent" description="Add each type of room you offer. Rent is per person per month.">
             <div className="space-y-4">
-              {form.rooms.length === 0 && <p className="text-sm text-slate-600">No rooms yet.</p>}
+              {form.rooms.length === 0 && <p className="text-sm text-stone-600">No rooms yet.</p>}
               {form.rooms.map((room, i) => {
                 const setRoom = (patch: Partial<RoomForm>) =>
                   update({ rooms: form.rooms.map((r) => (r.key === room.key ? { ...r, ...patch } : r)) });
                 const err = (field: string) => fieldErrors[`rooms[${i}].${field}`];
                 return (
-                  <fieldset key={room.key} className="rounded-md border border-slate-200 p-4">
-                    <legend className="px-1 text-sm font-medium text-slate-700">Room type {i + 1}</legend>
+                  <fieldset key={room.key} className="rounded-md border border-stone-200 p-4">
+                    <legend className="px-1 text-sm font-medium text-stone-700">Room type {i + 1}</legend>
                     <div className="grid gap-3 sm:grid-cols-3">
                       <SelectField label="Type" value={room.roomType} onChange={(v) => setRoom({ roomType: v as RoomType })} options={optionsFrom(ROOM_TYPE_LABELS)} />
                       <TextField label="People per room" value={room.sharingCapacity} onChange={(v) => setRoom({ sharingCapacity: v })} inputMode="numeric" error={err("sharingCapacity")} />
@@ -384,7 +384,7 @@ export default function ListingEditor() {
                   </fieldset>
                 );
               })}
-              <button type="button" onClick={() => update({ rooms: [...form.rooms, emptyRoom()] })} className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50">
+              <button type="button" onClick={() => update({ rooms: [...form.rooms, emptyRoom()] })} className="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-50">
                 + Add room type
               </button>
             </div>
@@ -392,13 +392,13 @@ export default function ListingEditor() {
 
           <Card title="Extra charges" description="Anything students pay on top of rent. Honest charges help students compare true costs.">
             <div className="space-y-4">
-              {form.charges.length === 0 && <p className="text-sm text-slate-600">No extra charges.</p>}
+              {form.charges.length === 0 && <p className="text-sm text-stone-600">No extra charges.</p>}
               {form.charges.map((charge, i) => {
                 const setCharge = (patch: Partial<ChargeForm>) =>
                   update({ charges: form.charges.map((c) => (c.key === charge.key ? { ...c, ...patch } : c)) });
                 return (
-                  <fieldset key={charge.key} className="rounded-md border border-slate-200 p-4">
-                    <legend className="px-1 text-sm font-medium text-slate-700">Charge {i + 1}</legend>
+                  <fieldset key={charge.key} className="rounded-md border border-stone-200 p-4">
+                    <legend className="px-1 text-sm font-medium text-stone-700">Charge {i + 1}</legend>
                     <div className="grid gap-3 sm:grid-cols-3">
                       <SelectField label="Type" value={charge.chargeType} onChange={(v) => setCharge({ chargeType: v as ChargeType })} options={optionsFrom(CHARGE_TYPE_LABELS)} />
                       <TextField label="Amount (₹)" value={charge.amount} onChange={(v) => setCharge({ amount: v })} inputMode="numeric" error={fieldErrors[`charges[${i}].amount`]} />
@@ -406,7 +406,7 @@ export default function ListingEditor() {
                     </div>
                     <div className="mt-3 grid gap-3 sm:grid-cols-2">
                       <TextField label="Note (optional)" value={charge.description} onChange={(v) => setCharge({ description: v })} maxLength={100} />
-                      <label className="flex items-center gap-2 self-end pb-2 text-sm text-slate-800">
+                      <label className="flex items-center gap-2 self-end pb-2 text-sm text-stone-800">
                         <input type="checkbox" checked={charge.mandatory} onChange={(e) => setCharge({ mandatory: e.target.checked })} />
                         Every tenant must pay this
                       </label>
@@ -417,14 +417,14 @@ export default function ListingEditor() {
                   </fieldset>
                 );
               })}
-              <button type="button" onClick={() => update({ charges: [...form.charges, emptyCharge()] })} className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50">
+              <button type="button" onClick={() => update({ charges: [...form.charges, emptyCharge()] })} className="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-50">
                 + Add charge
               </button>
             </div>
           </Card>
 
           <Card title="Short stays" description="Can a student stay a few nights or weeks while they wait for a room elsewhere? Students planning a gap stay will see your nightly rate.">
-            <label className="flex items-center gap-2 text-sm text-slate-800">
+            <label className="flex items-center gap-2 text-sm text-stone-800">
               <input type="checkbox" checked={form.shortStay} onChange={(e) => update({ shortStay: e.target.checked })} className="h-4 w-4" />
               I accept short stays
             </label>
@@ -439,15 +439,15 @@ export default function ListingEditor() {
           <Card title="Amenities" description="Items marked * must be answered before you can submit. Add a condition if an answer is only partly true, e.g. hot water only in the morning.">
             <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
               {listing.amenities.map((a) => (
-                <fieldset key={a.amenityId} className="border-b border-slate-100 pb-2">
+                <fieldset key={a.amenityId} className="border-b border-stone-100 pb-2">
                   <legend className="sr-only">{a.name}</legend>
                   <div className="flex items-center justify-between gap-3">
-                  <span aria-hidden="true" className="text-sm text-slate-800">{a.name}{a.core && " *"}</span>
+                  <span aria-hidden="true" className="text-sm text-stone-800">{a.name}{a.core && " *"}</span>
                   <div className="flex gap-1 text-xs">
                     {(["yes", "no", "unknown"] as Answer[]).map((answer) => {
                       const checked = (form.amenities[a.amenityId] ?? "unknown") === answer;
                       return (
-                        <label key={answer} className={`cursor-pointer rounded border px-2 py-1 ${checked ? "border-teal-700 bg-teal-700 text-white" : "border-slate-300 bg-white text-slate-700"}`}>
+                        <label key={answer} className={`cursor-pointer rounded border px-2 py-1 ${checked ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-white text-stone-700"}`}>
                           <input
                             type="radio"
                             name={`amenity-${a.amenityId}`}
@@ -470,7 +470,7 @@ export default function ListingEditor() {
                       onChange={(e) => update({ amenityNotes: { ...form.amenityNotes, [a.amenityId]: e.target.value } })}
                       maxLength={120}
                       placeholder={form.amenities[a.amenityId] === "yes" ? "Condition (optional), e.g. 6–9 am only" : "Note (optional), e.g. coming in January"}
-                      className="mt-2 w-full rounded-md border border-slate-300 px-2 py-1 text-sm"
+                      className="mt-2 w-full rounded-md border border-stone-300 px-2 py-1 text-sm"
                     />
                   )}
                 </fieldset>
@@ -491,7 +491,7 @@ export default function ListingEditor() {
                 <button type="button" onClick={handleDelete} disabled={pending === "delete"} className="rounded bg-red-700 px-2 py-1 text-white">
                   Yes, delete
                 </button>
-                <button type="button" onClick={() => setConfirmDelete(false)} className="rounded border border-slate-300 px-2 py-1">
+                <button type="button" onClick={() => setConfirmDelete(false)} className="rounded border border-stone-300 px-2 py-1">
                   Cancel
                 </button>
               </span>
@@ -512,30 +512,30 @@ export default function ListingEditor() {
         <Card title="Submit for review">
           {listing.missingForSubmission.length > 0 ? (
             <>
-              <p className="text-sm text-slate-700">Before you can submit, please:</p>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
+              <p className="text-sm text-stone-700">Before you can submit, please:</p>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-stone-700">
                 {listing.missingForSubmission.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>
-              <p className="mt-2 text-xs text-slate-500">This checklist updates each time you save.</p>
+              <p className="mt-2 text-xs text-stone-500">This checklist updates each time you save.</p>
             </>
           ) : (
-            <p className="text-sm text-slate-700">Everything required is filled in. Your latest changes will be saved first.</p>
+            <p className="text-sm text-stone-700">Everything required is filled in. Your latest changes will be saved first.</p>
           )}
           <button
             type="button"
             onClick={handleSubmitForReview}
             disabled={pending !== null}
-            className="mt-4 rounded-md bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-800 disabled:opacity-60"
+            className="mt-4 rounded-md bg-brand-700 px-4 py-2 font-medium text-white hover:bg-brand-800 disabled:opacity-60"
           >
             {pending === "submit" ? "Submitting…" : "Save and submit for review"}
           </button>
         </Card>
       )}
 
-      <details className="rounded-lg border border-slate-200 bg-white p-5">
-        <summary className="cursor-pointer font-semibold text-slate-900">History</summary>
+      <details className="rounded-lg border border-stone-200 bg-white p-5">
+        <summary className="cursor-pointer font-semibold text-stone-900">History</summary>
         <div className="mt-4">
           <StatusHistory history={listing.history} />
         </div>
@@ -546,9 +546,9 @@ export default function ListingEditor() {
 
 function Card({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6">
-      <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
-      {description && <p className="mt-1 text-sm text-slate-600">{description}</p>}
+    <section className="rounded-lg border border-stone-200 bg-white p-5 sm:p-6">
+      <h2 className="text-lg font-semibold text-stone-900">{title}</h2>
+      {description && <p className="mt-1 text-sm text-stone-600">{description}</p>}
       <div className="mt-4">{children}</div>
     </section>
   );
@@ -584,7 +584,7 @@ function PhotosPanel({ listing, onChanged, onError }: { listing: ListingDetail; 
         {listing.images.map((img) => (
           <div key={img.id} className="relative">
             {/* eslint-disable-next-line @next/next/no-img-element -- private photos must load with the user's session cookie */}
-            <img src={img.url} alt="Listing photo" className="aspect-[4/3] w-full rounded-md border border-slate-200 object-cover" />
+            <img src={img.url} alt="Listing photo" className="aspect-[4/3] w-full rounded-md border border-stone-200 object-cover" />
             <button type="button" onClick={() => remove(img.id)} className="absolute right-1 top-1 rounded bg-white/90 px-2 py-0.5 text-xs text-red-700 shadow">
               Remove
             </button>
@@ -592,7 +592,7 @@ function PhotosPanel({ listing, onChanged, onError }: { listing: ListingDetail; 
         ))}
       </div>
       {listing.images.length < 10 && (
-        <label className="mt-4 inline-block cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50">
+        <label className="mt-4 inline-block cursor-pointer rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-50">
           {uploading ? "Uploading…" : "+ Add photo"}
           <input
             type="file"

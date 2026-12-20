@@ -8,17 +8,17 @@ export default function HomeActions() {
 
   if (state.status === "authenticated") {
     return (
-      <Link href={ROLE_HOME[state.user.role]} className="inline-block rounded-lg bg-teal-700 px-6 py-3 text-lg font-semibold text-white shadow-sm hover:bg-teal-800">
+      <Link href={ROLE_HOME[state.user.role]} className="inline-block rounded-lg bg-brand-700 px-6 py-3 text-lg font-semibold text-white shadow-sm hover:bg-brand-800">
         Go to your dashboard
       </Link>
     );
   }
   return (
     <div className="flex flex-wrap gap-3">
-      <Link href="/listings" className="inline-block rounded-lg bg-teal-700 px-6 py-3 text-lg font-semibold text-white shadow-sm hover:bg-teal-800">
+      <Link href="/listings" className="inline-block rounded-lg bg-brand-700 px-6 py-3 text-lg font-semibold text-white shadow-sm hover:bg-brand-800">
         Browse accommodation
       </Link>
-      <Link href="/register" className="inline-block rounded-lg border border-slate-300 bg-white px-6 py-3 text-lg font-semibold text-slate-800 hover:bg-slate-50">
+      <Link href="/register" className="inline-block rounded-lg border border-stone-300 bg-white px-6 py-3 text-lg font-semibold text-stone-800 hover:bg-stone-50">
         Create a free account
       </Link>
     </div>

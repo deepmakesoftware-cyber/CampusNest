@@ -58,7 +58,7 @@ export const STATUS_EXPLANATIONS: Record<ListingStatus, string> = {
 };
 
 export const STATUS_BADGE_CLASSES: Record<ListingStatus, string> = {
-  DRAFT: "bg-slate-100 text-slate-700",
+  DRAFT: "bg-stone-100 text-stone-700",
   PENDING_VERIFICATION: "bg-amber-50 text-amber-800",
   CHANGES_REQUESTED: "bg-orange-50 text-orange-800",
   PUBLISHED_AVAILABLE: "bg-green-50 text-green-800",

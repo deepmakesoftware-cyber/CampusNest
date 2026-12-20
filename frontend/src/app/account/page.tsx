@@ -8,9 +8,9 @@ export const metadata: Metadata = {
 
 export default function AccountPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-10">
+    <main className="mx-auto w-full max-w-form page-x py-10">
       <RoleGate allow={["STUDENT", "OWNER", "ADMIN"]}>
-        <h1 className="text-2xl font-semibold text-slate-900">Your account</h1>
+        <h1 className="text-2xl font-semibold text-stone-900">Your account</h1>
         <AccountForms />
       </RoleGate>
     </main>

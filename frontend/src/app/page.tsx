@@ -26,16 +26,16 @@ const EXAMPLE_PARTS = [
 export default function Home() {
   return (
     <main className="w-full">
-      <section className="border-b border-slate-200 bg-gradient-to-b from-teal-50 to-white">
-        <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-4 py-16 lg:grid-cols-[1.1fr_1fr] lg:py-24">
+      <section className="border-b border-stone-200 bg-gradient-to-br from-brand-50 via-white to-amber-50">
+        <div className="mx-auto grid w-full max-w-page items-center gap-12 page-x py-16 lg:grid-cols-[1.1fr_1fr] lg:py-24">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm font-medium text-teal-800 shadow-sm ring-1 ring-teal-100">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm font-medium text-brand-800 shadow-sm ring-1 ring-brand-100">
               For students in Mumbai · starting with VJTI
             </p>
-            <h1 className="mt-5 text-4xl font-bold tracking-tight text-slate-900 lg:text-5xl">
+            <h1 className="mt-5 text-4xl font-bold tracking-tight text-stone-900 lg:text-5xl 2xl:text-6xl">
               Find a place to live that fits your budget, commute and lifestyle.
             </h1>
-            <p className="mt-5 max-w-xl text-lg text-slate-600">
+            <p className="mt-5 max-w-2xl text-lg text-stone-600">
               CampusNest ranks accommodation near your college, explains every score, compares rent and bills against
               travel time, and helps you find a compatible roommate.
             </p>
@@ -44,60 +44,60 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xl shadow-teal-900/5">
+          <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xl shadow-brand-900/5">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-sm text-slate-500">Example recommendation</p>
-                <p className="mt-1 text-xl font-semibold text-slate-900">A double room near your college</p>
-                <p className="text-slate-600">₹9,500 rent · ₹800 bills · 8 min walk</p>
+                <p className="text-sm text-stone-500">Example recommendation</p>
+                <p className="mt-1 text-xl font-semibold text-stone-900">A double room near your college</p>
+                <p className="text-stone-600">₹9,500 rent · ₹800 bills · 8 min walk</p>
               </div>
-              <span className="pop-in flex h-16 w-16 flex-none items-center justify-center rounded-full bg-teal-700 text-2xl font-bold text-white">94</span>
+              <span className="pop-in flex h-16 w-16 flex-none items-center justify-center rounded-full bg-brand-700 text-2xl font-bold text-white">94</span>
             </div>
             <ul className="mt-6 space-y-3">
               {EXAMPLE_PARTS.map((p) => (
                 <li key={p.label}>
                   <div className="flex justify-between text-sm">
-                    <span className="font-medium text-slate-800">{p.label} <span className="font-normal text-slate-500">({p.weight}%)</span></span>
-                    <span className="tabular-nums text-slate-600">{p.score}/100</span>
+                    <span className="font-medium text-stone-800">{p.label} <span className="font-normal text-stone-500">({p.weight}%)</span></span>
+                    <span className="tabular-nums text-stone-600">{p.score}/100</span>
                   </div>
-                  <div className="mt-1 h-2.5 rounded-full bg-slate-100">
-                    <div className="bar-fill h-2.5 rounded-full bg-teal-600" style={{ width: `${p.score}%` }} />
+                  <div className="mt-1 h-2.5 rounded-full bg-stone-100">
+                    <div className="bar-fill h-2.5 rounded-full bg-brand-600" style={{ width: `${p.score}%` }} />
                   </div>
                 </li>
               ))}
             </ul>
-            <p className="mt-5 flex items-center gap-2 text-sm text-slate-500">
+            <p className="mt-5 flex items-center gap-2 text-sm text-stone-500">
               <Scale className="h-4 w-4" aria-hidden="true" /> Illustration of the score breakdown every listing gets.
             </p>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-7xl px-4 py-16">
-        <h2 className="text-2xl font-semibold text-slate-900">Everything you need to choose, in one place</h2>
+      <section className="mx-auto w-full max-w-page page-x py-16">
+        <h2 className="text-2xl font-semibold text-stone-900">Everything you need to choose, in one place</h2>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="card-hover rounded-xl border border-slate-200 bg-white p-6">
-              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
+            <div key={title} className="card-hover rounded-xl border border-stone-200 bg-white p-6">
+              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
                 <Icon className="h-6 w-6" aria-hidden="true" />
               </span>
-              <h3 className="mt-4 text-lg font-semibold text-slate-900">{title}</h3>
-              <p className="mt-2 text-slate-600">{text}</p>
+              <h3 className="mt-4 text-lg font-semibold text-stone-900">{title}</h3>
+              <p className="mt-2 text-stone-600">{text}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="border-t border-slate-200 bg-white">
-        <div className="mx-auto w-full max-w-7xl px-4 py-16">
-          <h2 className="text-2xl font-semibold text-slate-900">How it works</h2>
+      <section className="border-t border-stone-200 bg-white">
+        <div className="mx-auto w-full max-w-page page-x py-16">
+          <h2 className="text-2xl font-semibold text-stone-900">How it works</h2>
           <ol className="mt-8 grid gap-6 md:grid-cols-3">
             {STEPS.map((s, i) => (
               <li key={s.title} className="flex gap-4">
-                <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-teal-700 font-semibold text-white">{i + 1}</span>
+                <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-brand-700 font-semibold text-white">{i + 1}</span>
                 <div>
-                  <h3 className="text-lg font-semibold text-slate-900">{s.title}</h3>
-                  <p className="mt-1 text-slate-600">{s.text}</p>
+                  <h3 className="text-lg font-semibold text-stone-900">{s.title}</h3>
+                  <p className="mt-1 text-stone-600">{s.text}</p>
                 </div>
               </li>
             ))}

@@ -23,29 +23,29 @@ export default function MessageInbox() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold text-slate-900">Messages</h1>
-      <p className="mt-1 text-slate-600">
+      <h1 className="text-2xl font-semibold text-stone-900">Messages</h1>
+      <p className="mt-1 text-stone-600">
         {role === "OWNER" ? "Questions from students about your listings." : "Your conversations with owners."} Only you and the other person can read them.
       </p>
       {error && <div className="mt-4"><FormMessage kind="error">{error}</FormMessage></div>}
       {items && items.length === 0 && (
-        <div className="mt-6 rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center text-slate-600">
+        <div className="mt-6 rounded-lg border border-dashed border-stone-300 bg-white p-8 text-center text-stone-600">
           {role === "OWNER" ? "No messages yet. Students can contact you once your listing is published." : (
-            <>No conversations yet. <Link href="/listings" className="text-teal-700 underline underline-offset-4">Find a place</Link> and message the owner.</>
+            <>No conversations yet. <Link href="/listings" className="text-brand-700 underline underline-offset-4">Find a place</Link> and message the owner.</>
           )}
         </div>
       )}
       {items && items.length > 0 && (
-        <ul className="mt-6 divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
+        <ul className="mt-6 divide-y divide-stone-100 rounded-lg border border-stone-200 bg-white">
           {items.map((e) => (
             <li key={e.id}>
-              <Link href={`/messages/${e.id}`} className="block px-4 py-3 hover:bg-slate-50">
+              <Link href={`/messages/${e.id}`} className="block px-4 py-3 hover:bg-stone-50">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-medium text-slate-900">{e.otherName}</span>
-                  <span className="text-xs text-slate-500">{formatDateTime(e.lastMessageAt)}</span>
+                  <span className="font-medium text-stone-900">{e.otherName}</span>
+                  <span className="text-xs text-stone-500">{formatDateTime(e.lastMessageAt)}</span>
                 </div>
-                <div className="text-sm text-slate-600">{e.listingTitle}</div>
-                <div className="mt-0.5 flex items-center gap-2 text-sm text-slate-700">
+                <div className="text-sm text-stone-600">{e.listingTitle}</div>
+                <div className="mt-0.5 flex items-center gap-2 text-sm text-stone-700">
                   {e.waitingForMyReply && <span className="rounded bg-amber-50 px-1.5 py-0.5 text-xs font-medium text-amber-800">Awaiting your reply</span>}
                   <span className="truncate">{e.lastMessage}</span>
                 </div>

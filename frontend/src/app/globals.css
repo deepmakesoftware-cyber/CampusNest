@@ -1,10 +1,14 @@
 @import "tailwindcss";
 
-/* Design tokens. The full CampusNest design system (colours, dark mode) comes in a later phase;
-   until then the app uses a single light theme so text contrast is always correct. */
+/* ---------------- Design tokens ----------------
+   The colour scheme is defined here once. Components use the names below, never raw colours:
+   - brand-*  : the CampusNest colour (a friendly indigo) for buttons, links, highlights.
+   - stone-*  : warm greys for text, borders and quiet surfaces.
+   - amber / red / green stay reserved for warnings, errors and success.
+   To change the brand colour, point the brand-* steps at another Tailwind ramp. */
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #faf8f5; /* warm off-white */
+  --foreground: #1c1917; /* stone-900 */
 }
 
 @theme inline {
@@ -12,25 +16,57 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  --color-brand-50: var(--color-indigo-50);
+  --color-brand-100: var(--color-indigo-100);
+  --color-brand-200: var(--color-indigo-200);
+  --color-brand-300: var(--color-indigo-300);
+  --color-brand-400: var(--color-indigo-400);
+  --color-brand-500: var(--color-indigo-500);
+  --color-brand-600: var(--color-indigo-600);
+  --color-brand-700: var(--color-indigo-700);
+  --color-brand-800: var(--color-indigo-800);
+  --color-brand-900: var(--color-indigo-900);
+  --color-brand-950: var(--color-indigo-950);
 }
 
-/* Desktop-first type scale: the app is mostly used on laptops, so the small sizes used for
-   labels and helper text are raised (xs 12→13px, sm 14→15px) and page titles are larger. */
+/* ---------------- Size: fits any screen ----------------
+   1. The root font size grows with the screen: 16px on phones, up to 18px on large laptops and
+      monitors. Every size and spacing in rem scales with it, so pages keep their proportions.
+   2. Pages are fluid. max-w-page lets list and dashboard pages use the whole screen (with side
+      padding that grows with the screen, page-x); max-w-reading and max-w-form keep long text and
+      forms at a comfortable line length. */
+html {
+  font-size: clamp(100%, 0.875rem + 0.25vw, 112.5%);
+}
+
 @theme {
-  --text-xs: 0.8125rem;
-  --text-xs--line-height: 1.25rem;
-  --text-sm: 0.9375rem;
+  --container-page: 120rem;
+  --container-reading: 80rem;
+  --container-form: 60rem;
+
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.3rem;
+  --text-sm: 0.96875rem;
   --text-sm--line-height: 1.5rem;
-  --text-base: 1rem;
-  --text-base--line-height: 1.625rem;
-  --text-lg: 1.1875rem;
-  --text-lg--line-height: 1.75rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.7rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.8rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.9rem;
   --text-2xl: 1.875rem;
-  --text-2xl--line-height: 2.25rem;
+  --text-2xl--line-height: 2.3rem;
   --text-3xl: 2.25rem;
-  --text-3xl--line-height: 2.625rem;
+  --text-3xl--line-height: 2.65rem;
   --text-4xl: 3rem;
   --text-4xl--line-height: 1.1;
+  --text-5xl: 3.5rem;
+  --text-5xl--line-height: 1.08;
+}
+
+@utility page-x {
+  padding-inline: clamp(1rem, 4vw, 4rem);
 }
 
 body {
@@ -57,8 +93,8 @@ button:not(:disabled):active {
 }
 .card-hover:hover {
   transform: translateY(-3px);
-  box-shadow: 0 10px 24px -12px rgb(15 23 42 / 0.25);
-  border-color: #5eead4; /* teal-300 */
+  box-shadow: 0 12px 28px -14px rgb(67 56 202 / 0.35);
+  border-color: var(--color-brand-300);
 }
 
 /* Every page fades in (see app/template.tsx). */

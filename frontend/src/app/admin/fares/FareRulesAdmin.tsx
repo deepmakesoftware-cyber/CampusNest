@@ -89,20 +89,20 @@ export default function FareRulesAdmin() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">Fare rules</h1>
-        <p className="mt-1 text-slate-600">
+        <h1 className="text-2xl font-semibold text-stone-900">Fare rules</h1>
+        <p className="mt-1 text-stone-600">
           Transport cost estimates use only these rules. Enter fares only from an official or clearly cited source, with the date they apply from.
         </p>
       </div>
 
-      <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white text-sm">
-        {rules.length === 0 && <li className="px-4 py-3 text-slate-600">No fare rules.</li>}
+      <ul className="divide-y divide-stone-100 rounded-lg border border-stone-200 bg-white text-sm">
+        {rules.length === 0 && <li className="px-4 py-3 text-stone-600">No fare rules.</li>}
         {rules.map((f) => (
           <li key={f.id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <div className="font-medium text-slate-900">{describe(f)}</div>
-              <div className="text-slate-600">{f.description}</div>
-              <div className="text-xs text-slate-500">
+              <div className="font-medium text-stone-900">{describe(f)}</div>
+              <div className="text-stone-600">{f.description}</div>
+              <div className="text-xs text-stone-500">
                 Source: {f.sourceUrl ? <a href={f.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">{f.sourceName}</a> : f.sourceName} · from {formatDate(f.effectiveFrom)}
               </div>
             </div>
@@ -111,8 +111,8 @@ export default function FareRulesAdmin() {
         ))}
       </ul>
 
-      <form onSubmit={add} className="space-y-4 rounded-lg border border-slate-200 bg-white p-5" noValidate>
-        <h2 className="font-semibold text-slate-900">Add a fare rule</h2>
+      <form onSubmit={add} className="space-y-4 rounded-lg border border-stone-200 bg-white p-5" noValidate>
+        <h2 className="font-semibold text-stone-900">Add a fare rule</h2>
         {message && <FormMessage kind={message.kind}>{message.text}</FormMessage>}
         <SelectField label="Type" value={mode} onChange={setMode} options={MODE_OPTIONS} />
         <div className="grid gap-4 sm:grid-cols-3">
@@ -133,8 +133,8 @@ export default function FareRulesAdmin() {
         <TextField label="Source" value={sourceName} onChange={setSourceName} maxLength={200} placeholder="e.g. Central Railway booking counter, Matunga" error={fieldErrors.sourceName} />
         <TextField label="Source link (optional)" value={sourceUrl} onChange={setSourceUrl} maxLength={500} />
         <div>
-          <label htmlFor="effective" className="block text-sm font-medium text-slate-800">Applies from</label>
-          <input id="effective" type="date" value={effectiveFrom} onChange={(e) => setEffectiveFrom(e.target.value)} className="mt-1 rounded-md border border-slate-300 px-3 py-2" />
+          <label htmlFor="effective" className="block text-sm font-medium text-stone-800">Applies from</label>
+          <input id="effective" type="date" value={effectiveFrom} onChange={(e) => setEffectiveFrom(e.target.value)} className="mt-1 rounded-md border border-stone-300 px-3 py-2" />
           {fieldErrors.effectiveFrom && <p className="mt-1 text-sm text-red-700">{fieldErrors.effectiveFrom}</p>}
         </div>
         <SubmitButton pending={pending}>Add rule</SubmitButton>

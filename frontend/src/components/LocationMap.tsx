@@ -73,8 +73,8 @@ export default function LocationMap({ latitude, longitude, onChange, label }: Pr
       if (!markerRef.current) {
         markerRef.current = L.circleMarker([latitude, longitude], {
           radius: 9,
-          color: "#0f766e",
-          fillColor: "#14b8a6",
+          color: "#4338ca",
+          fillColor: "#818cf8",
           fillOpacity: 0.8,
         }).addTo(map);
       } else {
@@ -91,7 +91,7 @@ export default function LocationMap({ latitude, longitude, onChange, label }: Pr
       ref={containerRef}
       role="img"
       aria-label={label}
-      className={`relative z-0 h-72 w-full overflow-hidden rounded-lg border border-slate-300 ${editable ? "cursor-crosshair" : ""}`}
+      className={`relative z-0 h-72 w-full overflow-hidden rounded-lg border border-stone-300 ${editable ? "cursor-crosshair" : ""}`}
     />
   );
 }

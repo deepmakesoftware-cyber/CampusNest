@@ -38,14 +38,14 @@ function subscribe(listener: () => void) {
 const EMPTY: ToastItem[] = [];
 
 const KIND_CLASSES: Record<ToastKind, string> = {
-  success: "border-teal-200 bg-white text-slate-900",
-  info: "border-slate-200 bg-white text-slate-900",
+  success: "border-brand-200 bg-white text-stone-900",
+  info: "border-stone-200 bg-white text-stone-900",
   error: "border-red-200 bg-red-50 text-red-900",
 };
 const KIND_ICON: Record<ToastKind, string> = { success: "✓", info: "i", error: "!" };
 const ICON_CLASSES: Record<ToastKind, string> = {
-  success: "bg-teal-600 text-white",
-  info: "bg-slate-600 text-white",
+  success: "bg-brand-600 text-white",
+  info: "bg-stone-600 text-white",
   error: "bg-red-600 text-white",
 };
 
@@ -59,7 +59,7 @@ export function Toaster() {
             {KIND_ICON[t.kind]}
           </span>
           <span>{t.text}</span>
-          <button type="button" onClick={() => dismiss(t.id)} className="ml-1 text-slate-400 hover:text-slate-700" aria-label="Dismiss">
+          <button type="button" onClick={() => dismiss(t.id)} className="ml-1 text-stone-400 hover:text-stone-700" aria-label="Dismiss">
             ×
           </button>
         </div>

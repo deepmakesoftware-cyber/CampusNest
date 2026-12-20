@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function PreferencesPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-10">
+    <main className="mx-auto w-full max-w-form page-x py-10">
       <RoleGate allow={["STUDENT"]}>
         <PreferencesForm />
       </RoleGate>

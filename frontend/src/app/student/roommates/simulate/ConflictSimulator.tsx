@@ -13,7 +13,7 @@ import type { RoommateProfile, SimHour, SimRisk, SimState, SimulationView } from
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 const RISK: Record<SimRisk, { label: string; className: string; icon: ReactNode }> = {
-  NONE: { label: "No clash", className: "border-slate-200 bg-slate-50 text-slate-700", icon: <CircleCheck className="size-4" aria-hidden="true" /> },
+  NONE: { label: "No clash", className: "border-stone-200 bg-stone-50 text-stone-700", icon: <CircleCheck className="size-4" aria-hidden="true" /> },
   LOW: { label: "Low risk", className: "border-green-200 bg-green-50 text-green-800", icon: <CircleCheck className="size-4" aria-hidden="true" /> },
   MEDIUM: { label: "Medium risk", className: "border-amber-300 bg-amber-50 text-amber-900", icon: <TriangleAlert className="size-4" aria-hidden="true" /> },
   HIGH: { label: "High risk", className: "border-red-300 bg-red-50 text-red-800", icon: <OctagonAlert className="size-4" aria-hidden="true" /> },
@@ -22,8 +22,8 @@ const RISK: Record<SimRisk, { label: string; className: string; icon: ReactNode 
 /** State colours differ mainly in lightness, so they stay apart for colour-blind readers; every cell also has a tooltip. */
 const STATE: Record<SimState, { label: string; className: string }> = {
   ASLEEP: { label: "Asleep", className: "bg-indigo-900" },
-  OUT: { label: "At college", className: "bg-slate-200" },
-  STUDYING: { label: "Studying", className: "bg-teal-600" },
+  OUT: { label: "At college", className: "bg-stone-200" },
+  STUDYING: { label: "Studying", className: "bg-teal-500" },
   HOME: { label: "At home", className: "bg-white" },
   GUESTS: { label: "Guests over", className: "bg-fuchsia-600" },
   NOISY: { label: "Music or calls", className: "bg-amber-400" },
@@ -74,10 +74,10 @@ export default function ConflictSimulator() {
 
   if (!withId) {
     return (
-      <div className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center">
-        <h1 className="text-xl font-semibold text-slate-900">Simulate a week together</h1>
-        <p className="mt-2 text-slate-600">Open a roommate match, connection or household member and choose “Simulate a week”.</p>
-        <Link href="/student/roommates" className="mt-4 inline-block rounded-md bg-teal-700 px-4 py-2 font-medium text-white">Go to roommates</Link>
+      <div className="rounded-lg border border-dashed border-stone-300 bg-white p-8 text-center">
+        <h1 className="text-xl font-semibold text-stone-900">Simulate a week together</h1>
+        <p className="mt-2 text-stone-600">Open a roommate match, connection or household member and choose “Simulate a week”.</p>
+        <Link href="/student/roommates" className="mt-4 inline-block rounded-md bg-brand-700 px-4 py-2 font-medium text-white">Go to roommates</Link>
       </div>
     );
   }
@@ -98,14 +98,14 @@ export default function ConflictSimulator() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">
+          <h1 className="text-2xl font-semibold text-stone-900">
             Simulate a week{view ? ` with ${view.other.shortName}` : ""}
           </h1>
-          <p className="mt-1 text-slate-600">
+          <p className="mt-1 text-stone-600">
             A typical week built from what you both said about your habits, hour by hour, to spot clashes before you move in.
           </p>
         </div>
-        <Link href="/student/roommates" className="text-sm text-teal-700 underline underline-offset-4">Back to roommates</Link>
+        <Link href="/student/roommates" className="text-sm text-brand-700 underline underline-offset-4">Back to roommates</Link>
       </div>
 
       <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
@@ -123,12 +123,12 @@ export default function ConflictSimulator() {
 
       {mine && <WhatIfForm key={query} mine={mine} params={params} onApply={applyWhatIf} applied={Boolean(view?.whatIfApplied)} />}
 
-      {loading && !sim && <p className="text-slate-600">Simulating…</p>}
+      {loading && !sim && <p className="text-stone-600">Simulating…</p>}
 
       {sim && (
         <div className={`space-y-6 ${loading ? "opacity-60" : ""}`} aria-busy={loading}>
-          <section aria-labelledby="summary-heading" className="rounded-lg border border-slate-200 bg-white p-5">
-            <h2 id="summary-heading" className="text-lg font-semibold text-slate-900">
+          <section aria-labelledby="summary-heading" className="rounded-lg border border-stone-200 bg-white p-5">
+            <h2 id="summary-heading" className="text-lg font-semibold text-stone-900">
               {counts.every(([, n]) => n === 0) ? "No clashes found in a typical week" :
                 `${counts.reduce((s, [, n]) => s + n, 0)} things to agree on`}
             </h2>
@@ -140,8 +140,8 @@ export default function ConflictSimulator() {
               ))}
             </div>
             {view.whatIfApplied && (
-              <p className="mt-2 flex items-center gap-1.5 text-sm text-slate-700">
-                <CircleAlert className="size-4 text-teal-700" aria-hidden="true" />
+              <p className="mt-2 flex items-center gap-1.5 text-sm text-stone-700">
+                <CircleAlert className="size-4 text-brand-700" aria-hidden="true" />
                 Showing your “what if” habits. Your saved profile is unchanged.
               </p>
             )}
@@ -150,30 +150,30 @@ export default function ConflictSimulator() {
           <WeekChart week={sim.week} nameA={sim.nameA} nameB={sim.nameB} />
 
           <section aria-labelledby="categories-heading" className="space-y-3">
-            <h2 id="categories-heading" className="text-lg font-semibold text-slate-900">Likely clashes, riskiest first</h2>
+            <h2 id="categories-heading" className="text-lg font-semibold text-stone-900">Likely clashes, riskiest first</h2>
             <ul className="grid gap-4 lg:grid-cols-2">
               {sim.categories.map((c) => (
-                <li key={c.category} className="rounded-lg border border-slate-200 bg-white p-4">
+                <li key={c.category} className="rounded-lg border border-stone-200 bg-white p-4">
                   <div className="flex flex-wrap items-start justify-between gap-2">
-                    <h3 className="font-semibold text-slate-900">{c.label}</h3>
+                    <h3 className="font-semibold text-stone-900">{c.label}</h3>
                     <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-sm font-medium ${RISK[c.risk].className}`}>
                       {RISK[c.risk].icon} {RISK[c.risk].label}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm text-slate-700">{c.explanation}</p>
-                  {c.total > 0 && <p className="mt-1 text-xs text-slate-500">{c.total} {c.measure}</p>}
+                  <p className="mt-1 text-sm text-stone-700">{c.explanation}</p>
+                  {c.total > 0 && <p className="mt-1 text-xs text-stone-500">{c.total} {c.measure}</p>}
                   {c.examples.length > 0 && (
                     <ul className="mt-2 space-y-1 text-sm">
                       {c.examples.map((m) => (
                         <li key={m.when + m.text} className="flex gap-2">
-                          <span className="w-28 shrink-0 font-medium tabular-nums text-slate-600">{m.when}</span>
-                          <span className="text-slate-800">{m.text}</span>
+                          <span className="w-28 shrink-0 font-medium tabular-nums text-stone-600">{m.when}</span>
+                          <span className="text-stone-800">{m.text}</span>
                         </li>
                       ))}
                     </ul>
                   )}
                   {c.suggestion && (
-                    <p className="mt-3 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-900">
+                    <p className="mt-3 rounded-md bg-brand-50 px-3 py-2 text-sm text-brand-900">
                       <span className="font-medium">House rule to try: </span>{c.suggestion}
                     </p>
                   )}
@@ -182,9 +182,9 @@ export default function ConflictSimulator() {
             </ul>
           </section>
 
-          <details className="rounded-lg border border-slate-200 bg-white p-4 text-sm">
-            <summary className="cursor-pointer font-medium text-slate-900">How the week is simulated</summary>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-slate-700">
+          <details className="rounded-lg border border-stone-200 bg-white p-4 text-sm">
+            <summary className="cursor-pointer font-medium text-stone-900">How the week is simulated</summary>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-stone-700">
               {sim.assumptions.map((a) => <li key={a}>{a}</li>)}
               <li>An hour where one of you is up while the other sleeps counts 1; noise or guests while the other sleeps or studies counts 3.</li>
             </ul>
@@ -216,18 +216,18 @@ function WhatIfForm({ mine, params, onApply, applied }: {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-lg border border-slate-200 bg-white p-4">
-      <h2 className="text-base font-semibold text-slate-900">What if I changed…</h2>
-      <p className="text-sm text-slate-600">Try different habits for yourself. Nothing is saved.</p>
+    <form onSubmit={submit} className="rounded-lg border border-stone-200 bg-white p-4">
+      <h2 className="text-base font-semibold text-stone-900">What if I changed…</h2>
+      <p className="text-sm text-stone-600">Try different habits for yourself. Nothing is saved.</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_10rem_10rem_auto] lg:items-end">
         <SelectField label="My sleep" value={values.sleep} onChange={set("sleep")} options={optionsFrom(SLEEP_LABELS)} />
         <SelectField label="How I study" value={values.study} onChange={set("study")} options={optionsFrom(STUDY_LABELS)} />
         <SelectField label="Guests" value={values.guests} onChange={set("guests")} options={scale} />
         <SelectField label="Tidiness" value={values.cleanliness} onChange={set("cleanliness")} options={scale} />
         <div className="flex gap-2">
-          <button type="submit" className="rounded-md bg-teal-700 px-4 py-2 font-medium text-white">Simulate</button>
+          <button type="submit" className="rounded-md bg-brand-700 px-4 py-2 font-medium text-white">Simulate</button>
           {applied && (
-            <button type="button" onClick={() => onApply({})} className="rounded-md border border-slate-300 px-4 py-2">Reset</button>
+            <button type="button" onClick={() => onApply({})} className="rounded-md border border-stone-300 px-4 py-2">Reset</button>
           )}
         </div>
       </div>
@@ -249,16 +249,16 @@ function WeekChart({ week, nameA, nameB }: { week: SimHour[]; nameA: string; nam
   const byDay = DAYS.map((_, d) => week.filter((h) => h.day === d));
   const clashHours = week.filter((h) => h.clash).length;
   return (
-    <section aria-labelledby="week-heading" className="rounded-lg border border-slate-200 bg-white p-5">
+    <section aria-labelledby="week-heading" className="rounded-lg border border-stone-200 bg-white p-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="week-heading" className="text-lg font-semibold text-slate-900">Your simulated week</h2>
-          <p className="text-sm text-slate-600">{clashHours} of 168 hours clash. Hover over an hour for details.</p>
+          <h2 id="week-heading" className="text-lg font-semibold text-stone-900">Your simulated week</h2>
+          <p className="text-sm text-stone-600">{clashHours} of 168 hours clash. Hover over an hour for details.</p>
         </div>
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-700" aria-label="Legend">
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-stone-700" aria-label="Legend">
           {(Object.keys(STATE) as SimState[]).map((s) => (
             <li key={s} className="flex items-center gap-1.5">
-              <span className={`inline-block size-3 rounded-sm border border-slate-300 ${STATE[s].className}`} aria-hidden="true" />
+              <span className={`inline-block size-3 rounded-sm border border-stone-300 ${STATE[s].className}`} aria-hidden="true" />
               {STATE[s].label}
             </li>
           ))}
@@ -269,7 +269,7 @@ function WeekChart({ week, nameA, nameB }: { week: SimHour[]; nameA: string; nam
 
       <div className="mt-4 overflow-x-auto">
         <div className="min-w-[46rem]" role="img" aria-label={`Simulated week for ${nameA} and ${nameB}: ${clashHours} clash hours. The list below describes each clash.`}>
-          <div className="grid grid-cols-[6.5rem_repeat(24,minmax(0,1fr))] gap-px text-[11px] text-slate-500">
+          <div className="grid grid-cols-[6.5rem_repeat(24,minmax(0,1fr))] gap-px text-xs text-stone-500">
             <span />
             {Array.from({ length: 24 }, (_, h) => (
               <span key={h} className="text-center tabular-nums">{h % 3 === 0 ? hh(h).slice(0, 2) : ""}</span>
@@ -279,14 +279,14 @@ function WeekChart({ week, nameA, nameB }: { week: SimHour[]; nameA: string; nam
             <div key={d} className="mt-2">
               {([["a", nameA], ["b", nameB]] as const).map(([lane, name]) => (
                 <div key={lane} className="grid grid-cols-[6.5rem_repeat(24,minmax(0,1fr))] gap-px">
-                  <span className="truncate pr-2 text-xs text-slate-700">{lane === "a" ? <strong className="font-semibold">{DAYS[d]}</strong> : null} {name}</span>
+                  <span className="truncate pr-2 text-xs text-stone-700">{lane === "a" ? <strong className="font-semibold">{DAYS[d]}</strong> : null} {name}</span>
                   {hours.map((h) => (
-                    <span key={h.hour} title={cellTitle(h, nameA, nameB)} className={`h-4 border border-slate-200 first-of-type:rounded-l ${STATE[h[lane]].className}`} />
+                    <span key={h.hour} title={cellTitle(h, nameA, nameB)} className={`h-4 border border-stone-200 first-of-type:rounded-l ${STATE[h[lane]].className}`} />
                   ))}
                 </div>
               ))}
               <div className="grid grid-cols-[6.5rem_repeat(24,minmax(0,1fr))] gap-px">
-                <span className="text-[11px] text-slate-500">clash</span>
+                <span className="text-xs text-stone-500">clash</span>
                 {hours.map((h) => (
                   <span key={h.hour} title={cellTitle(h, nameA, nameB)}
                     className={`h-2 rounded-sm ${h.clash ? (h.severe ? "bg-red-700" : "bg-red-200") : "bg-transparent"}`} />

@@ -23,9 +23,9 @@ export default function AccountForms() {
 
 function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6">
-      <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
-      {description && <p className="mt-1 text-sm text-slate-600">{description}</p>}
+    <section className="rounded-lg border border-stone-200 bg-white p-5 sm:p-6">
+      <h2 className="text-lg font-semibold text-stone-900">{title}</h2>
+      {description && <p className="mt-1 text-sm text-stone-600">{description}</p>}
       <div className="mt-5">{children}</div>
     </section>
   );
@@ -218,10 +218,10 @@ function OwnerProfileForm() {
   return (
     <Section title="Provider profile">
       {profile && (
-        <p className="mb-5 text-sm text-slate-700">
+        <p className="mb-5 text-sm text-stone-700">
           Verification status:{" "}
-          <span className="rounded bg-slate-100 px-1.5 py-0.5 font-medium">{VERIFICATION_LABELS[profile.verificationStatus]}</span>
-          <span className="mt-1 block text-xs text-slate-500">
+          <span className="rounded bg-stone-100 px-1.5 py-0.5 font-medium">{VERIFICATION_LABELS[profile.verificationStatus]}</span>
+          <span className="mt-1 block text-xs text-stone-500">
             Only CampusNest administrators can change this. Requesting verification opens in a later release.
           </span>
         </p>

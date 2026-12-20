@@ -6,9 +6,9 @@ import { useId, type ReactNode } from "react";
 // their input with aria-describedby so screen readers announce them.
 
 const inputClass =
-  "mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 " +
-  "focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/30 " +
-  "aria-[invalid=true]:border-red-600 disabled:bg-slate-100 disabled:text-slate-500";
+  "mt-1 block w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-stone-900 " +
+  "focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30 " +
+  "aria-[invalid=true]:border-red-600 disabled:bg-stone-100 disabled:text-stone-500";
 
 type FieldProps = {
   label: string;
@@ -33,7 +33,7 @@ export function TextField({ label, value, onChange, type = "text", error, hint, 
   const describedBy = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(" ") || undefined;
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium text-slate-800">
+      <label htmlFor={id} className="block text-sm font-medium text-stone-800">
         {label}
       </label>
       <input
@@ -47,7 +47,7 @@ export function TextField({ label, value, onChange, type = "text", error, hint, 
         {...rest}
       />
       {hint && (
-        <p id={`${id}-hint`} className="mt-1 text-xs text-slate-500">
+        <p id={`${id}-hint`} className="mt-1 text-xs text-stone-500">
           {hint}
         </p>
       )}
@@ -75,7 +75,7 @@ export function SelectField({ label, value, onChange, options, error, hint, disa
   const describedBy = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(" ") || undefined;
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium text-slate-800">
+      <label htmlFor={id} className="block text-sm font-medium text-stone-800">
         {label}
       </label>
       <select
@@ -94,7 +94,7 @@ export function SelectField({ label, value, onChange, options, error, hint, disa
         ))}
       </select>
       {hint && (
-        <p id={`${id}-hint`} className="mt-1 text-xs text-slate-500">
+        <p id={`${id}-hint`} className="mt-1 text-xs text-stone-500">
           {hint}
         </p>
       )}
@@ -112,7 +112,7 @@ export function SubmitButton({ pending, children }: { pending: boolean; children
     <button
       type="submit"
       disabled={pending}
-      className="inline-flex items-center justify-center rounded-md bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+      className="inline-flex items-center justify-center rounded-md bg-brand-700 px-4 py-2 font-medium text-white hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
     >
       {pending ? "Please wait…" : children}
     </button>

@@ -71,28 +71,28 @@ export default function RecoveryCenter() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-semibold text-slate-900">Plan B: when a place falls through</h1>
-        <p className="mt-2 max-w-3xl text-slate-600">
+        <h1 className="text-3xl font-semibold text-stone-900">Plan B: when a place falls through</h1>
+        <p className="mt-2 max-w-3xl text-stone-600">
           The owner cancelled, the room was not what you were shown, or you have to move out suddenly. Start here:
           see what changed, find similar places that are free now, and message several owners at once.
         </p>
       </div>
 
-      <section className="rounded-lg border border-slate-200 bg-white p-5">
-        <h2 className="text-lg font-semibold text-slate-900">Changes to places you were considering</h2>
-        <p className="text-sm text-slate-600">Places you saved or messaged that are now full or no longer listed.</p>
+      <section className="rounded-lg border border-stone-200 bg-white p-5">
+        <h2 className="text-lg font-semibold text-stone-900">Changes to places you were considering</h2>
+        <p className="text-sm text-stone-600">Places you saved or messaged that are now full or no longer listed.</p>
         {alerts === null ? (
-          <p className="mt-3 text-slate-600">Checking…</p>
+          <p className="mt-3 text-stone-600">Checking…</p>
         ) : alerts.length === 0 ? (
-          <p className="mt-3 text-slate-700">Nothing has changed. Every place you saved or asked about is still available.</p>
+          <p className="mt-3 text-stone-700">Nothing has changed. Every place you saved or asked about is still available.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-slate-100">
+          <ul className="mt-3 divide-y divide-stone-100">
             {alerts.map((a) => (
               <li key={a.listingId} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div>
-                  <p className="font-medium text-slate-900">
-                    {a.kind === "FULL" ? <Link href={`/listings/${a.listingId}`} className="hover:text-teal-800">{a.title}</Link> : a.title}
-                    {a.locality && <span className="font-normal text-slate-600"> · {a.locality}</span>}
+                  <p className="font-medium text-stone-900">
+                    {a.kind === "FULL" ? <Link href={`/listings/${a.listingId}`} className="hover:text-brand-800">{a.title}</Link> : a.title}
+                    {a.locality && <span className="font-normal text-stone-600"> · {a.locality}</span>}
                   </p>
                   <p className="text-sm">
                     {a.kind === "FULL" ? (
@@ -100,7 +100,7 @@ export default function RecoveryCenter() {
                     ) : (
                       <span className="text-red-800">No longer listed</span>
                     )}
-                    <span className="text-slate-500">
+                    <span className="text-stone-500">
                       {a.since && ` · since ${formatDate(a.since)}`} · {a.saved && a.enquiryId ? "saved and messaged" : a.saved ? "you saved it" : "you messaged the owner"}
                     </span>
                   </p>
@@ -112,17 +112,17 @@ export default function RecoveryCenter() {
                       setFailedId(String(a.listingId));
                       void findAlternatives(undefined, String(a.listingId));
                     }}
-                    className="rounded-md bg-teal-700 px-3 py-1.5 font-medium text-white hover:bg-teal-800"
+                    className="rounded-md bg-brand-700 px-3 py-1.5 font-medium text-white hover:bg-brand-800"
                   >
                     Find similar places
                   </button>
                   {a.kind === "FULL" && a.nextFreeOn && (
-                    <Link href={`/student/gap-stay?listingId=${a.listingId}`} className="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-50">
+                    <Link href={`/student/gap-stay?listingId=${a.listingId}`} className="rounded-md border border-stone-300 px-3 py-1.5 hover:bg-stone-50">
                       Wait for it: stay elsewhere until then
                     </Link>
                   )}
-                  {a.enquiryId && <Link href={`/messages/${a.enquiryId}`} className="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-50">Conversation</Link>}
-                  <button type="button" onClick={() => dismiss(a)} className="px-2 py-1.5 text-slate-500 hover:text-slate-800">Dismiss</button>
+                  {a.enquiryId && <Link href={`/messages/${a.enquiryId}`} className="rounded-md border border-stone-300 px-3 py-1.5 hover:bg-stone-50">Conversation</Link>}
+                  <button type="button" onClick={() => dismiss(a)} className="px-2 py-1.5 text-stone-500 hover:text-stone-800">Dismiss</button>
                 </div>
               </li>
             ))}
@@ -130,27 +130,27 @@ export default function RecoveryCenter() {
         )}
       </section>
 
-      <form onSubmit={findAlternatives} className="space-y-4 rounded-lg border border-slate-200 bg-white p-5" noValidate>
-        <h2 className="text-lg font-semibold text-slate-900">What happened?</h2>
+      <form onSubmit={findAlternatives} className="space-y-4 rounded-lg border border-stone-200 bg-white p-5" noValidate>
+        <h2 className="text-lg font-semibold text-stone-900">What happened?</h2>
         <div className="grid gap-4 md:grid-cols-2">
           <label className="block text-sm">
-            <span className="font-medium text-slate-800">The place that fell through</span>
-            <select value={failedId} onChange={(e) => setFailedId(e.target.value)} className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2">
+            <span className="font-medium text-stone-800">The place that fell through</span>
+            <select value={failedId} onChange={(e) => setFailedId(e.target.value)} className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2">
               <option value="">No particular place</option>
               {alerts?.map((a) => <option key={a.listingId} value={a.listingId}>{a.title}</option>)}
               {failedId && !alerts?.some((a) => String(a.listingId) === failedId) && <option value={failedId}>Listing #{failedId}</option>}
             </select>
           </label>
           <label className="block text-sm">
-            <span className="font-medium text-slate-800">I need a bed from</span>
-            <input type="date" value={neededFrom} min={todayIso()} onChange={(e) => setNeededFrom(e.target.value)} className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" />
+            <span className="font-medium text-stone-800">I need a bed from</span>
+            <input type="date" value={neededFrom} min={todayIso()} onChange={(e) => setNeededFrom(e.target.value)} className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2" />
           </label>
         </div>
         <fieldset>
-          <legend className="text-sm font-medium text-slate-800">Reason</legend>
+          <legend className="text-sm font-medium text-stone-800">Reason</legend>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {REASONS.map((r) => (
-              <label key={r.value} className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm ${reason === r.value ? "border-teal-700 bg-teal-50" : "border-slate-200"}`}>
+              <label key={r.value} className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm ${reason === r.value ? "border-brand-700 bg-brand-50" : "border-stone-200"}`}>
                 <input type="radio" name="reason" value={r.value} checked={reason === r.value} onChange={() => setReason(r.value)} />
                 {r.label}
               </label>
@@ -174,7 +174,7 @@ export default function RecoveryCenter() {
         )}
         <div className="flex flex-wrap items-center gap-4">
           <SubmitButton pending={loading}>Show places free now</SubmitButton>
-          <Link href={`/student/gap-stay?arriveOn=${neededFrom}&moveInOn=${inDaysIso(7)}`} className="text-sm text-teal-700 underline underline-offset-4">
+          <Link href={`/student/gap-stay?arriveOn=${neededFrom}&moveInOn=${inDaysIso(7)}`} className="text-sm text-brand-700 underline underline-offset-4">
             Need somewhere for the next few nights? Short stays
           </Link>
         </div>
@@ -183,8 +183,8 @@ export default function RecoveryCenter() {
       {altError && (
         <div className="space-y-2">
           <FormMessage kind="error">{altError.text}</FormMessage>
-          {altError.code === "PREFERENCES_REQUIRED" && <Link href="/student/preferences" className="text-teal-700 underline underline-offset-4">Set your preferences</Link>}
-          {altError.code === "COLLEGE_REQUIRED" && <Link href="/account" className="text-teal-700 underline underline-offset-4">Add your college</Link>}
+          {altError.code === "PREFERENCES_REQUIRED" && <Link href="/student/preferences" className="text-brand-700 underline underline-offset-4">Set your preferences</Link>}
+          {altError.code === "COLLEGE_REQUIRED" && <Link href="/account" className="text-brand-700 underline underline-offset-4">Add your college</Link>}
         </div>
       )}
 
@@ -243,15 +243,15 @@ function AlternativesList({ data, neededFrom }: { data: RecoveryAlternatives; ne
     <section id="alternatives" className="scroll-mt-24 space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-semibold text-slate-900">Places free now{data.failed && ` instead of ${data.failed.title}`}</h2>
-          <p className="text-sm text-slate-600">
+          <h2 className="text-2xl font-semibold text-stone-900">Places free now{data.failed && ` instead of ${data.failed.title}`}</h2>
+          <p className="text-sm text-stone-600">
             From your recommendations (your budget, commute and must-haves still apply). Tick up to {MAX_MESSAGES} and send one message to all their owners.
           </p>
         </div>
         <div className="flex gap-1 text-sm" role="group" aria-label="Sort">
           {([["MATCH", "Best match"], ...(data.failed ? [["NEAR", `Closest to ${data.failed.title}`]] : []), ["CHEAP", "Cheapest"]] as [Sort, string][]).map(([v, label]) => (
             <button key={v} type="button" onClick={() => setSort(v)} aria-pressed={sort === v}
-              className={`rounded-full border px-3 py-1 ${sort === v ? "border-teal-700 bg-teal-700 text-white" : "border-slate-300 bg-white text-slate-700"}`}>
+              className={`rounded-full border px-3 py-1 ${sort === v ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-white text-stone-700"}`}>
               {label}
             </button>
           ))}
@@ -259,10 +259,10 @@ function AlternativesList({ data, neededFrom }: { data: RecoveryAlternatives; ne
       </div>
 
       {items.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-slate-300 bg-white p-6 text-slate-700">
+        <div className="rounded-lg border border-dashed border-stone-300 bg-white p-6 text-stone-700">
           No listing fits your preferences right now. Try widening your budget or commute in{" "}
-          <Link href="/student/preferences" className="text-teal-700 underline underline-offset-4">your preferences</Link>, or{" "}
-          <Link href="/listings" className="text-teal-700 underline underline-offset-4">search all listings</Link>.
+          <Link href="/student/preferences" className="text-brand-700 underline underline-offset-4">your preferences</Link>, or{" "}
+          <Link href="/listings" className="text-brand-700 underline underline-offset-4">search all listings</Link>.
         </div>
       ) : (
         <ul className="space-y-2">
@@ -270,16 +270,16 @@ function AlternativesList({ data, neededFrom }: { data: RecoveryAlternatives; ne
             const on = picked.includes(l.listingId);
             const full = picked.length >= MAX_MESSAGES && !on;
             return (
-              <li key={l.listingId} className={`flex items-center gap-4 rounded-lg border bg-white p-4 ${on ? "border-teal-600 ring-1 ring-teal-600" : "border-slate-200"}`}>
+              <li key={l.listingId} className={`flex items-center gap-4 rounded-lg border bg-white p-4 ${on ? "border-brand-600 ring-1 ring-brand-600" : "border-stone-200"}`}>
                 <input type="checkbox" checked={on} disabled={full} onChange={() => toggle(l.listingId)} className="h-5 w-5" aria-label={`Message ${l.title}`} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Link href={`/listings/${l.listingId}`} className="font-semibold text-slate-900 hover:text-teal-800">{l.title}</Link>
+                    <Link href={`/listings/${l.listingId}`} className="font-semibold text-stone-900 hover:text-brand-800">{l.title}</Link>
                     {l.sampleData && <SampleBadge />}
-                    {alreadyContacted && <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-700">Already contacted</span>}
-                    {takesShortStays && <span className="rounded bg-teal-50 px-1.5 py-0.5 text-xs text-teal-800">Takes short stays</span>}
+                    {alreadyContacted && <span className="rounded bg-stone-100 px-1.5 py-0.5 text-xs text-stone-700">Already contacted</span>}
+                    {takesShortStays && <span className="rounded bg-brand-50 px-1.5 py-0.5 text-xs text-brand-800">Takes short stays</span>}
                   </div>
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-stone-600">
                     {l.locality}
                     {l.result.bestRoomType && ` · ${ROOM_TYPE_LABELS[l.result.bestRoomType]}`}
                     {l.result.monthlyCost !== null && ` · ${formatRupees(l.result.monthlyCost)}/month`}
@@ -300,17 +300,17 @@ function AlternativesList({ data, neededFrom }: { data: RecoveryAlternatives; ne
       )}
 
       {items.length > 0 && (
-        <form onSubmit={send} className="sticky bottom-4 space-y-3 rounded-lg border border-slate-300 bg-white p-4 shadow-lg" noValidate>
-          <label htmlFor="urgent" className="block text-sm font-medium text-slate-800">
+        <form onSubmit={send} className="sticky bottom-4 space-y-3 rounded-lg border border-stone-300 bg-white p-4 shadow-lg" noValidate>
+          <label htmlFor="urgent" className="block text-sm font-medium text-stone-800">
             Message to {picked.length === 0 ? "the owners you tick" : picked.length === 1 ? titleOf(picked[0]) : `${picked.length} owners`}
           </label>
-          <textarea id="urgent" value={message} onChange={(e) => setMessage(e.target.value)} rows={2} maxLength={2000} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
+          <textarea id="urgent" value={message} onChange={(e) => setMessage(e.target.value)} rows={2} maxLength={2000} className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm" />
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <label className="flex items-center gap-2 text-sm text-slate-700">
+            <label className="flex items-center gap-2 text-sm text-stone-700">
               <input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} />
               Share my email and phone with these owners
             </label>
-            <button type="submit" disabled={pending || picked.length === 0 || !message.trim()} className="rounded-md bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-800 disabled:opacity-50">
+            <button type="submit" disabled={pending || picked.length === 0 || !message.trim()} className="rounded-md bg-brand-700 px-4 py-2 font-medium text-white hover:bg-brand-800 disabled:opacity-50">
               {pending ? "Sending…" : picked.length === 0 ? "Tick places to message" : `Message ${picked.length} ${picked.length === 1 ? "owner" : "owners"}`}
             </button>
           </div>

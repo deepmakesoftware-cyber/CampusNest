@@ -12,10 +12,10 @@ export type ChartPoint = { id: number; label: string; minutes: number; monthly: 
 const W = 640;
 const H = 300;
 const PAD = { top: 20, right: 24, bottom: 44, left: 72 };
-const INK_MUTED = "#64748b"; // slate-500
-const GRID = "#e2e8f0"; // slate-200
-const MARK = "#0f766e"; // teal-700
-const DOMINATED = "#94a3b8"; // slate-400
+const INK_MUTED = "#78716c"; // stone-500
+const GRID = "#e7e5e4"; // stone-200
+const MARK = "#4338ca"; // brand-700 (indigo)
+const DOMINATED = "#a8a29e"; // stone-400
 const SURFACE = "#ffffff";
 
 function niceMax(value: number, step: number) {
@@ -76,7 +76,7 @@ export default function CostCommuteChart({ points, bestValue = [] }: { points: C
               y={y(p.monthly) - 8}
               textAnchor={x(p.minutes) > W * 0.6 ? "end" : "start"}
               fontSize={12}
-              fill="#0f172a"
+              fill="#1c1917"
               pointerEvents="none"
             >
               {p.label}
@@ -86,16 +86,16 @@ export default function CostCommuteChart({ points, bestValue = [] }: { points: C
       </svg>
       {active && (
         <div
-          className="pointer-events-none absolute rounded-md border border-slate-200 bg-white px-3 py-2 text-xs shadow-md"
+          className="pointer-events-none absolute rounded-md border border-stone-200 bg-white px-3 py-2 text-xs shadow-md"
           style={{ left: `${(x(active.minutes) / W) * 100}%`, top: `${(y(active.monthly) / H) * 100}%`, transform: "translate(12px, 12px)" }}
         >
-          <div className="font-medium text-slate-900">{active.label}</div>
-          <div className="text-slate-600">≈ {active.minutes} min by {active.modeLabel}</div>
-          <div className="text-slate-600">≈ {formatRupees(active.monthly)} per month (estimated)</div>
-          {bestValue.includes(active.id) && <div className="font-medium text-teal-800">Best value</div>}
+          <div className="font-medium text-stone-900">{active.label}</div>
+          <div className="text-stone-600">≈ {active.minutes} min by {active.modeLabel}</div>
+          <div className="text-stone-600">≈ {formatRupees(active.monthly)} per month (estimated)</div>
+          {bestValue.includes(active.id) && <div className="font-medium text-brand-800">Best value</div>}
         </div>
       )}
-      <figcaption className="mt-1 text-xs text-slate-500">
+      <figcaption className="mt-1 text-xs text-stone-500">
         Lower-left is cheaper and closer. Dark dots joined by the dashed line are <b>best value</b>: no other listing is both
         cheaper and quicker to reach. Both axes are estimates; listings without a known total are not plotted.
       </figcaption>
