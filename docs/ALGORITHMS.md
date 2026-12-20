@@ -290,3 +290,28 @@ Gap = move-in − arrival, 1 to 90 nights; past arrival dates are refused.
 If the target room has a free bed now, the planner says no gap stay is needed. The student can message an owner from
 the result with a prefilled, editable text that states the exact dates and nights.
 
+## Accommodation failure recovery, "Plan B" (B16, added 2026-12-20)
+
+**Alerts.** For every listing the student saved or messaged: if it is no longer visible (suspended, back under
+review, rejected, owner inactive) the alert says *no longer listed*, never why; if it is visible but
+`PUBLISHED_UNAVAILABLE` the alert says *now full*, with the earliest "next bed free on" date if the owner gave one
+(which links to the gap-stay planner). "Since" is the time of the listing's last status change. A dismissed alert
+stays hidden until the listing's status changes again after the dismissal. The dashboard shows a banner while any
+alert is open.
+
+**Alternatives.** The student's normal recommendations (same eligibility, budget stretch, scoring), minus the place
+that fell through, each with:
+- `kmFromFailed`: straight-line distance from the failed place (same area = same commute, same shops),
+- `costDifference`: this place's monthly cost (best room, rent + compulsory bills) minus the failed place's
+  cheapest monthly cost,
+- whether the student already messaged it, and whether it takes short stays.
+The page can sort by best match, closest to the failed place, or cheapest. A hidden listing can be used as the failed
+place only by a student who had saved or messaged it, so suspended listings are not exposed to others.
+
+**Urgent messages.** One message to 1–5 chosen owners, sent through the normal enquiry rules (daily limit for new
+conversations, abusive-language check, contact sharing only if ticked). Each owner's result is reported separately,
+so one failure does not stop the rest.
+
+**Safety prompts.** If the reason is "not as described" or "unsafe", the page shows what to keep (photos, receipts,
+chats), the emergency number 112, and a Report button for the listing if it is still listed.
+

@@ -1,22 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarClock, MessageSquare, Scale, Search, SlidersHorizontal, Sparkles, Star, Users } from "lucide-react";
+import { CalendarClock, MessageSquare, Scale, Search, SlidersHorizontal, Sparkles, Star, TriangleAlert, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FormMessage } from "@/components/form";
 import { api, errorMessage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import type { StudentProfile } from "@/lib/types";
+import type { RecoveryAlert, StudentProfile } from "@/lib/types";
 
 export default function StudentHome() {
   const { state } = useAuth();
   const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [alerts, setAlerts] = useState<RecoveryAlert[]>([]);
 
   useEffect(() => {
     api<StudentProfile>("/api/v1/student/profile")
       .then(setProfile)
       .catch((e) => setError(errorMessage(e)));
+    api<RecoveryAlert[]>("/api/v1/student/recovery/alerts").then(setAlerts).catch(() => setAlerts([]));
   }, []);
 
   const name = state.status === "authenticated" ? state.user.displayName : "";
@@ -29,6 +31,18 @@ export default function StudentHome() {
       </div>
 
       {error && <FormMessage kind="error">{error}</FormMessage>}
+
+      {alerts.length > 0 && (
+        <Link href="/student/recovery" className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950 hover:bg-amber-100">
+          <TriangleAlert className="mt-0.5 h-5 w-5 flex-none" aria-hidden="true" />
+          <span>
+            <span className="block font-semibold">
+              {alerts.length === 1 ? `${alerts[0].title} is ${alerts[0].kind === "FULL" ? "now full" : "no longer listed"}` : `${alerts.length} places you were considering are no longer available`}
+            </span>
+            <span className="text-sm">See similar places that are free now, and message several owners at once →</span>
+          </span>
+        </Link>
+      )}
 
       {profile && (
         <section className="rounded-xl border border-slate-200 bg-white p-6">
@@ -72,6 +86,11 @@ export default function StudentHome() {
           </Link>
         ))}
       </section>
+
+      <p className="text-sm text-slate-600">
+        Did a place fall through, or do you have to move out suddenly?{" "}
+        <Link href="/student/recovery" className="font-medium text-teal-700 underline underline-offset-4">Plan B: find a place fast</Link>
+      </p>
     </div>
   );
 }

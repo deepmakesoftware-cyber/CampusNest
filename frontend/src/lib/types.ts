@@ -539,3 +539,31 @@ export type GapStayPlan = {
   excludedByReason: Record<string, number>;
   collegeShortName: string;
 };
+
+// ---------------- Failure recovery (B16, RecoveryService.java) ----------------
+
+export type RecoveryAlert = {
+  listingId: number;
+  title: string;
+  locality: string | null;
+  kind: "FULL" | "NO_LONGER_LISTED";
+  since: string | null;
+  saved: boolean;
+  enquiryId: number | null;
+  nextFreeOn: string | null;
+};
+
+export type RecoveryAlternatives = {
+  failed: { listingId: number; title: string; locality: string | null; monthlyCost: number | null; stillListed: boolean } | null;
+  items: {
+    listing: RecommendedListing;
+    kmFromFailed: number | null;
+    /** This place's monthly cost minus the failed place's; negative = cheaper. */
+    costDifference: number | null;
+    alreadyContacted: boolean;
+    takesShortStays: boolean;
+  }[];
+  collegeShortName: string;
+};
+
+export type UrgentSendResult = { listingId: number; title: string | null; sent: boolean; enquiryId: number | null; error: string | null };
