@@ -275,4 +275,26 @@ class SuitabilityScorerTest {
         assertThat(SuitabilityScorer.W_BUDGET + SuitabilityScorer.W_COMMUTE + SuitabilityScorer.W_ROOM
                 + SuitabilityScorer.W_AMENITIES + SuitabilityScorer.W_TRUST).isEqualTo(100);
     }
+    @Test
+    void splitBudgetExplainsRentAndBillsSeparatelyButScoresTheTotal() {
+        // Rent budget ₹8,500 + bills budget ₹1,500 = ₹10,000 total, the same total as prefs().
+        Preferences split = new Preferences(10_000, 40, List.of(RoomType.DOUBLE), new LinkedHashSet<>(List.of("WIFI", "MEALS")),
+                new LinkedHashSet<>(List.of("AC")), Gender.FEMALE, 8_500, 1_500);
+        // ₹9,000 rent + ₹800 bills = ₹9,800: within the total, rent ₹500 over its part, bills within theirs.
+        ListingFacts l = new ListingFacts(ListingStatus.PUBLISHED_AVAILABLE, GenderPolicy.ANY,
+                List.of(new RoomFacts(1L, RoomType.DOUBLE, 9_000, 2)), 800,
+                Map.of("WIFI", true, "MEALS", true, "AC", true), NAMES, true, NOW.minus(Duration.ofDays(3)), 0, 0, 0, commute(15));
+
+        Result r = SuitabilityScorer.score(split, l, NOW);
+        assertThat(r.monthlyCost()).isEqualTo(9_800);
+        assertThat(r.monthlyRent()).isEqualTo(9_000);
+        assertThat(r.monthlyBills()).isEqualTo(800);
+        Component budget = part(r, "budget");
+        assertThat(budget.score()).isEqualTo(100); // the score follows the total budget
+        assertThat(budget.explanation())
+                .contains("Rent ₹9,000 is ₹500 over your ₹8,500 rent budget")
+                .contains("bills ₹800 is within your ₹1,500 bills budget");
+        // Without a split, the explanation does not mention part budgets.
+        assertThat(part(SuitabilityScorer.score(prefs(), l, NOW), "budget").explanation()).doesNotContain("rent budget");
+    }
 }

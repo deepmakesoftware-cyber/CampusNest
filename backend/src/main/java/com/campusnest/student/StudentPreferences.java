@@ -34,8 +34,16 @@ public class StudentPreferences {
     @JoinColumn(name = "user_id")
     private UserAccount user;
 
+    /** Total monthly budget (rent + compulsory bills). When rent and bills are budgeted separately, their sum. */
     @Column(name = "budget_max", nullable = false)
     private int budgetMax;
+
+    /** Optional split of the budget: rent, and bills (electricity, food, maintenance, ...). Both null = not split. */
+    @Column(name = "rent_budget")
+    private Integer rentBudget;
+
+    @Column(name = "bills_budget")
+    private Integer billsBudget;
 
     @Column(name = "max_commute_minutes", nullable = false)
     private int maxCommuteMinutes;
@@ -70,7 +78,16 @@ public class StudentPreferences {
 
     public void update(int budgetMax, int maxCommuteMinutes, TravelMode commuteMode, List<String> roomChoices,
             List<String> mustHave, List<String> niceToHave) {
-        this.budgetMax = budgetMax;
+        update(budgetMax, null, null, maxCommuteMinutes, commuteMode, roomChoices, mustHave, niceToHave);
+    }
+
+    /** With a rent/bills split, the total budget is always their sum. */
+    public void update(int budgetMax, Integer rentBudget, Integer billsBudget, int maxCommuteMinutes, TravelMode commuteMode,
+            List<String> roomChoices, List<String> mustHave, List<String> niceToHave) {
+        boolean split = rentBudget != null && billsBudget != null;
+        this.rentBudget = split ? rentBudget : null;
+        this.billsBudget = split ? billsBudget : null;
+        this.budgetMax = split ? rentBudget + billsBudget : budgetMax;
         this.maxCommuteMinutes = maxCommuteMinutes;
         this.commuteMode = commuteMode;
         this.roomChoices = new ArrayList<>(roomChoices);
@@ -85,6 +102,14 @@ public class StudentPreferences {
 
     public int getBudgetMax() {
         return budgetMax;
+    }
+
+    public Integer getRentBudget() {
+        return rentBudget;
+    }
+
+    public Integer getBillsBudget() {
+        return billsBudget;
     }
 
     public int getMaxCommuteMinutes() {

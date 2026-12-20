@@ -2,7 +2,6 @@
 
 import LocationMap from "@/components/LocationMap";
 import {
-  CHARGE_FREQUENCY_LABELS,
   CHARGE_TYPE_LABELS,
   GENDER_POLICY_LABELS,
   PROPERTY_TYPE_LABELS,
@@ -12,7 +11,7 @@ import {
   formatDateTime,
   formatRupees,
 } from "@/lib/listingLabels";
-import type { ListingContent, StatusChangeView } from "@/lib/types";
+import type { ChargeType, ListingContent, StatusChangeView } from "@/lib/types";
 
 // Read-only presentation of a listing, shared by the owner, admin review and public listing pages.
 
@@ -85,22 +84,7 @@ export default function ListingDetailsView({ listing, hideTitle = false }: { lis
         <p className="mt-2 text-xs text-slate-500">Availability last confirmed by owner: {formatDate(listing.lastConfirmedAt)}</p>
       </section>
 
-      <section>
-        <h3 className="font-semibold text-slate-900">Extra charges</h3>
-        {listing.charges.length === 0 ? (
-          <p className="mt-1 text-slate-600">None disclosed.</p>
-        ) : (
-          <ul className="mt-1 space-y-1 text-slate-700">
-            {listing.charges.map((c, i) => (
-              <li key={i}>
-                {CHARGE_TYPE_LABELS[c.chargeType]}
-                {c.description && ` (${c.description})`}: {formatRupees(c.amount)} {CHARGE_FREQUENCY_LABELS[c.frequency]}
-                {!c.mandatory && <span className="text-slate-500"> · optional</span>}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <MonthlyCost listing={listing} />
 
       <section>
         <h3 className="font-semibold text-slate-900">Amenities</h3>
@@ -150,5 +134,86 @@ export function StatusHistory({ history }: { history: StatusChangeView[] }) {
         </li>
       ))}
     </ol>
+  );
+}
+
+const BILL_TYPES: ChargeType[] = ["ELECTRICITY", "FOOD", "MAINTENANCE", "WIFI", "WATER", "OTHER"];
+
+/**
+ * Rent and bills shown separately: what each room costs per month, every bill the owner lists (every tenant or
+ * optional), one-time charges, and which common bills are not listed at all. Nothing is guessed.
+ */
+function MonthlyCost({ listing }: { listing: ListingContent }) {
+  const monthly = listing.charges.filter((c) => c.frequency === "MONTHLY");
+  const oneTime = listing.charges.filter((c) => c.frequency === "ONE_TIME");
+  const compulsory = monthly.filter((c) => c.mandatory).reduce((sum, c) => sum + c.amount, 0);
+  const optional = monthly.filter((c) => !c.mandatory).reduce((sum, c) => sum + c.amount, 0);
+  const has = (code: string) => listing.amenities.some((a) => a.code === code && a.available === true);
+  const unlisted = BILL_TYPES.filter((t) => t !== "OTHER" && !listing.charges.some((c) => c.chargeType === t));
+  const unlistedText = (t: ChargeType) =>
+    t === "FOOD" && has("MEALS") ? "Food: meals provided, no separate charge listed"
+      : t === "WIFI" && has("WIFI") ? "Wi-Fi: provided, no separate charge listed"
+        : `${CHARGE_TYPE_LABELS[t]}: not listed, ask the owner`;
+
+  return (
+    <section>
+      <h3 className="font-semibold text-slate-900">Monthly cost: rent and bills</h3>
+      {listing.rooms.length > 0 && (
+        <div className="mt-2 overflow-x-auto">
+          <table className="min-w-full text-left text-sm">
+            <thead className="text-slate-600">
+              <tr>
+                <th scope="col" className="py-1 pr-4 font-medium">Room</th>
+                <th scope="col" className="py-1 pr-4 font-medium">Rent</th>
+                <th scope="col" className="py-1 pr-4 font-medium">Bills every tenant pays</th>
+                <th scope="col" className="py-1 pr-4 font-medium">Total per month</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {listing.rooms.map((r) => (
+                <tr key={r.id}>
+                  <td className="py-2 pr-4">{ROOM_TYPE_LABELS[r.roomType]}</td>
+                  <td className="py-2 pr-4">{formatRupees(r.monthlyRent)}</td>
+                  <td className="py-2 pr-4">{compulsory > 0 ? formatRupees(compulsory) : "None listed"}</td>
+                  <td className="py-2 pr-4 font-semibold">{formatRupees(r.monthlyRent + compulsory)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {optional > 0 && <p className="mt-1 text-xs text-slate-500">Optional extras add up to {formatRupees(optional)} more per month if you choose them.</p>}
+        </div>
+      )}
+
+      <div className="mt-3 grid gap-4 sm:grid-cols-2">
+        <div>
+          <h4 className="text-sm font-semibold text-slate-800">Bills listed by the owner</h4>
+          {monthly.length === 0 ? (
+            <p className="mt-1 text-sm text-slate-600">No monthly bills listed.</p>
+          ) : (
+            <ul className="mt-1 space-y-1 text-sm text-slate-700">
+              {monthly.map((c, i) => (
+                <li key={i} className="flex justify-between gap-3 border-b border-slate-100 pb-1">
+                  <span>{CHARGE_TYPE_LABELS[c.chargeType]}{c.description && ` (${c.description})`}</span>
+                  <span>{formatRupees(c.amount)}/month <span className="text-slate-500">· {c.mandatory ? "every tenant" : "optional"}</span></span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {oneTime.length > 0 && (
+            <p className="mt-2 text-sm text-slate-700">
+              One-time: {oneTime.map((c) => `${CHARGE_TYPE_LABELS[c.chargeType]}${c.description ? ` (${c.description})` : ""} ${formatRupees(c.amount)}`).join("; ")}
+            </p>
+          )}
+        </div>
+        {unlisted.length > 0 && (
+          <div>
+            <h4 className="text-sm font-semibold text-slate-800">Not in the list above</h4>
+            <ul className="mt-1 space-y-1 text-sm text-slate-600">
+              {unlisted.map((t) => <li key={t}>{unlistedText(t)}</li>)}
+            </ul>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }

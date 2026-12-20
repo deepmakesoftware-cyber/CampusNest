@@ -14,6 +14,7 @@ migration is added. **Never edit an applied migration — add a new one.**
 | `V6__roommates.sql` (Phase 7) | `roommate_profiles`, `roommate_requests` (partial unique index: one pending/accepted per pair, either direction), `roommate_blocks` | Implemented & tested |
 | `V7__trust_reviews_reports_verification.sql` (Phase 8) | `reviews`, `reports` (polymorphic target, partial unique index on open reports), `verification_records`; `owner_profiles.verification_requested_at` | Implemented & tested |
 | `V8__amenity_notes.sql` (B12) | `listing_amenities.note` (optional condition on an amenity answer, max 120 chars) | Implemented & tested |
+| `V9__rent_and_bills_budgets.sql` (B11) | `student_preferences.rent_budget`, `bills_budget` (optional pair: both set or both null; when set, `budget_max` = rent + bills) | Implemented & tested |
 
 Phase 6 difference from the proposal: commute estimates are computed on request from stations + fare rules rather
 than stored in a `commute_estimates` table (they are cheap to compute and would go stale when fares change).
@@ -71,7 +72,7 @@ erDiagram
 | `users` | id PK, email, password_hash, role, status, display_name, phone, created_at, last_login_at | unique `lower(email)`; role ∈ STUDENT/OWNER/ADMIN; status ∈ ACTIVE/SUSPENDED |
 | `colleges` | id PK, name, short_name, address, city, lat, lng | unique (short_name, city). VJTI seeded |
 | `student_profiles` | user_id PK/FK, college_id FK, course, year_of_study, gender (optional) | 1:1 with users |
-| `student_preferences` | user_id PK/FK, budget_min, budget_max, max_commute_min, room_type_ranking, must_have_amenities, nice_to_have_amenities, preferred_localities, move_in_date | check budget_min ≤ budget_max |
+| `student_preferences` | user_id PK/FK, budget_min, budget_max, rent_budget, bills_budget (V9), max_commute_min, room_type_ranking, must_have_amenities, nice_to_have_amenities, preferred_localities, move_in_date | check budget_min ≤ budget_max |
 | `owner_profiles` | user_id PK/FK, owner_type, business_name, verification_status, verified_at, verified_by FK | status ∈ UNVERIFIED/PENDING/VERIFIED/REJECTED |
 | `verification_records` | id PK, owner_id FK, method, outcome, notes, reviewer_id FK, created_at | No ID document images stored (D4) |
 | `listings` | id PK, owner_id FK, title, description, property_type, address_line, locality, city, pincode, lat, lng, gender_policy, status, nearest_station_id FK, last_confirmed_at, published_at, is_sample_data, created_at, updated_at | lat/lng required to submit; status per lifecycle |

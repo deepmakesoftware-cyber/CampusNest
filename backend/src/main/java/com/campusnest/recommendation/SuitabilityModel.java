@@ -22,9 +22,22 @@ public final class SuitabilityModel {
 
     // ---------------- inputs ----------------
 
-    /** What the student wants. roomChoices is ranked (first = most preferred); empty = no preference. */
+    /**
+     * What the student wants. roomChoices is ranked (first = most preferred); empty = no preference.
+     * budgetMax is the total monthly budget; rentBudget and billsBudget are its optional split (both or neither).
+     */
     public record Preferences(int budgetMax, int maxCommuteMinutes, List<RoomType> roomChoices, Set<String> mustHave,
-            Set<String> niceToHave, Gender gender) {
+            Set<String> niceToHave, Gender gender, Integer rentBudget, Integer billsBudget) {
+
+        /** A single total budget, not split into rent and bills. */
+        public Preferences(int budgetMax, int maxCommuteMinutes, List<RoomType> roomChoices, Set<String> mustHave,
+                Set<String> niceToHave, Gender gender) {
+            this(budgetMax, maxCommuteMinutes, roomChoices, mustHave, niceToHave, gender, null, null);
+        }
+
+        boolean budgetSplit() {
+            return rentBudget != null && billsBudget != null;
+        }
     }
 
     public record RoomFacts(Long roomId, RoomType type, int monthlyRent, int bedsAvailable) {
@@ -69,7 +82,11 @@ public final class SuitabilityModel {
             List<Exclusion> exclusions,
             Long bestRoomId,
             RoomType bestRoomType,
+            /** Rent + compulsory monthly bills for the best room. */
             Integer monthlyCost,
+            /** The two parts of monthlyCost. */
+            Integer monthlyRent,
+            Integer monthlyBills,
             Integer totalScore,
             String band,
             List<Component> components,

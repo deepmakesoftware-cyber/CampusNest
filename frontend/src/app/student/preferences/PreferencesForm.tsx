@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { FormMessage, SelectField, SubmitButton, TextField } from "@/components/form";
 import { ApiError, api, errorMessage } from "@/lib/api";
-import { ROOM_TYPE_LABELS } from "@/lib/listingLabels";
+import { ROOM_TYPE_LABELS, formatRupees } from "@/lib/listingLabels";
 import type { Preferences, RoomType, TravelMode } from "@/lib/types";
 
 type Amenity = { id: number; code: string; name: string; core: boolean };
@@ -24,7 +24,8 @@ const ROOM_OPTIONS = [{ value: "", label: "No choice" }].concat(
 export default function PreferencesForm() {
   const router = useRouter();
   const [amenities, setAmenities] = useState<Amenity[]>([]);
-  const [budget, setBudget] = useState("10000");
+  const [rentBudget, setRentBudget] = useState("9000");
+  const [billsBudget, setBillsBudget] = useState("1000");
   const [commute, setCommute] = useState("40");
   const [mode, setMode] = useState<TravelMode>("ANY");
   const [rooms, setRooms] = useState<string[]>(["DOUBLE", "", ""]);
@@ -39,7 +40,9 @@ export default function PreferencesForm() {
       .then(([list, prefs]) => {
         setAmenities(list);
         if (prefs) {
-          setBudget(String(prefs.budgetMax));
+          // Older preferences have one total: treat it as rent with no bills budget until the student splits it.
+          setRentBudget(String(prefs.rentBudget ?? prefs.budgetMax));
+          setBillsBudget(String(prefs.billsBudget ?? 0));
           setCommute(String(prefs.maxCommuteMinutes));
           setMode(prefs.commuteMode);
           setRooms([0, 1, 2].map((i) => prefs.roomChoices[i] ?? ""));
@@ -62,7 +65,8 @@ export default function PreferencesForm() {
       await api<Preferences>("/api/v1/student/preferences", {
         method: "PUT",
         json: {
-          budgetMax: Number(budget),
+          rentBudget: Number(rentBudget),
+          billsBudget: Number(billsBudget),
           maxCommuteMinutes: Number(commute),
           commuteMode: mode,
           roomChoices: rooms.filter(Boolean).filter((r, i, all) => all.indexOf(r) === i),
@@ -90,7 +94,21 @@ export default function PreferencesForm() {
 
       <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
         <h2 className="font-semibold text-slate-900">Budget and commute</h2>
-        <TextField label="Maximum monthly budget (₹), including electricity and other compulsory charges" value={budget} onChange={setBudget} inputMode="numeric" error={fieldErrors.budgetMax} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextField label="Rent budget per month (₹)" value={rentBudget} onChange={setRentBudget} inputMode="numeric" error={fieldErrors.rentBudget} />
+          <TextField
+            label="Bills budget per month (₹)"
+            value={billsBudget}
+            onChange={setBillsBudget}
+            inputMode="numeric"
+            hint="Electricity, food, maintenance, Wi-Fi, water and other charges the owner lists."
+            error={fieldErrors.billsBudget}
+          />
+        </div>
+        <p className="rounded-md bg-slate-50 px-3 py-2 text-sm text-slate-700">
+          Total monthly budget: <b>{formatRupees((Number(rentBudget) || 0) + (Number(billsBudget) || 0))}</b>. Listings are scored on the total,
+          and each listing shows its rent and bills against these two budgets.
+        </p>
         <TextField label="Longest acceptable one-way commute (minutes)" value={commute} onChange={setCommute} inputMode="numeric" error={fieldErrors.maxCommuteMinutes} />
         <SelectField label="How will you usually travel?" value={mode} onChange={(v) => setMode(v as TravelMode)} options={MODES} />
       </section>

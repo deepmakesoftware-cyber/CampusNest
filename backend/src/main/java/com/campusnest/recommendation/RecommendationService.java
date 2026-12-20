@@ -128,7 +128,7 @@ public class RecommendationService {
         Preferences prefs = new Preferences(p.getBudgetMax(), p.getMaxCommuteMinutes(),
                 p.getRoomChoices().stream().map(RoomType::valueOf).toList(),
                 new LinkedHashSet<>(p.getMustHaveAmenities()), new LinkedHashSet<>(p.getNiceToHaveAmenities()),
-                profile.getGender());
+                profile.getGender(), p.getRentBudget(), p.getBillsBudget());
         Map<String, String> names = amenities.findAll().stream().collect(Collectors.toMap(Amenity::getCode, Amenity::getName));
         Map<Long, VerificationStatus> verification = ownerProfiles.findAll().stream()
                 .collect(Collectors.toMap(OwnerProfile::getUserId, OwnerProfile::getVerificationStatus));

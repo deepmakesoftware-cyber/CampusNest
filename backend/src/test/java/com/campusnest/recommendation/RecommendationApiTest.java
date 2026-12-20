@@ -138,6 +138,43 @@ class RecommendationApiTest extends ListingTestSupport {
                 .andExpect(jsonPath("$.error").value("UNKNOWN_AMENITY"));
     }
 
+    @Test
+    void rentAndBillsCanBeBudgetedSeparately() throws Exception {
+        MockHttpSession student = registerAndLogin(Role.STUDENT);
+        String prefs = "/api/v1/student/preferences";
+        mockMvc.perform(put(prefs).with(csrf()).session(student).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"rentBudget":9000,"billsBudget":1500,"maxCommuteMinutes":30,"commuteMode":"ANY",
+                                 "roomChoices":[],"mustHaveAmenities":[],"niceToHaveAmenities":[]}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rentBudget").value(9000))
+                .andExpect(jsonPath("$.billsBudget").value(1500))
+                .andExpect(jsonPath("$.budgetMax").value(10500)); // the total is always the sum
+        // Only one half of the split is rejected, as is no budget at all.
+        mockMvc.perform(put(prefs).with(csrf()).session(student).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"rentBudget":9000,"maxCommuteMinutes":30,"commuteMode":"ANY",
+                                 "roomChoices":[],"mustHaveAmenities":[],"niceToHaveAmenities":[]}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.billsBudget").exists());
+        mockMvc.perform(put(prefs).with(csrf()).session(student).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"maxCommuteMinutes":30,"commuteMode":"ANY","roomChoices":[],"mustHaveAmenities":[],"niceToHaveAmenities":[]}
+                                """))
+                .andExpect(status().isBadRequest());
+        // Going back to a single total clears the split.
+        mockMvc.perform(put(prefs).with(csrf()).session(student).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"budgetMax":12000,"maxCommuteMinutes":30,"commuteMode":"ANY","roomChoices":[],
+                                 "mustHaveAmenities":[],"niceToHaveAmenities":[]}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.budgetMax").value(12000))
+                .andExpect(jsonPath("$.rentBudget").isEmpty());
+    }
+
     @SuppressWarnings("unchecked")
     private static void rent(Map<String, Object> listing, int rent) {
         ((List<Map<String, Object>>) listing.get("rooms")).get(0).put("monthlyRent", rent);

@@ -71,7 +71,14 @@ export default function CostCommuteChart({ points, bestValue = [] }: { points: C
             {/* larger invisible hit target than the mark */}
             <circle cx={x(p.minutes)} cy={y(p.monthly)} r={16} fill="transparent" onMouseEnter={() => setHover(p.id)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(p.id)} onBlur={() => setHover(null)} tabIndex={0} aria-label={`${p.label}: ${p.minutes} minutes, ${formatRupees(p.monthly)} per month`} />
             <circle cx={x(p.minutes)} cy={y(p.monthly)} r={(hover === p.id ? 2 : 0) + (bestValue.includes(p.id) ? 7 : 5)} fill={bestValue.includes(p.id) ? MARK : DOMINATED} stroke={SURFACE} strokeWidth={2} pointerEvents="none" />
-            <text x={x(p.minutes) + 10} y={y(p.monthly) - 8} fontSize={12} fill="#0f172a" pointerEvents="none">
+            <text
+              x={x(p.minutes) > W * 0.6 ? x(p.minutes) - 10 : x(p.minutes) + 10}
+              y={y(p.monthly) - 8}
+              textAnchor={x(p.minutes) > W * 0.6 ? "end" : "start"}
+              fontSize={12}
+              fill="#0f172a"
+              pointerEvents="none"
+            >
               {p.label}
             </text>
           </g>

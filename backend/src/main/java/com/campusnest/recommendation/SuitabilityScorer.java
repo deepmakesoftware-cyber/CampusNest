@@ -80,7 +80,7 @@ public final class SuitabilityScorer {
             exclusions.add(Exclusion.OVER_BUDGET);
         }
         if (!exclusions.isEmpty()) {
-            return new Result(false, exclusions, null, null, null, null, null, List.of(), 0, notes, l.commute());
+            return new Result(false, exclusions, null, null, null, null, null, null, null, List.of(), 0, notes, l.commute());
         }
 
         // ---------- 2. Listing-level parts (same for every room) ----------
@@ -107,7 +107,8 @@ public final class SuitabilityScorer {
         }).max(Comparator.comparingInt(Scored::total).thenComparing(Comparator.comparingInt(Scored::cost).reversed()))
                 .orElseThrow();
 
-        return new Result(true, List.of(), best.room().roomId(), best.room().type(), best.cost(), best.total(),
+        return new Result(true, List.of(), best.room().roomId(), best.room().type(), best.cost(),
+                best.room().monthlyRent(), l.mandatoryMonthlyCharges(), best.total(),
                 band(best.total()), List.of(best.budget(), commute, best.roomType(), amenities, trust),
                 dataCompleteness(p, l), notes, l.commute());
     }
@@ -149,7 +150,18 @@ public final class SuitabilityScorer {
             text = costText + " per month is ₹" + INR.format(cost - max) + " (" + Math.round(over * 100)
                     + "%) over your ₹" + INR.format(max) + " budget.";
         }
+        if (p.budgetSplit()) {
+            text += " Rent " + partVsBudget(room.monthlyRent(), p.rentBudget(), "rent")
+                    + "; bills " + partVsBudget(charges, p.billsBudget(), "bills") + ".";
+        }
         return new Component("budget", "Budget", W_BUDGET, score, text);
+    }
+
+    /** e.g. "₹9,500 is within your ₹10,000 rent budget" or "₹800 is ₹300 over your ₹500 bills budget". */
+    static String partVsBudget(int amount, int budget, String what) {
+        return "₹" + INR.format(amount) + (amount <= budget
+                ? " is within your ₹" + INR.format(budget) + " " + what + " budget"
+                : " is ₹" + INR.format(amount - budget) + " over your ₹" + INR.format(budget) + " " + what + " budget");
     }
 
     // ---------------- Commute (25%) ----------------

@@ -9,9 +9,9 @@ import { FreshnessNote, OwnerCheckedBadge, SampleBadge } from "@/components/Trus
 import { FormMessage } from "@/components/form";
 import { ApiError, api, errorMessage } from "@/lib/api";
 import { MAX_COMPARE, useCompareSelection } from "@/lib/compare";
-import { GENDER_POLICY_LABELS, ROOM_TYPE_LABELS, formatDate, formatRupees } from "@/lib/listingLabels";
+import { CHARGE_TYPE_LABELS, GENDER_POLICY_LABELS, ROOM_TYPE_LABELS, formatDate, formatRupees } from "@/lib/listingLabels";
 import type {
-  CommuteOption, ComparedListing, Comparison, FareRuleView, ListingReviews, PublicListingDetail,
+  CommuteOption, ComparedListing, Comparison, FareRuleView, ListingReviews, Preferences, PublicListingDetail,
   RecommendedListing, SuitabilityResult, TravelMode,
 } from "@/lib/types";
 
@@ -42,6 +42,14 @@ function chosenOption(item: ComparedListing, choice: Choice): CommuteOption | nu
 function total(item: ComparedListing, option: CommuteOption | null): number | null {
   if (!option || option.monthlyCost === null) return null;
   return item.monthlyRent + item.compulsoryMonthlyCharges + option.monthlyCost;
+}
+
+/** "₹500 under" / "₹1,000 over" / "exactly on" a budget. */
+function vsBudget(amount: number, budget: number): ReactNode {
+  if (amount === budget) return <span className="text-slate-700">Exactly on budget</span>;
+  return amount < budget
+    ? <span className="text-emerald-800">{formatRupees(budget - amount)} under</span>
+    : <span className="font-medium text-amber-800">{formatRupees(amount - budget)} over</span>;
 }
 
 /** Indexes of the best value in a row, or none when fewer than two are known or they are all equal. */
@@ -78,6 +86,7 @@ export default function CompareView() {
   const [data, setData] = useState<Comparison | null>(null);
   const [extras, setExtras] = useState<Record<number, Extra>>({});
   const [fares, setFares] = useState<FareRuleView[]>([]);
+  const [prefs, setPrefs] = useState<Preferences | null>(null);
   const [error, setError] = useState<{ text: string; code?: string } | null>(null);
 
   useEffect(() => {
@@ -104,6 +113,7 @@ export default function CompareView() {
 
   useEffect(() => {
     api<FareRuleView[]>("/api/v1/fare-rules").then(setFares).catch(() => setFares([]));
+    api<Preferences>("/api/v1/student/preferences").then(setPrefs).catch(() => setPrefs(null));
   }, []);
 
   const points: ChartPoint[] = useMemo(() => {
@@ -231,7 +241,37 @@ export default function CompareView() {
             <Row label="Rent / month" best={best(items.map((i) => i.monthlyRent), "min")} bestLabel="Lowest">
               {items.map((i) => formatRupees(i.monthlyRent))}
             </Row>
-            <Row label="Compulsory monthly charges">{items.map((i) => (i.compulsoryMonthlyCharges ? formatRupees(i.compulsoryMonthlyCharges) : "None listed"))}</Row>
+            {prefs?.rentBudget != null && (
+              <Row label={`Rent vs your ${formatRupees(prefs.rentBudget)} rent budget`}>
+                {items.map((i) => <span key={i.listingId}>{vsBudget(i.monthlyRent, prefs.rentBudget!)}</span>)}
+              </Row>
+            )}
+            <Row label="Bills every tenant pays / month">
+              {items.map((i) => (i.compulsoryMonthlyCharges ? formatRupees(i.compulsoryMonthlyCharges) : "None listed"))}
+            </Row>
+            {prefs?.billsBudget != null && (
+              <Row label={`Bills vs your ${formatRupees(prefs.billsBudget)} bills budget`}>
+                {items.map((i) => <span key={i.listingId}>{vsBudget(i.compulsoryMonthlyCharges, prefs.billsBudget!)}</span>)}
+              </Row>
+            )}
+            <Row label="Monthly bills, item by item">
+              {items.map((i) => {
+                const d = extra(i)?.detail;
+                if (!d) return <Loading key={i.listingId} />;
+                const monthly = d.charges.filter((c) => c.frequency === "MONTHLY");
+                if (monthly.length === 0) return <span key={i.listingId} className="text-slate-500">None listed</span>;
+                return (
+                  <ul key={i.listingId} className="space-y-0.5 text-sm">
+                    {monthly.map((c, n) => (
+                      <li key={n}>
+                        {CHARGE_TYPE_LABELS[c.chargeType]} {formatRupees(c.amount)}
+                        <span className="text-xs text-slate-500"> · {c.mandatory ? "every tenant" : "optional"}</span>
+                      </li>
+                    ))}
+                  </ul>
+                );
+              })}
+            </Row>
             <Row label="Optional monthly extras">{items.map((i) => (i.optionalMonthlyCharges ? formatRupees(i.optionalMonthlyCharges) : "—"))}</Row>
             <Row label="One-time charges">{items.map((i) => (i.oneTimeCharges ? formatRupees(i.oneTimeCharges) : "—"))}</Row>
             <Row label="Security deposit" best={best(items.map((i) => i.securityDeposit), "min")} bestLabel="Lowest">

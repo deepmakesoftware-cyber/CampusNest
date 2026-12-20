@@ -3,8 +3,10 @@ package com.campusnest.student;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
@@ -67,12 +69,31 @@ public class StudentPreferencesController {
         // Fill in the values BEFORE the first save: the database rejects a row with no budget (CHECK constraint).
         StudentPreferences p = preferences.findById(me.getId())
                 .orElseGet(() -> new StudentPreferences(users.getReferenceById(me.getId())));
-        p.update(request.budgetMax(), request.maxCommuteMinutes(), request.commuteMode(), rooms, must, nice);
+        boolean split = request.rentBudget() != null || request.billsBudget() != null;
+        if (split && (request.rentBudget() == null || request.billsBudget() == null)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Please correct the highlighted fields.",
+                    Map.of(request.rentBudget() == null ? "rentBudget" : "billsBudget", "Enter both a rent budget and a bills budget."));
+        }
+        if (!split && request.budgetMax() == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Please correct the highlighted fields.",
+                    Map.of("rentBudget", "Enter your rent budget."));
+        }
+        if (split && request.rentBudget() + request.billsBudget() > 200_000) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Please correct the highlighted fields.",
+                    Map.of("billsBudget", "Rent and bills together cannot be more than ₹2,00,000."));
+        }
+        p.update(split ? 0 : request.budgetMax(), request.rentBudget(), request.billsBudget(), request.maxCommuteMinutes(),
+                request.commuteMode(), rooms, must, nice);
         return PreferencesView.from(preferences.save(p));
     }
 
     public record PreferencesRequest(
-            @NotNull @Min(1000) @Max(200000) Integer budgetMax,
+            /** Single total budget (older clients). Ignored when rentBudget and billsBudget are given. */
+            @Min(1000) @Max(200000) Integer budgetMax,
+            /** Monthly rent budget. Give it together with billsBudget. */
+            @Min(1000) @Max(200000) Integer rentBudget,
+            /** Monthly budget for bills: electricity, food, maintenance, Wi-Fi, water and other charges. */
+            @Min(0) @Max(100000) Integer billsBudget,
             @NotNull @Min(5) @Max(180) Integer maxCommuteMinutes,
             @NotNull TravelMode commuteMode,
             /** Ranked; at most the four room types. Empty = no preference. */
@@ -81,11 +102,13 @@ public class StudentPreferencesController {
             @NotNull @Size(max = 15) List<@NotNull String> niceToHaveAmenities) {
     }
 
-    public record PreferencesView(int budgetMax, int maxCommuteMinutes, TravelMode commuteMode, List<String> roomChoices,
+    public record PreferencesView(int budgetMax, Integer rentBudget, Integer billsBudget, int maxCommuteMinutes,
+            TravelMode commuteMode, List<String> roomChoices,
             List<String> mustHaveAmenities, List<String> niceToHaveAmenities, Instant updatedAt) {
 
         static PreferencesView from(StudentPreferences p) {
-            return new PreferencesView(p.getBudgetMax(), p.getMaxCommuteMinutes(), p.getCommuteMode(), p.getRoomChoices(),
+            return new PreferencesView(p.getBudgetMax(), p.getRentBudget(), p.getBillsBudget(), p.getMaxCommuteMinutes(),
+                    p.getCommuteMode(), p.getRoomChoices(),
                     p.getMustHaveAmenities(), p.getNiceToHaveAmenities(), p.getUpdatedAt());
         }
     }

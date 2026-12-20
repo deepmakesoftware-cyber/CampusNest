@@ -115,7 +115,12 @@ export default function RecommendationList() {
                       {item.locality} · {PROPERTY_TYPE_LABELS[item.propertyType]} · {GENDER_POLICY_LABELS[item.genderPolicy]}
                     </p>
                     <p className="text-sm text-slate-700">
-                      {r.bestRoomType && ROOM_TYPE_LABELS[r.bestRoomType]} · {r.monthlyCost !== null && formatRupees(r.monthlyCost)}/month
+                      {r.bestRoomType && ROOM_TYPE_LABELS[r.bestRoomType]} ·{" "}
+                      {r.monthlyRent !== null && r.monthlyBills !== null && r.monthlyBills > 0
+                        ? `${formatRupees(r.monthlyRent)} rent + ${formatRupees(r.monthlyBills)} bills = ${formatRupees(r.monthlyCost ?? 0)}/month`
+                        : r.monthlyRent !== null
+                          ? `${formatRupees(r.monthlyRent)}/month rent, no bills listed`
+                          : r.monthlyCost !== null && `${formatRupees(r.monthlyCost)}/month`}
                       {r.commute && ` · about ${r.commute.minutes} min to ${data.collegeShortName}${r.commute.approximate ? " (estimate)" : ""}`}
                     </p>
                   </div>

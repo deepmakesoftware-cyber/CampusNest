@@ -221,7 +221,10 @@ export type PublicListingDetail = ListingContent & {
 export type TravelMode = "ANY" | "WALK" | "AUTO_RICKSHAW" | "BUS" | "LOCAL_TRAIN";
 
 export type Preferences = {
+  /** Total monthly budget; the sum of rentBudget and billsBudget when those are set. */
   budgetMax: number;
+  rentBudget: number | null;
+  billsBudget: number | null;
   maxCommuteMinutes: number;
   commuteMode: TravelMode;
   roomChoices: RoomType[];
@@ -240,6 +243,9 @@ export type SuitabilityResult = {
   bestRoomId: number | null;
   bestRoomType: RoomType | null;
   monthlyCost: number | null;
+  /** The two parts of monthlyCost: rent, and compulsory monthly bills. */
+  monthlyRent: number | null;
+  monthlyBills: number | null;
   totalScore: number | null;
   band: string | null;
   components: ScoreComponent[];

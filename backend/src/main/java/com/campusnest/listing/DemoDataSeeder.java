@@ -295,7 +295,7 @@ public class DemoDataSeeder implements ApplicationRunner {
                 .ifPresent(p -> p.update(p.getCollege(), p.getCourse(), p.getYearOfStudy(), Gender.FEMALE));
         if (!studentPreferences.existsById(student.getId())) {
             StudentPreferences prefs = new StudentPreferences(student);
-            prefs.update(11_000, 40, TravelMode.ANY, List.of("DOUBLE", "SINGLE"), List.of("WIFI", "MEALS"),
+            prefs.update(0, 10_000, 1_000, 40, TravelMode.ANY, List.of("DOUBLE", "SINGLE"), List.of("WIFI", "MEALS"),
                     List.of("HOT_WATER", "LAUNDRY"));
             studentPreferences.save(prefs);
         }
