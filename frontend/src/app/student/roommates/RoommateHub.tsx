@@ -70,7 +70,12 @@ export default function RoommateHub() {
           <h1 className="text-2xl font-semibold text-slate-900">Roommates</h1>
           <p className="mt-1 text-slate-600">Students whose stated habits fit yours, ranked by compatibility.</p>
         </div>
-        <Link href="/student/roommates/profile" className="text-sm text-teal-700 underline underline-offset-4">Edit my roommate profile</Link>
+        <div className="flex flex-wrap items-center gap-4 text-sm">
+          <Link href="/student/roommates/households" className="rounded-md border border-teal-700 px-3 py-1.5 font-medium text-teal-800 hover:bg-teal-50">
+            Households: match with a group
+          </Link>
+          <Link href="/student/roommates/profile" className="text-teal-700 underline underline-offset-4">Edit my roommate profile</Link>
+        </div>
       </div>
 
       <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">

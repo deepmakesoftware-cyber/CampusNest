@@ -315,3 +315,33 @@ so one failure does not stop the rest.
 **Safety prompts.** If the reason is "not as described" or "unsafe", the page shows what to keep (photos, receipts,
 chats), the emergency number 112, and a Report button for the listing if it is still listed.
 
+## Group matching: households (B17, added 2026-12-20)
+
+A **household** is a group of students who live, or will live, together (up to 6). It can advertise 0–5 open spots.
+
+**Group score.** For a student looking at a household:
+1. Score the student against every member with the normal pair score (section 2), using both people's profiles.
+2. The household is ruled out if the student has a dealbreaker with any one member (section 2.1), or if the rent per
+   person is above the student's maximum budget.
+3. Otherwise: group % = round(0.7 × average pair % + 0.3 × weakest pair %). The weakest member is named on screen.
+
+Why not a plain average: everyone shares the kitchen and bathroom, so one poor fit matters more than an average shows.
+Example (the sample data): Asha fits Meera 87% and Priya 45%. Average 66%, weakest 45%,
+so 0.7 × 66 + 0.3 × 45 = 59.7, which rounds to **60%**. A plain average would have said 66%.
+
+**Notes (not scored).** A student who asked for one roommate sees how many people they would be sharing with.
+
+**Joining.**
+- *Invite*: a member can invite only their own accepted roommate connections; the invitee accepts or declines.
+- *Ask to join*: allowed only for a household with an open spot that the student is compatible with. At most 5 a day,
+  and no repeat request for 30 days after a household says no.
+- **Every current member must approve**; one "no" declines. When the last yes comes in, the student joins, the
+  household loses an open spot, and the student's other pending invitations and requests close. If the household has
+  no open spot left, the remaining requests close too.
+- Leaving is always allowed. If someone leaves, a request that everyone remaining has approved goes through. The last
+  member leaving deletes the household.
+
+**Privacy.** Outsiders see the household's name, area, rent, open spots and each member's preview (first name and
+initial, course, stated habits), never full names or contact details. Members see each other's full names and
+contacts. A block between the student and any member hides the household both ways and stops requests.
+

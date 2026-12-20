@@ -43,6 +43,7 @@ import com.campusnest.owner.OwnerProfileRepository;
 import com.campusnest.owner.OwnerType;
 import com.campusnest.commute.TravelMode;
 import com.campusnest.roommate.RoommateProfile;
+import com.campusnest.roommate.HouseholdService;
 import com.campusnest.roommate.RoommateProfileRepository;
 import com.campusnest.roommate.RoommateTypes.FoodPreference;
 import com.campusnest.roommate.RoommateTypes.SharingSize;
@@ -88,6 +89,7 @@ public class DemoDataSeeder implements ApplicationRunner {
     private final ListingLifecycleService lifecycle;
     private final ImageStorage imageStorage;
     private final PasswordEncoder passwordEncoder;
+    private final HouseholdService householdService;
 
     public DemoDataSeeder(@Value("${campusnest.demo-data.enabled:false}") boolean enabled,
             @Value("${campusnest.demo-data.password:}") String demoPassword,
@@ -95,7 +97,8 @@ public class DemoDataSeeder implements ApplicationRunner {
             UserAccountRepository users, OwnerProfileRepository ownerProfiles,
             StudentProfileRepository studentProfiles, StudentPreferencesRepository studentPreferences,
             RoommateProfileRepository roommateProfiles, CollegeRepository colleges, ListingRepository listings, AmenityRepository amenities,
-            ListingLifecycleService lifecycle, ImageStorage imageStorage, PasswordEncoder passwordEncoder) {
+            ListingLifecycleService lifecycle, ImageStorage imageStorage, PasswordEncoder passwordEncoder,
+            HouseholdService householdService) {
         this.enabled = enabled;
         this.demoPassword = demoPassword;
         this.adminEmail = UserAccount.normalizeEmail(adminEmail);
@@ -110,6 +113,7 @@ public class DemoDataSeeder implements ApplicationRunner {
         this.lifecycle = lifecycle;
         this.imageStorage = imageStorage;
         this.passwordEncoder = passwordEncoder;
+        this.householdService = householdService;
     }
 
     // ---- the sample data (invented) ----
@@ -234,6 +238,7 @@ public class DemoDataSeeder implements ApplicationRunner {
         }
         ensureDemoStudent(); // idempotent: also fills in data added in later phases (e.g. preferences)
         ensureDemoRoommates();
+        ensureSampleHousehold();
         if (listings.existsBySampleDataTrue()) {
             log.info("Sample listings already exist: demo listings not re-created.");
             topUpGapStaySamples();
@@ -391,6 +396,19 @@ public class DemoDataSeeder implements ApplicationRunner {
                         d.clean(), d.guests(), d.food(), d.sharing(), d.sameGender(), d.about());
                 roommateProfiles.save(p);
             }
+        }
+    }
+
+    /**
+     * B17: two sample students already sharing near Matunga, with one open spot. The demo student sees how well
+     * she fits both (Meera closely, Priya less so), so the weakest-pair rule is visible.
+     */
+    private void ensureSampleHousehold() {
+        List<UserAccount> members = java.util.stream.Stream.of("student.meera@example.com", "student.priya@example.com")
+                .map(users::findByEmail).flatMap(java.util.Optional::stream).toList();
+        if (members.size() == 2) {
+            householdService.ensureSampleHousehold("Matunga 2BHK (sample)", "Matunga", 9_500, 1,
+                    "Sample household: two students sharing a 2BHK near Matunga station, looking for a third.", members);
         }
     }
 

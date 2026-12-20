@@ -417,6 +417,74 @@ export type ConnectionView = {
   connectedAt: string;
 };
 
+// ---------------- Households / group matching (B17) ----------------
+
+export type GroupFit = {
+  compatible: boolean;
+  percent: number | null;
+  averagePercent: number | null;
+  weakestPercent: number | null;
+  weakestMember: string | null;
+  dealbreakers: string[];
+  /** Not scored, but worth knowing (e.g. you asked for one roommate; this would be three people). */
+  notes: string[];
+  members: { person: PersonPreview; result: Compatibility }[];
+};
+export type HouseholdRequestStatus = "PENDING" | "ACCEPTED" | "DECLINED" | "WITHDRAWN" | "CANCELLED";
+export type HouseholdSummary = {
+  id: number;
+  name: string;
+  locality: string | null;
+  rentPerPerson: number | null;
+  openSpots: number;
+  about: string | null;
+  memberCount: number;
+};
+export type HouseholdMember = {
+  userId: number;
+  displayName: string;
+  email: string;
+  phone: string | null;
+  college: string | null;
+  course: string | null;
+  yearOfStudy: number | null;
+  joinedAt: string;
+  me: boolean;
+};
+export type HouseholdJoinRequest = {
+  id: number;
+  applicant: PersonPreview;
+  message: string | null;
+  createdAt: string;
+  fit: GroupFit;
+  votes: { memberId: number; memberName: string; approve: boolean | null }[];
+  myVote: boolean | null;
+};
+export type HouseholdView = {
+  id: number;
+  name: string;
+  locality: string | null;
+  rentPerPerson: number | null;
+  openSpots: number;
+  about: string | null;
+  members: HouseholdMember[];
+  joinRequests: HouseholdJoinRequest[];
+  invites: { id: number; inviteeName: string; invitedByName: string | null; createdAt: string }[];
+  invitable: { userId: number; displayName: string }[];
+  updatedAt: string;
+};
+export type HouseholdMatch = { household: HouseholdSummary; fit: GroupFit; myRequestStatus: HouseholdRequestStatus | null; myRequestId: number | null };
+export type HouseholdInvite = { id: number; household: HouseholdSummary; invitedByName: string | null; message: string | null; createdAt: string; fit: GroupFit | null };
+export type MyHouseholdRequest = {
+  id: number;
+  household: HouseholdSummary;
+  status: HouseholdRequestStatus;
+  approvals: number;
+  membersNeeded: number;
+  createdAt: string;
+  decidedAt: string | null;
+};
+
 // ---------------- Trust: reviews, reports, verification (Phase 8) ----------------
 
 export type ReviewView = { id: number; reviewerName: string; rating: number; comment: string | null; createdAt: string; stayVerified: boolean };
