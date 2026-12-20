@@ -75,6 +75,40 @@ public class RoommateProfile {
     @Column(nullable = false)
     private int guests;
 
+    @Column(name = "pets_allowed")
+    private Boolean petsAllowed;
+
+    @Column(nullable = false)
+    private boolean interim;
+
+    private Integer temperature;
+
+    @Column(name = "noise_tolerance")
+    private Integer noiseTolerance;
+
+    @Column(name = "bill_habit")
+    private Integer billHabit;
+
+    public boolean isInterim() { return interim; }
+    public Integer getTemperature() { return temperature; }
+    public Integer getNoiseTolerance() { return noiseTolerance; }
+    public Integer getBillHabit() { return billHabit; }
+
+    void updateHousehold(boolean interim, Integer temperature, Integer noiseTolerance, Integer billHabit) {
+        this.interim = interim;
+        this.temperature = temperature;
+        this.noiseTolerance = noiseTolerance;
+        this.billHabit = billHabit;
+    }
+
+    public Boolean getPetsAllowed() {
+        return petsAllowed;
+    }
+
+    void setPetsAllowed(Boolean petsAllowed) {
+        this.petsAllowed = petsAllowed;
+    }
+
     @Enumerated(EnumType.STRING)
     @Column(name = "food_preference", length = 20)
     private FoodPreference foodPreference;

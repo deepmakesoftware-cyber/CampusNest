@@ -3,7 +3,7 @@ import RoleGate from "@/components/RoleGate";
 import AdminUsers from "./AdminUsers";
 
 export const metadata: Metadata = {
-  title: "Users · CampusNest admin",
+  title: "Users · Admin",
 };
 
 export default function AdminPage() {

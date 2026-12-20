@@ -211,4 +211,105 @@ class RoommateApiTest extends ApiTestSupport {
         MockHttpSession owner = registerAndLogin(Role.OWNER);
         mockMvc.perform(get(BASE + "/matches").session(owner)).andExpect(status().isForbidden());
     }
+
+    private ResultActions action(Student student, String path, Object json) throws Exception {
+        return mockMvc.perform(post(BASE + path).session(student.session()).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(new tools.jackson.databind.ObjectMapper().writeValueAsString(json)));
+    }
+
+    private ResultActions read(Student student, String path) throws Exception {
+        return mockMvc.perform(get(BASE + path).session(student.session()));
+    }
+
+    @Test
+    void householdConsentAndSignatureSnapshot() throws Exception {
+        var a = student("Asha Rao", "FEMALE");
+        var b = student("Meera Shah", "FEMALE");
+        var c = student("Priya Das", "FEMALE");
+        var d = student("Sana Shah", "FEMALE");
+        var outsider = student("Uma Shah", "FEMALE");
+        var preferences = profile();
+        for (var student : List.of(a, b, c, d)) {
+            mockMvc.perform(put("/api/v1/student/preferences").with(csrf()).session(student.session())
+                    .contentType(MediaType.APPLICATION_JSON).content("""
+                    {"budgetMax":11000,"monthlyBills":900,"maxCommuteMinutes":40,"commuteMode":"ANY",
+                     "roomChoices":[],"mustHaveAmenities":[],"niceToHaveAmenities":[]}
+                    """)).andExpect(status().isOk());
+        }
+        preferences.put("sharingSize", "TWO_OR_MORE");
+        for (var student : List.of(a,b,c,d,outsider)) saveProfile(student, preferences).andExpect(status().isOk());
+        action(a, "/requests", Map.of("toUserId", b.id(), "message", "IDIOT")).andExpect(status().isBadRequest());
+        for (var friend : List.of(b,c)) {
+            String sent = sendRequest(a, friend).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+            int pair = JsonPath.read(sent, "$.id");
+            read(a, "/agreements/pair/" + pair).andExpect(status().isNotFound());
+            action(friend, "/requests/" + pair + "/accept", Map.of()).andExpect(status().isOk());
+            read(a, "/agreements/pair/" + pair).andExpect(jsonPath("$.signers.length()").value(2));
+            read(outsider, "/agreements/pair/" + pair).andExpect(status().isNotFound());
+        }
+        action(a, "/groups", Map.of("name","Test", "members",List.of(d.id()))).andExpect(status().isBadRequest());
+        String id = action(a, "/groups", Map.of("name","Dadar", "members",List.of(b.id(), c.id())))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String group = "/groups/" + id;
+        String agreement = "/agreements/group/" + id;
+        action(d, group + "/apply", Map.of()).andExpect(status().isNotFound());
+        for (var member : List.of(b,c)) action(member, group + "/confirm", Map.of()).andExpect(status().isOk());
+        read(d, "/groups").andExpect(jsonPath("$[0].score").value(100));
+        action(d, group + "/apply", Map.of()).andExpect(status().isOk());
+        action(d, group + "/apply", Map.of()).andExpect(status().isConflict());
+        String groups = read(a, "/groups").andReturn().getResponse().getContentAsString();
+        int application = JsonPath.read(groups, "$[0].applications[0].id");
+        String accept = group + "/accept?application=" + application;
+        action(d, accept, Map.of()).andExpect(status().isNotFound());
+        for (var member : List.of(a,b,b)) action(member, accept, Map.of()).andExpect(status().isOk());
+        read(d, agreement).andExpect(status().isNotFound());
+        action(c, accept, Map.of()).andExpect(status().isOk());
+        read(outsider, agreement).andExpect(status().isNotFound());
+        String draft = read(d, agreement).andExpect(jsonPath("$.signers.length()").value(4))
+                .andReturn().getResponse().getContentAsString();
+        String clauses = JsonPath.read(draft, "$.clauses");
+        assertThat(clauses).contains("900 per person", "1/4", "Quiet hours", "Smoking", "Guests", "Pets", "Cleaning");
+        action(a, agreement, Map.of("signature","Meera Shah","clauses",clauses)).andExpect(status().isBadRequest());
+        action(a, agreement, Map.of("signature","Asha Rao","clauses","changed")).andExpect(status().isConflict());
+        var revisedPreferences = new LinkedHashMap<>(preferences);
+        revisedPreferences.put("sleepSchedule", "LATE");
+        revisedPreferences.put("guests", 5);
+        revisedPreferences.put("noiseTolerance", 5);
+        revisedPreferences.put("interim", true);
+        revisedPreferences.put("temperature", 21);
+        revisedPreferences.put("billHabit", 1);
+        saveProfile(b, revisedPreferences).andExpect(jsonPath("$.interim").value(true));
+        preferences.put("temperature", 27);
+        preferences.put("billHabit", 3);
+        saveProfile(c, preferences).andExpect(status().isOk());
+        String current = read(a, agreement).andExpect(jsonPath("$.conflicts.length()").value(7))
+                .andExpect(jsonPath("$.conflicts[0].severity").value("HIGH"))
+                .andExpect(jsonPath("$.conflicts[1].severity").value("LOW"))
+                .andExpect(jsonPath("$.conflicts[4].severity").value("HIGH"))
+                .andExpect(jsonPath("$.conflicts[6].severity").value("HIGH"))
+                .andReturn().getResponse().getContentAsString();
+        String original = JsonPath.read(current, "$.clauses");
+        var rule = Map.of("key", "ac", "include", true, "clauses", original);
+        action(outsider, agreement + "/rules", rule).andExpect(status().isNotFound());
+        action(a, agreement + "/rules", Map.of("key","fake","include",true,"clauses",original)).andExpect(status().isBadRequest());
+        action(a, agreement + "/rules", rule).andExpect(status().isOk());
+        String changed = read(c, agreement).andExpect(jsonPath("$.rules[0]").value("ac"))
+                .andReturn().getResponse().getContentAsString();
+        clauses = JsonPath.read(changed, "$.clauses");
+        assertThat(clauses).contains("25°C");
+        action(b, agreement, Map.of("signature","Meera Shah","clauses",original)).andExpect(status().isConflict());
+        var first = Map.of("signature","Asha Rao","clauses",clauses);
+        action(a, agreement, first).andExpect(jsonPath("$.locked").value(false));
+        action(a, agreement, first).andExpect(status().isConflict());
+        action(c, agreement + "/rules", Map.of("key","ac","include",false,"clauses",clauses)).andExpect(status().isConflict());
+        preferences.put("petsAllowed", false);
+        saveProfile(c, preferences).andExpect(status().isOk());
+        read(d, agreement).andExpect(jsonPath("$.clauses").value(clauses));
+        action(b, agreement, Map.of("signature","Meera Shah","clauses",clauses)).andExpect(status().isOk());
+        action(c, agreement, Map.of("signature","Priya Das","clauses",clauses)).andExpect(status().isOk());
+        action(d, agreement, Map.of("signature","Sana Shah","clauses",clauses))
+                .andExpect(jsonPath("$.locked").value(true)).andExpect(jsonPath("$.signers[3].signedAt").exists());
+        action(d, "/blocks/" + a.id(), Map.of()).andExpect(status().isNoContent());
+        read(a, agreement).andExpect(status().isNotFound());
+    }
 }

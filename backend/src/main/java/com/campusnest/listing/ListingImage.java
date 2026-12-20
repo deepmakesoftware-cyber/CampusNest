@@ -72,6 +72,10 @@ public class ListingImage {
         return contentType;
     }
 
+    Instant getUploadedAt() {
+        return uploadedAt;
+    }
+
     public int getWidth() {
         return width;
     }

@@ -123,9 +123,9 @@ public class AdminListingService {
 
     private AdminListingSummary toSummary(Listing l) {
         var min = l.minimumRent();
-        return new AdminListingSummary(l.getId(), l.getTitle(), l.getLocality(), l.getStatus(),
+        return new AdminListingSummary(l.getId(), l.getTitle(), l.getAmenityExceptions(), l.getLocality(), l.getStatus(),
                 l.getOwner().getDisplayName(), ownerVerification(l.getOwner()),
-                min.isPresent() ? min.getAsInt() : null, l.getSubmittedAt(), l.getUpdatedAt());
+                min.isPresent() ? min.getAsInt() : null, l.getSubmittedAt(), l.getUpdatedAt(), ListingViewMapper.coverUrl(l));
     }
 
     private AdminListingDetail toDetail(Listing l) {

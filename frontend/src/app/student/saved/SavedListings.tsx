@@ -1,5 +1,7 @@
 "use client";
 
+import { ListingPhoto } from "@/components/ListingMedia";
+import { ExceptionBadges } from "@/components/AmenityExceptions";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FormMessage } from "@/components/form";
@@ -40,13 +42,15 @@ export default function SavedListings() {
       {items && items.length > 0 && (
         <ul className="mt-6 divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
           {items.map((s) => (
-            <li key={s.listingId} className="flex items-center justify-between gap-3 px-4 py-3">
-              <div>
+            <li key={s.listingId} className="flex flex-wrap items-center gap-3 p-4">
+              <ListingPhoto src={s.coverImageUrl} className="row-photo" />
+              <div className="min-w-32 flex-1">
                 {s.available ? (
                   <Link href={`/listings/${s.listingId}`} className="font-medium text-slate-900 hover:underline">{s.title}</Link>
                 ) : (
                   <span className="font-medium text-slate-500">{s.title}</span>
                 )}
+                <ExceptionBadges value={s.amenityExceptions} />
                 <div className="text-sm text-slate-600">
                   {s.locality} · saved {formatDate(s.savedAt)}
                   {!s.available && <span className="ml-1 text-red-700">· no longer listed</span>}

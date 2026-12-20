@@ -61,6 +61,8 @@ public final class PublicListingDtos {
     public record ListingCard(
             Long id,
             String title,
+            String amenityExceptions,
+            Integer minimumStayDays,
             String locality,
             PropertyType propertyType,
             GenderPolicy genderPolicy,
@@ -86,6 +88,8 @@ public final class PublicListingDtos {
     public record PublicListingDetail(
             Long id,
             String title,
+            String amenityExceptions,
+            Integer minimumStayDays,
             String description,
             PropertyType propertyType,
             GenderPolicy genderPolicy,

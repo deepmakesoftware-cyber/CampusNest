@@ -1,7 +1,17 @@
 import type { NextConfig } from "next";
 
-// Where the Spring Boot API runs. Set BACKEND_URL in frontend/.env.local to change it.
-const backendUrl = process.env.BACKEND_URL ?? "http://localhost:8080";
+// Resolve once at build time. Only local development may use the loopback default.
+const hosted = process.env.VERCEL === "1";
+const configured = process.env.BACKEND_URL?.trim();
+if (hosted && !configured) throw new Error("Set BACKEND_URL to your deployed API origin in Vercel.");
+
+const backend = new URL(configured || "http://localhost:8080");
+if (!["http:", "https:"].includes(backend.protocol) || backend.username || backend.password ||
+    backend.pathname !== "/" || backend.search || backend.hash ||
+    (hosted && (backend.protocol !== "https:" || ["localhost", "127.0.0.1", "[::1]"].includes(backend.hostname)))) {
+  throw new Error("BACKEND_URL must be an API origin without credentials or paths. Use HTTPS on Vercel.");
+}
+const backendUrl = backend.origin;
 
 const nextConfig: NextConfig = {
   /* config options here */

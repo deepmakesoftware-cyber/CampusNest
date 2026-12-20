@@ -8,18 +8,22 @@ export default function HomeActions() {
 
   if (state.status === "authenticated") {
     return (
-      <Link href={ROLE_HOME[state.user.role]} className="rounded-md bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-800">
-        Go to your dashboard
+      <Link href={ROLE_HOME[state.user.role]} className="welcome-primary">
+        Open dashboard
       </Link>
     );
   }
   return (
-    <div className="flex flex-wrap gap-3">
-      <Link href="/listings" className="rounded-md bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-800">
-        Browse accommodation
+    <div className="welcome-actions">
+      <Link href="/listings" className="welcome-primary">
+        Find a room
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 12h16m-6-6 6 6-6 6" />
+        </svg>
       </Link>
-      <Link href="/register" className="rounded-md border border-slate-300 bg-white px-4 py-2 font-medium text-slate-800 hover:bg-slate-50">
-        Create a free account
+      <Link href="/register" className="welcome-secondary">
+        Create account
       </Link>
     </div>
   );

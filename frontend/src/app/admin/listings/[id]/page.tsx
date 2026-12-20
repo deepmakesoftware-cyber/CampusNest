@@ -4,7 +4,7 @@ import RoleGate from "@/components/RoleGate";
 import AdminListingReview from "./AdminListingReview";
 
 export const metadata: Metadata = {
-  title: "Review listing · CampusNest admin",
+  title: "Review listing · Admin",
 };
 
 export default function AdminListingReviewPage() {

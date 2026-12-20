@@ -3,7 +3,7 @@ import RoleGate from "@/components/RoleGate";
 import OwnerHome from "./OwnerHome";
 
 export const metadata: Metadata = {
-  title: "Provider dashboard · CampusNest",
+  title: "Provider dashboard",
 };
 
 export default function OwnerPage() {

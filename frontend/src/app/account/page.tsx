@@ -3,7 +3,7 @@ import RoleGate from "@/components/RoleGate";
 import AccountForms from "./AccountForms";
 
 export const metadata: Metadata = {
-  title: "Account · CampusNest",
+  title: "Account",
 };
 
 export default function AccountPage() {

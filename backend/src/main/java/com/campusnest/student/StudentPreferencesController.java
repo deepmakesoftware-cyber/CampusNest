@@ -67,12 +67,17 @@ public class StudentPreferencesController {
         // Fill in the values BEFORE the first save: the database rejects a row with no budget (CHECK constraint).
         StudentPreferences p = preferences.findById(me.getId())
                 .orElseGet(() -> new StudentPreferences(users.getReferenceById(me.getId())));
+        if (request.monthlyBills() != null && request.monthlyBills() >= request.budgetMax()) {
+            throw ApiException.badRequest("INVALID_BUDGET", "Base rent must be greater than zero.");
+        }
+        p.setMonthlyBills(request.monthlyBills());
         p.update(request.budgetMax(), request.maxCommuteMinutes(), request.commuteMode(), rooms, must, nice);
         return PreferencesView.from(preferences.save(p));
     }
 
     public record PreferencesRequest(
             @NotNull @Min(1000) @Max(200000) Integer budgetMax,
+            @Min(0) @Max(199999) Integer monthlyBills,
             @NotNull @Min(5) @Max(180) Integer maxCommuteMinutes,
             @NotNull TravelMode commuteMode,
             /** Ranked; at most the four room types. Empty = no preference. */
@@ -81,11 +86,11 @@ public class StudentPreferencesController {
             @NotNull @Size(max = 15) List<@NotNull String> niceToHaveAmenities) {
     }
 
-    public record PreferencesView(int budgetMax, int maxCommuteMinutes, TravelMode commuteMode, List<String> roomChoices,
+    public record PreferencesView(int budgetMax, Integer monthlyBills, int maxCommuteMinutes, TravelMode commuteMode, List<String> roomChoices,
             List<String> mustHaveAmenities, List<String> niceToHaveAmenities, Instant updatedAt) {
 
         static PreferencesView from(StudentPreferences p) {
-            return new PreferencesView(p.getBudgetMax(), p.getMaxCommuteMinutes(), p.getCommuteMode(), p.getRoomChoices(),
+            return new PreferencesView(p.getBudgetMax(), p.getMonthlyBills(), p.getMaxCommuteMinutes(), p.getCommuteMode(), p.getRoomChoices(),
                     p.getMustHaveAmenities(), p.getNiceToHaveAmenities(), p.getUpdatedAt());
         }
     }

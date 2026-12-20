@@ -52,15 +52,21 @@ class FullJourneyTest extends ListingTestSupport {
         // 1. A student registers and enters preferences.
         MockHttpSession student = studentWithProfile("Neha Verma", "FEMALE");
         mockMvc.perform(put("/api/v1/student/preferences").with(csrf()).session(student).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"budgetMax\":11000,\"maxCommuteMinutes\":40,\"commuteMode\":\"ANY\",\"roomChoices\":[\"DOUBLE\"],"
+                .content("{\"budgetMax\":11000,\"monthlyBills\":1000,\"maxCommuteMinutes\":40,\"commuteMode\":\"ANY\",\"roomChoices\":[\"DOUBLE\"],"
                         + "\"mustHaveAmenities\":[\"WIFI\"],\"niceToHaveAmenities\":[\"AC\"]}"))
                 .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/v1/student/preferences").session(student))
+                .andExpect(jsonPath("$.budgetMax").value(11000))
+                .andExpect(jsonPath("$.monthlyBills").value(1000));
 
         // 7. The owner listing workflow, and 8. the administrator verification workflow.
         MockHttpSession owner = registerAndLogin(Role.OWNER);
         String token = token();
         long listing = createDraft(owner);
         Map<String, Object> body = completeListing();
+        body.put("minimumStayDays", 15);
+        body.put("amenityExceptions", "No elevator, No parking");
         body.put("title", "Journey PG " + token);
         putListing(owner, listing, body).andExpect(status().isOk());
         uploadImage(owner, listing, pngBytes(), "room.png").andExpect(status().isCreated());
@@ -90,7 +96,26 @@ class FullJourneyTest extends ListingTestSupport {
         // 2. Multiple accommodation options are displayed; 3. scores are calculated; 4. recommendations are ranked.
         mockMvc.perform(get("/api/v1/listings").param("q", token).param("collegeId", "1"))
                 .andExpect(jsonPath("$.items", hasSize(1)))
+                .andExpect(jsonPath("$.items[0].amenityExceptions").value("No elevator, No parking"))
                 .andExpect(jsonPath("$.items[0].ownerVerification").value("VERIFIED"));
+        mockMvc.perform(get("/api/v1/listings/" + listing))
+                .andExpect(jsonPath("$.amenityExceptions").value("No elevator, No parking"));
+        String recovery = "/api/v1/student/recovery";
+        mockMvc.perform(get(recovery).session(student)).andExpect(status().isNoContent());
+        mockMvc.perform(put(recovery).session(student).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"deadline":"2030-01-21","stayDays":14,"stage":"SEARCHING"}
+                        """)).andExpect(status().isBadRequest());
+        mockMvc.perform(put(recovery).session(student).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"deadline":"2030-01-21","stayDays":15,"stage":"CONTACTED"}
+                        """)).andExpect(status().isOk());
+        mockMvc.perform(get(recovery).session(student)).andExpect(jsonPath("$.deadline").value("2030-01-21"))
+                .andExpect(jsonPath("$.stage").value("CONTACTED"));
+        mockMvc.perform(get(recovery).session(owner)).andExpect(status().isForbidden());
+        mockMvc.perform(get(recovery + "/stays").session(student))
+                .andExpect(jsonPath("$[?(@.id == " + listing + ")].minimumStayDays").value(15));
+
         String recs = mockMvc.perform(get("/api/v1/student/recommendations").session(student))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         List<Integer> scores = JsonPath.read(recs, "$.items[*].result.totalScore");
@@ -119,6 +144,7 @@ class FullJourneyTest extends ListingTestSupport {
         MockHttpSession roommate = studentWithProfile("Sana Shaikh", "FEMALE");
         roommateProfile(student);
         roommateProfile(roommate);
+        mockMvc.perform(get(recovery).session(roommate)).andExpect(status().isNoContent());
         String matches = mockMvc.perform(get("/api/v1/student/roommates/matches").session(student))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         List<Map<String, Object>> sana = JsonPath.read(matches, "$[?(@.person.shortName == 'Sana S.')]");

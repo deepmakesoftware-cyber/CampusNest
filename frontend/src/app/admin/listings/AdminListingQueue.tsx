@@ -1,5 +1,7 @@
 "use client";
 
+import { ListingPhoto } from "@/components/ListingMedia";
+import { ExceptionBadges } from "@/components/AmenityExceptions";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import AdminOverview from "@/components/AdminOverview";
@@ -73,9 +75,11 @@ export default function AdminListingQueue() {
         <ul className="mt-4 divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
           {data.items.map((l) => (
             <li key={l.id}>
-              <Link href={`/admin/listings/${l.id}`} className="flex flex-col gap-1 px-4 py-3 hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between">
-                <div>
+              <Link href={`/admin/listings/${l.id}`} className="flex flex-wrap items-center gap-4 p-4 hover:bg-slate-50">
+                <ListingPhoto src={l.coverImageUrl} className="row-photo" />
+                <div className="min-w-36 flex-1">
                   <div className="font-medium text-slate-900">{l.title}</div>
+                  <ExceptionBadges value={l.amenityExceptions} />
                   <div className="mt-0.5 text-sm text-slate-600">
                     {l.locality ?? "No locality"} · by {l.ownerName} ({VERIFICATION_SHORT[l.ownerVerification]})
                     {l.minimumRent !== null && ` · from ${formatRupees(l.minimumRent)}`}

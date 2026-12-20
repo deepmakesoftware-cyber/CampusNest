@@ -1,5 +1,7 @@
 "use client";
 
+import { ExceptionBadges } from "@/components/AmenityExceptions";
+import { ListingGallery } from "./ListingMedia";
 import LocationMap from "@/components/LocationMap";
 import {
   CHARGE_FREQUENCY_LABELS,
@@ -17,30 +19,25 @@ import type { ListingContent, StatusChangeView } from "@/lib/types";
 // Read-only presentation of a listing, shared by the owner, admin review and public listing pages.
 
 export default function ListingDetailsView({ listing, hideTitle = false }: { listing: ListingContent; hideTitle?: boolean }) {
+  const bills = listing.charges.reduce((sum, c) =>
+    c.mandatory && c.frequency === "MONTHLY" ? sum + c.amount : sum, 0);
   return (
     <div className="space-y-6">
+      <ListingGallery images={listing.images} title={listing.title} />
       <section>
         {!hideTitle && <h2 className="text-xl font-semibold text-slate-900">{listing.title}</h2>}
+        <ExceptionBadges value={listing.amenityExceptions} />
         <p className="mt-1 text-sm text-slate-600">
           {PROPERTY_TYPE_LABELS[listing.propertyType]} · {GENDER_POLICY_LABELS[listing.genderPolicy]}
-          {listing.sampleData && <span className="ml-2 rounded bg-purple-50 px-1.5 py-0.5 text-xs text-purple-800">Sample listing</span>}
+          {!hideTitle && listing.sampleData && <span className="ml-2 rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-700">Sample listing</span>}
         </p>
+        {listing.minimumStayDays != null && (
+          <p className="mt-2 text-sm font-medium text-teal-800">{listing.minimumStayDays
+            ? "Temporary stays from " + listing.minimumStayDays + " days · Confirm dates and rates with the owner."
+            : "Temporary stays unavailable"}</p>
+        )}
         {listing.description && <p className="mt-3 whitespace-pre-line text-slate-700">{listing.description}</p>}
       </section>
-
-      {listing.images.length > 0 && (
-        <section>
-          <h3 className="font-semibold text-slate-900">Photos</h3>
-          <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {listing.images.map((img) => (
-              // Plain <img>: photos may be private (owner/admin only), so they must be loaded with the
-              // user's own session cookie rather than through Next.js's server-side image optimizer.
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={img.id} src={img.url} alt={`Photo of ${listing.title}`} className="aspect-[4/3] w-full rounded-md border border-slate-200 object-cover" />
-            ))}
-          </div>
-        </section>
-      )}
 
       <section>
         <h3 className="font-semibold text-slate-900">Location</h3>
@@ -56,31 +53,25 @@ export default function ListingDetailsView({ listing, hideTitle = false }: { lis
 
       <section>
         <h3 className="font-semibold text-slate-900">Rooms and rent</h3>
+        <p className="mt-1 text-sm text-slate-600">Rates are per person. They include the monthly charges listed as compulsory. Other bills may be extra.</p>
         {listing.rooms.length === 0 ? (
           <p className="mt-1 text-slate-600">No rooms added.</p>
         ) : (
-          <div className="mt-2 overflow-x-auto">
-            <table className="min-w-full text-left text-sm">
-              <thead className="text-slate-600">
-                <tr>
-                  <th scope="col" className="py-1 pr-4 font-medium">Room</th>
-                  <th scope="col" className="py-1 pr-4 font-medium">Rent / month</th>
-                  <th scope="col" className="py-1 pr-4 font-medium">Deposit</th>
-                  <th scope="col" className="py-1 pr-4 font-medium">Free beds</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {listing.rooms.map((r) => (
-                  <tr key={r.id}>
-                    <td className="py-2 pr-4">{ROOM_TYPE_LABELS[r.roomType]} ({r.sharingCapacity} per room)</td>
-                    <td className="py-2 pr-4">{formatRupees(r.monthlyRent)}</td>
-                    <td className="py-2 pr-4">{r.securityDeposit !== null ? formatRupees(r.securityDeposit) : "—"}</td>
-                    <td className="py-2 pr-4">{r.bedsAvailable} of {r.bedsTotal}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+            {listing.rooms.map((r) => (
+              <li key={r.id} className="rounded-2xl border border-teal-900/10 bg-teal-50/50 p-4 text-sm">
+                <h4 className="font-semibold">{ROOM_TYPE_LABELS[r.roomType]} · {r.sharingCapacity} per room</h4>
+                <p className="mt-1 text-slate-600">{r.bedsAvailable} of {r.bedsTotal} beds free</p>
+                <dl className="mt-4 grid grid-cols-[1fr_auto] gap-y-2 tabular-nums">
+                  <dt>Base rent</dt><dd>{formatRupees(r.monthlyRent)}</dd>
+                  <dt>Monthly bills</dt><dd>{formatRupees(bills)}</dd>
+                  <dt className="font-semibold text-teal-900">Monthly total</dt>
+                  <dd className="font-semibold text-teal-900">{formatRupees(r.monthlyRent + bills)}</dd>
+                  <dt>Deposit</dt><dd>{r.securityDeposit !== null ? formatRupees(r.securityDeposit) : "—"}</dd>
+                </dl>
+              </li>
+            ))}
+          </ul>
         )}
         <p className="mt-2 text-xs text-slate-500">Availability last confirmed by owner: {formatDate(listing.lastConfirmedAt)}</p>
       </section>
@@ -108,7 +99,7 @@ export default function ListingDetailsView({ listing, hideTitle = false }: { lis
           {listing.amenities.map((a) => (
             <li key={a.amenityId} className="flex justify-between gap-3 border-b border-slate-100 py-1">
               <span className="text-slate-700">{a.name}</span>
-              <span className={a.available === true ? "text-green-700" : a.available === false ? "text-slate-500" : "text-amber-700"}>
+              <span className={a.available === true ? "text-green-700" : a.available === false ? "rounded-lg bg-amber-50 px-2 font-medium text-amber-900" : "text-amber-700"}>
                 {a.available === true ? "Yes" : a.available === false ? "No" : "Not specified"}
               </span>
             </li>

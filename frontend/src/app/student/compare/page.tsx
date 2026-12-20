@@ -4,7 +4,7 @@ import RoleGate from "@/components/RoleGate";
 import CompareView from "./CompareView";
 
 export const metadata: Metadata = {
-  title: "Compare cost and commute · CampusNest",
+  title: "Compare cost and commute",
 };
 
 // The listing ids come from the URL (?ids=1,2,3), read with useSearchParams inside <Suspense>.

@@ -1,5 +1,7 @@
 "use client";
 
+import { ListingPhoto } from "@/components/ListingMedia";
+import { ExceptionBadges } from "@/components/AmenityExceptions";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CompareToggle } from "@/components/CompareControls";
@@ -8,12 +10,15 @@ import { OwnerCheckedBadge, SampleBadge } from "@/components/TrustBadges";
 import { FormMessage } from "@/components/form";
 import { ApiError, api, errorMessage } from "@/lib/api";
 import { GENDER_POLICY_LABELS, PROPERTY_TYPE_LABELS, ROOM_TYPE_LABELS, formatRupees } from "@/lib/listingLabels";
+import { paretoFrontier } from "@/lib/paretoUtils";
+import ParetoChart from "./ParetoChart";
 import type { Recommendations } from "@/lib/types";
 
 export default function RecommendationList() {
   const [data, setData] = useState<Recommendations | null>(null);
   const [missing, setMissing] = useState<"COLLEGE_REQUIRED" | "PREFERENCES_REQUIRED" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [onlyFrontier, setOnlyFrontier] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
 
   useEffect(() => {
@@ -47,6 +52,12 @@ export default function RecommendationList() {
   if (!data) return <p className="text-slate-600">Scoring listings for you…</p>;
 
   const excluded = Object.entries(data.excludedByReason);
+  const points = data.items.flatMap(({ listingId, result }) =>
+    result.monthlyCost === null || result.totalScore === null ? [] :
+      [{ id: listingId, cost: result.monthlyCost, score: result.totalScore }]);
+  const frontier = paretoFrontier(points);
+  const optimal = new Set(frontier.map((p) => p.id));
+  const visible = onlyFrontier ? data.items.filter((item) => optimal.has(item.listingId)) : data.items;
 
   return (
     <div className="space-y-6">
@@ -70,6 +81,8 @@ export default function RecommendationList() {
         </p>
       </details>
 
+      <ParetoChart points={points} frontier={frontier} items={data.items} only={onlyFrontier} onFilter={setOnlyFrontier} />
+
       {excluded.length > 0 && (
         <p className="text-sm text-slate-600">
           Not shown: {excluded.map(([reason, count]) => `${count} × ${reason.toLowerCase()}`).join("; ")}.
@@ -82,19 +95,18 @@ export default function RecommendationList() {
         </div>
       ) : (
         <ol className="space-y-4">
-          {data.items.map((item, index) => {
+          {visible.map((item, index) => {
             const r = item.result;
             return (
               <li key={item.listingId} className="rounded-lg border border-slate-200 bg-white p-4">
                 <div className="flex flex-col gap-4 sm:flex-row">
-                  {item.coverImageUrl && (
-                    // eslint-disable-next-line @next/next/no-img-element -- photos are served by our own API
-                    <img src={item.coverImageUrl} alt="" className="aspect-[4/3] w-full rounded-md object-cover sm:w-40" />
-                  )}
+                  <ListingPhoto src={item.coverImageUrl} className="recommendation-photo" />
                   <div className="flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm text-slate-500">#{index + 1}</span>
                       <Link href={`/listings/${item.listingId}`} className="font-semibold text-slate-900 hover:underline">{item.title}</Link>
+                      <ExceptionBadges value={item.amenityExceptions} />
+                      {optimal.has(item.listingId) && <span className="rounded-full bg-teal-50 px-2 py-1 text-xs font-semibold text-teal-800">Pareto optimal</span>}
                       {item.sampleData && <SampleBadge />}
                       <OwnerCheckedBadge status={item.ownerVerification} />
                       <CompareToggle listingId={item.listingId} />

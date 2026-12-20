@@ -35,7 +35,7 @@ public class ListingViewMapper {
                 .collect(Collectors.toMap(a -> a.getAmenity().getId(), ListingAmenity::isAvailable));
 
         return new ListingDetail(
-                l.getId(), l.getTitle(), l.getDescription(), l.getPropertyType(), l.getGenderPolicy(),
+                l.getId(), l.getTitle(), l.getAmenityExceptions(), l.getMinimumStayDays(), l.getDescription(), l.getPropertyType(), l.getGenderPolicy(),
                 l.getAddressLine(), l.getLocality(), l.getCity(), l.getPincode(), l.getLatitude(), l.getLongitude(),
                 l.getStatus(), l.getStatusReason(), l.getSubmittedAt(), l.getPublishedAt(), l.getLastConfirmedAt(),
                 l.isSampleData(),
@@ -54,8 +54,8 @@ public class ListingViewMapper {
     }
 
     public ListingSummary toSummary(Listing l) {
-        return new ListingSummary(l.getId(), l.getTitle(), l.getLocality(), l.getStatus(), l.getStatusReason(),
-                minRent(l), l.rooms().size(), l.imageList().size(), l.getUpdatedAt());
+        return new ListingSummary(l.getId(), l.getTitle(), l.getAmenityExceptions(), l.getLocality(), l.getStatus(), l.getStatusReason(),
+                minRent(l), l.rooms().size(), l.imageList().size(), l.getUpdatedAt(), coverUrl(l));
     }
 
     static Integer minRent(Listing l) {
@@ -69,7 +69,12 @@ public class ListingViewMapper {
     }
 
     static ImageView toImageView(ListingImage i) {
-        return new ImageView(i.getId(), IMAGE_URL_PREFIX + i.getId(), i.getWidth(), i.getHeight());
+        return SamplePhotos.view(i);
+    }
+
+    public static String coverUrl(Listing listing) {
+        var images = listing.imageList();
+        return images.isEmpty() ? null : toImageView(images.getFirst()).url();
     }
 
     /** Amenity lookup by id, used when applying an owner's answers. */

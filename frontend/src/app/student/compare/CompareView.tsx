@@ -1,5 +1,7 @@
 "use client";
 
+import { ListingPhoto } from "@/components/ListingMedia";
+import { ExceptionBadges } from "@/components/AmenityExceptions";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -133,7 +135,9 @@ export default function CompareView() {
               <th scope="col" className="w-48 px-4 py-3 font-medium text-slate-600"> </th>
               {data.items.map((item) => (
                 <th key={item.listingId} scope="col" className="min-w-48 px-4 py-3">
+                  <ListingPhoto src={item.coverImageUrl} className="mb-3" />
                   <Link href={`/listings/${item.listingId}`} className="font-semibold text-slate-900 hover:underline">{item.title}</Link>
+                  <ExceptionBadges value={item.amenityExceptions} />
                   <div className="font-normal text-slate-600">{item.locality}</div>
                   {item.sampleData && <div className="mt-1"><SampleBadge /></div>}
                 </th>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import HealthStatus from "./HealthStatus";
 
 export const metadata: Metadata = {
-  title: "System status · CampusNest",
+  title: "System status",
 };
 
 // Developer page proving the chain browser -> Next.js -> Spring Boot -> PostgreSQL works.

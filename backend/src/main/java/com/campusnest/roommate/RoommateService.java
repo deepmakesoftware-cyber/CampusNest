@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.campusnest.auth.AccountStatus;
+import com.campusnest.common.ProfanityFilter;
 import com.campusnest.auth.Role;
 import com.campusnest.auth.UserAccount;
 import com.campusnest.auth.UserAccountRepository;
@@ -75,6 +76,8 @@ public class RoommateService {
             throw ApiException.badRequest("INVALID_BUDGET", "The minimum budget cannot be more than the maximum.");
         }
         RoommateProfile p = profiles.findById(userId).orElseGet(() -> new RoommateProfile(users.getReferenceById(userId)));
+        p.setPetsAllowed(r.petsAllowed());
+        p.updateHousehold(Boolean.TRUE.equals(r.interim()), r.temperature(), r.noiseTolerance(), r.billHabit());
         p.update(r.discoverable(), r.budgetMin(), r.budgetMax(), r.preferredLocalities().stream().map(String::trim)
                 .filter(s -> !s.isEmpty()).distinct().toList(), r.anywhereNearCollege(), r.sleepSchedule(), r.smoking(),
                 r.cannotLiveWithSmoker(), r.studyEnvironment(), r.cleanliness(), r.guests(), r.foodPreference(),
@@ -113,6 +116,7 @@ public class RoommateService {
 
     @Transactional
     public RequestView sendRequest(Long fromId, Long toId, String message) {
+        ProfanityFilter.check(message);
         if (fromId.equals(toId)) {
             throw ApiException.badRequest("INVALID_REQUEST", "You cannot send a request to yourself.");
         }
@@ -228,7 +232,7 @@ public class RoommateService {
         }
     }
 
-    private Set<Long> blockedEitherWay(Long userId) {
+    Set<Long> blockedEitherWay(Long userId) {
         Set<Long> ids = new HashSet<>();
         for (RoommateBlock b : blocks.findInvolving(userId)) {
             ids.add(b.getBlocker().getId().equals(userId) ? b.getBlocked().getId() : b.getBlocker().getId());
@@ -287,7 +291,7 @@ public class RoommateService {
                 sp == null ? null : sp.getCourse(), sp == null ? null : sp.getYearOfStudy(), p.getAbout(),
                 p.getSleepSchedule(), p.getStudyEnvironment(), p.getCleanliness(), p.getGuests(), p.getSmoking(),
                 p.getFoodPreference(), p.getSharingSize(),
-                p.isAnywhereNearCollege() ? List.of() : p.getPreferredLocalities(), p.isAnywhereNearCollege());
+                p.isAnywhereNearCollege() ? List.of() : p.getPreferredLocalities(), p.isAnywhereNearCollege(), p.isInterim());
     }
 
     static String shortName(String displayName) {

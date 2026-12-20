@@ -37,6 +37,17 @@ public class StudentPreferences {
     @Column(name = "budget_max", nullable = false)
     private int budgetMax;
 
+    @Column(name = "monthly_bills")
+    private Integer monthlyBills;
+
+    public Integer getMonthlyBills() {
+        return monthlyBills;
+    }
+
+    void setMonthlyBills(Integer monthlyBills) {
+        this.monthlyBills = monthlyBills;
+    }
+
     @Column(name = "max_commute_minutes", nullable = false)
     private int maxCommuteMinutes;
 

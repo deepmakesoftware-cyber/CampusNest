@@ -41,7 +41,7 @@ export default function ListingsMap({ listings, college }: Props) {
       if (college) {
         const p: [number, number] = [college.latitude, college.longitude];
         points.push(p);
-        L.rectangle([[p[0] - 0.0012, p[1] - 0.0012], [p[0] + 0.0012, p[1] + 0.0012]], { color: "#1e293b", weight: 2, fillOpacity: 0.9 })
+        L.rectangle([[p[0] - 0.0012, p[1] - 0.0012], [p[0] + 0.0012, p[1] + 0.0012]], { color: "var(--foreground)", weight: 2, fillOpacity: 0.9 })
           .bindTooltip(college.name)
           .addTo(layer);
       }
@@ -58,8 +58,8 @@ export default function ListingsMap({ listings, college }: Props) {
         popup.append(link, info);
         L.circleMarker(p, {
           radius: 8,
-          color: l.bedsAvailable > 0 ? "#0f766e" : "#64748b",
-          fillColor: l.bedsAvailable > 0 ? "#14b8a6" : "#94a3b8",
+          color: l.bedsAvailable > 0 ? "var(--primary)" : "var(--muted)",
+          fillColor: l.bedsAvailable > 0 ? "var(--marker)" : "var(--marker-full)",
           fillOpacity: 0.85,
         })
           .bindPopup(popup)

@@ -3,7 +3,7 @@ import RoleGate from "@/components/RoleGate";
 import RoommateProfileForm from "./RoommateProfileForm";
 
 export const metadata: Metadata = {
-  title: "Roommate profile · CampusNest",
+  title: "Roommate profile",
 };
 
 export default function RoommateProfilePage() {

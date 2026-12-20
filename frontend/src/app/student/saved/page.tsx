@@ -3,7 +3,7 @@ import RoleGate from "@/components/RoleGate";
 import SavedListings from "./SavedListings";
 
 export const metadata: Metadata = {
-  title: "Saved listings · CampusNest",
+  title: "Saved listings",
 };
 
 export default function SavedPage() {

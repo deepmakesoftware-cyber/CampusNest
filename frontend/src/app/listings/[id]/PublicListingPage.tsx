@@ -1,5 +1,7 @@
 "use client";
 
+import { messageWarning } from "@/lib/profanityFilter";
+
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
@@ -64,12 +66,12 @@ export default function PublicListingPage() {
       </div>
 
       {listing.sampleData && (
-        <p className="rounded-md border border-purple-200 bg-purple-50 px-3 py-2 text-sm text-purple-900">
-          This is a sample listing created to demonstrate CampusNest. It is not a real property and cannot be booked.
+        <p className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
+          Sample listing with illustrative photos. This property is fictional and cannot be booked.
         </p>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-6">
           <div className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6">
             <ListingDetailsView listing={listing} hideTitle />
@@ -197,6 +199,12 @@ function EnquiryForm({ listingId }: { listingId: number }) {
     setPending(true);
     setError(null);
     try {
+      const warning = await messageWarning(message);
+      if (warning) {
+        setError(warning);
+        setPending(false);
+        return;
+      }
       const thread = await api<EnquiryView>("/api/v1/student/enquiries", {
         method: "POST",
         json: { listingId, message, shareContact: share },

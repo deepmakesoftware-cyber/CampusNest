@@ -47,7 +47,7 @@ public class OwnerListingController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ListingDetail create(@AuthenticationPrincipal AppUserPrincipal me, @Valid @RequestBody CreateListingRequest request) {
-        return service.create(me.getId(), request.title());
+        return service.create(me.getId(), request.title(), request.amenityExceptions());
     }
 
     @GetMapping("/{id}")

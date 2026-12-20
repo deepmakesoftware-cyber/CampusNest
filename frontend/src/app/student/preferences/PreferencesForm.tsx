@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { FormMessage, SelectField, SubmitButton, TextField } from "@/components/form";
 import { ApiError, api, errorMessage } from "@/lib/api";
-import { ROOM_TYPE_LABELS } from "@/lib/listingLabels";
+import { formatRupees, ROOM_TYPE_LABELS } from "@/lib/listingLabels";
 import type { Preferences, RoomType, TravelMode } from "@/lib/types";
 
 type Amenity = { id: number; code: string; name: string; core: boolean };
@@ -21,10 +21,21 @@ const ROOM_OPTIONS = [{ value: "", label: "No choice" }].concat(
   (Object.keys(ROOM_TYPE_LABELS) as RoomType[]).map((r) => ({ value: r, label: ROOM_TYPE_LABELS[r] })),
 );
 
+// Sample Mumbai planning defaults per person, not live prices.
+const estimates: Record<RoomType, { rent: number; occupants: number }> = {
+  SINGLE: { rent: 15000, occupants: 1 },
+  DOUBLE: { rent: 9000, occupants: 2 },
+  TRIPLE: { rent: 7000, occupants: 3 },
+  DORMITORY: { rent: 5000, occupants: 6 },
+};
+
 export default function PreferencesForm() {
   const router = useRouter();
   const [amenities, setAmenities] = useState<Amenity[]>([]);
-  const [budget, setBudget] = useState("10000");
+  const [rent, setRent] = useState("9000");
+  const [bills, setBills] = useState("1000");
+  const budget = Number(rent) + Number(bills);
+  const valid = /^[0-9]{1,6}$/.test(rent) && Number(rent) > 0 && /^[0-9]{1,6}$/.test(bills);
   const [commute, setCommute] = useState("40");
   const [mode, setMode] = useState<TravelMode>("ANY");
   const [rooms, setRooms] = useState<string[]>(["DOUBLE", "", ""]);
@@ -39,7 +50,8 @@ export default function PreferencesForm() {
       .then(([list, prefs]) => {
         setAmenities(list);
         if (prefs) {
-          setBudget(String(prefs.budgetMax));
+          setRent(String(prefs.budgetMax - (prefs.monthlyBills ?? 0)));
+          setBills(String(prefs.monthlyBills ?? 0));
           setCommute(String(prefs.maxCommuteMinutes));
           setMode(prefs.commuteMode);
           setRooms([0, 1, 2].map((i) => prefs.roomChoices[i] ?? ""));
@@ -53,8 +65,20 @@ export default function PreferencesForm() {
       .catch((e) => setMessage({ kind: "error", text: errorMessage(e) }));
   }, []);
 
+  const firstChoice = (rooms.find(Boolean) || "DOUBLE") as RoomType;
+  function generate() {
+    const { rent, occupants } = estimates[firstChoice];
+    setRent(String(rent));
+    setBills(String(400 + Math.round(1200 / occupants)));
+    setFieldErrors((errors) => ({ ...errors, budgetMax: "" }));
+  }
+
   async function save(event: FormEvent) {
     event.preventDefault();
+    if (!valid || budget < 1000 || budget > 200000) {
+      setFieldErrors({ budgetMax: "Enter whole rupees with positive rent and non-negative bills. Total must be ₹1,000–₹2,00,000." });
+      return;
+    }
     setPending(true);
     setMessage(null);
     setFieldErrors({});
@@ -62,7 +86,8 @@ export default function PreferencesForm() {
       await api<Preferences>("/api/v1/student/preferences", {
         method: "PUT",
         json: {
-          budgetMax: Number(budget),
+          budgetMax: budget,
+          monthlyBills: Number(bills),
           maxCommuteMinutes: Number(commute),
           commuteMode: mode,
           roomChoices: rooms.filter(Boolean).filter((r, i, all) => all.indexOf(r) === i),
@@ -89,19 +114,38 @@ export default function PreferencesForm() {
       {message && <FormMessage kind={message.kind}>{message.text}</FormMessage>}
 
       <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
-        <h2 className="font-semibold text-slate-900">Budget and commute</h2>
-        <TextField label="Maximum monthly budget (₹), including electricity and other compulsory charges" value={budget} onChange={setBudget} inputMode="numeric" error={fieldErrors.budgetMax} />
-        <TextField label="Longest acceptable one-way commute (minutes)" value={commute} onChange={setCommute} inputMode="numeric" error={fieldErrors.maxCommuteMinutes} />
-        <SelectField label="How will you usually travel?" value={mode} onChange={(v) => setMode(v as TravelMode)} options={MODES} />
-      </section>
-
-      <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
         <h2 className="font-semibold text-slate-900">Room type, in order of preference</h2>
         <div className="grid gap-3 sm:grid-cols-3">
           {["1st choice", "2nd choice", "3rd choice"].map((label, i) => (
             <SelectField key={label} label={label} value={rooms[i]} onChange={(v) => setRooms(rooms.map((r, j) => (j === i ? v : r)))} options={ROOM_OPTIONS} />
           ))}
         </div>
+      </section>
+
+      <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
+        <h2 className="font-semibold text-slate-900">Budget and commute</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <TextField label="Base rent estimate (₹)" value={rent} onChange={setRent} inputMode="numeric" maxLength={6} />
+          <TextField label="All bills / utilities estimate (₹)" value={bills} onChange={setBills} inputMode="numeric" maxLength={6} />
+        </div>
+        <div className="rounded-2xl bg-teal-900 p-4 text-white">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div aria-live="polite">
+              <p className="text-sm text-teal-100">Monthly budget per person</p>
+              <strong className="text-2xl">{valid ? formatRupees(budget) : "—"}</strong>
+            </div>
+            <button type="button" onClick={generate} className="rounded-xl bg-white px-4 py-2 text-sm font-semibold text-teal-900">Auto-Generate</button>
+          </div>
+          <p className="mt-3 text-xs leading-5 text-teal-100">
+            Replaces both estimates using sample Mumbai rates for {ROOM_TYPE_LABELS[firstChoice]}
+            {" "}({estimates[firstChoice].occupants} per room). Bills include ₹400 for electricity and water plus
+            a share of ₹1,200 for Wi-Fi and maintenance. Change your first room choice above to try another estimate.
+          </p>
+        </div>
+        <p className="text-sm text-slate-600">Recommendations use the combined total. Older budgets start with the full amount in rent and ₹0 in bills.</p>
+        {fieldErrors.budgetMax && <p role="alert" className="text-sm text-red-700">{fieldErrors.budgetMax}</p>}
+        <TextField label="Longest acceptable one-way commute (minutes)" value={commute} onChange={setCommute} inputMode="numeric" error={fieldErrors.maxCommuteMinutes} />
+        <SelectField label="How will you usually travel?" value={mode} onChange={(v) => setMode(v as TravelMode)} options={MODES} />
       </section>
 
       <section className="rounded-lg border border-slate-200 bg-white p-5">

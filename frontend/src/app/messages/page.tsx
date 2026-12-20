@@ -3,7 +3,7 @@ import RoleGate from "@/components/RoleGate";
 import MessageInbox from "./MessageInbox";
 
 export const metadata: Metadata = {
-  title: "Messages · CampusNest",
+  title: "Messages",
 };
 
 export default function MessagesPage() {

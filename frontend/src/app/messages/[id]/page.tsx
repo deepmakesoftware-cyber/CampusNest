@@ -4,7 +4,7 @@ import RoleGate from "@/components/RoleGate";
 import MessageThread from "./MessageThread";
 
 export const metadata: Metadata = {
-  title: "Conversation · CampusNest",
+  title: "Conversation",
 };
 
 export default function ThreadPage() {

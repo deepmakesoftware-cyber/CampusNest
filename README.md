@@ -1,4 +1,6 @@
-# CampusNest
+# CAMPUSNEST
+
+[Public deployment guide](docs/DEPLOYMENT.md) · Vercel, Java API, PostgreSQL and custom domains
 
 **Smart Student Accommodation and Roommate Matching System** — FY MCA Mini Project-I, VJTI Mumbai.
 

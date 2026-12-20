@@ -32,7 +32,8 @@ public final class ListingDtos {
 
     // ---------------- Requests ----------------
 
-    public record CreateListingRequest(@NotBlank @Size(min = 5, max = 120) String title) {
+    public record CreateListingRequest(@NotBlank @Size(min = 5, max = 120) String title,
+            @Size(max = 300) String amenityExceptions) {
     }
 
     /**
@@ -41,6 +42,8 @@ public final class ListingDtos {
      */
     public record ListingRequest(
             @NotBlank @Size(min = 5, max = 120) String title,
+            @Size(max = 300) String amenityExceptions,
+            @Min(0) @Max(30) Integer minimumStayDays,
             @Size(max = 4000) String description,
             @NotNull PropertyType propertyType,
             @NotNull GenderPolicy genderPolicy,
@@ -97,6 +100,8 @@ public final class ListingDtos {
     public record ListingDetail(
             Long id,
             String title,
+            String amenityExceptions,
+            Integer minimumStayDays,
             String description,
             PropertyType propertyType,
             GenderPolicy genderPolicy,
@@ -134,7 +139,7 @@ public final class ListingDtos {
     public record AmenityView(Long amenityId, String code, String name, boolean core, Boolean available) {
     }
 
-    public record ImageView(Long id, String url, int width, int height) {
+    public record ImageView(Long id, String url, int width, int height, List<String> samplePhotos) {
     }
 
     /** History as shown to owners and admins: the actor's role, not their identity. */
@@ -142,13 +147,13 @@ public final class ListingDtos {
             Role actorRole) {
     }
 
-    public record ListingSummary(Long id, String title, String locality, ListingStatus status, String statusReason,
-            Integer minimumRent, int roomTypes, int images, Instant updatedAt) {
+    public record ListingSummary(Long id, String title, String amenityExceptions, String locality, ListingStatus status, String statusReason,
+            Integer minimumRent, int roomTypes, int images, Instant updatedAt, String coverImageUrl) {
     }
 
-    public record AdminListingSummary(Long id, String title, String locality, ListingStatus status,
+    public record AdminListingSummary(Long id, String title, String amenityExceptions, String locality, ListingStatus status,
             String ownerName, VerificationStatus ownerVerification, Integer minimumRent, Instant submittedAt,
-            Instant updatedAt) {
+            Instant updatedAt, String coverImageUrl) {
     }
 
     /** Owner details an admin needs to review a listing (phone included so the admin can contact them). */

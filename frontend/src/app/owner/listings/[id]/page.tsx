@@ -4,7 +4,7 @@ import RoleGate from "@/components/RoleGate";
 import ListingEditor from "./ListingEditor";
 
 export const metadata: Metadata = {
-  title: "Edit listing · CampusNest",
+  title: "Edit listing",
 };
 
 // The listing id comes from the URL and is read in the client component (useParams).

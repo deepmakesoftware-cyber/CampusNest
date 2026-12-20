@@ -1,7 +1,10 @@
 "use client";
 
+import { messageWarning } from "@/lib/profanityFilter";
+
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import Groups from "./Groups";
 import ReportButton from "@/components/ReportButton";
 import { FormMessage } from "@/components/form";
 import { ApiError, api, errorMessage } from "@/lib/api";
@@ -9,9 +12,9 @@ import { formatDate } from "@/lib/listingLabels";
 import { FOOD_LABELS, SHARING_LABELS, SLEEP_LABELS, SMOKING_LABELS, STUDY_LABELS } from "@/lib/roommateLabels";
 import type { ConnectionView, MatchView, PersonPreview, RoommateRequestView } from "@/lib/types";
 
-type Tab = "matches" | "requests" | "connections";
+type Tab = "groups" | "matches" | "requests" | "connections";
 
-export default function RoommateHub() {
+export default function RoommateHub({ interimOnly = false }: { interimOnly?: boolean }) {
   const [tab, setTab] = useState<Tab>("matches");
   const [matches, setMatches] = useState<MatchView[] | null>(null);
   const [requests, setRequests] = useState<RoommateRequestView[]>([]);
@@ -22,7 +25,7 @@ export default function RoommateHub() {
   const load = useCallback(() => {
     api<MatchView[]>("/api/v1/student/roommates/matches")
       .then((m) => {
-        setMatches(m);
+        setMatches(interimOnly ? m.filter((item) => item.person.interim) : m);
         setNeedsProfile(false);
       })
       .catch((e) => {
@@ -31,7 +34,7 @@ export default function RoommateHub() {
       });
     api<RoommateRequestView[]>("/api/v1/student/roommates/requests").then(setRequests).catch(() => setRequests([]));
     api<ConnectionView[]>("/api/v1/student/roommates/connections").then(setConnections).catch(() => setConnections([]));
-  }, []);
+  }, [interimOnly]);
 
   useEffect(load, [load]);
 
@@ -46,7 +49,7 @@ export default function RoommateHub() {
     }
   }
 
-  if (needsProfile) {
+  if (needsProfile && tab === "matches") {
     return (
       <div className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center">
         <h1 className="text-xl font-semibold text-slate-900">Find a compatible roommate</h1>
@@ -55,8 +58,12 @@ export default function RoommateHub() {
           first name, course and habits until you both agree to connect.
         </p>
         <Link href="/student/roommates/profile" className="mt-4 inline-block rounded-md bg-teal-700 px-4 py-2 font-medium text-white">
-          Create my roommate profile
+          Create or update my roommate profile
         </Link>
+        <div className="mt-3 flex flex-wrap justify-center gap-4 text-sm text-teal-800">
+          <button onClick={() => setTab("connections")}>My connections</button>
+          <button onClick={() => setTab("groups")}>My groups</button>
+        </div>
       </div>
     );
   }
@@ -67,8 +74,8 @@ export default function RoommateHub() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Roommates</h1>
-          <p className="mt-1 text-slate-600">Students whose stated habits fit yours, ranked by compatibility.</p>
+          <h1 className="text-2xl font-semibold text-slate-900">{interimOnly ? "Interim roommates" : "Roommates"}</h1>
+          <p className="mt-1 text-slate-600">{interimOnly ? "Matches who opted into 15–30 day stays. Confirm dates and housing arrangements together." : "Students whose stated habits fit yours, ranked by compatibility."}</p>
         </div>
         <Link href="/student/roommates/profile" className="text-sm text-teal-700 underline underline-offset-4">Edit my roommate profile</Link>
       </div>
@@ -78,9 +85,10 @@ export default function RoommateHub() {
         so talk before you decide, and meet in a public place first.
       </p>
 
-      <div className="flex gap-2" role="tablist" aria-label="Roommate sections">
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Roommate sections">
         {([
           ["matches", `Matches${matches ? ` (${matches.length})` : ""}`],
+          ["groups", "Groups"],
           ["requests", `Requests${received.length ? ` (${received.length} new)` : ""}`],
           ["connections", `Connections (${connections.length})`],
         ] as [Tab, string][]).map(([t, label]) => (
@@ -109,6 +117,8 @@ export default function RoommateHub() {
           </ul>
         )
       )}
+
+      {tab === "groups" && <Groups connections={connections} />}
 
       {tab === "requests" && (
         requests.length === 0 ? <p className="text-slate-600">No pending requests.</p> : (
@@ -146,6 +156,9 @@ export default function RoommateHub() {
                 <div className="font-medium text-slate-900">{c.displayName}</div>
                 <div className="text-slate-600">{[c.course, c.college].filter(Boolean).join(" · ")}</div>
                 <div className="mt-2 text-slate-800">{c.email}{c.phone && ` · ${c.phone}`}</div>
+                <Link href={'/student/roommates/agreement/pair/' + c.requestId} className="my-2 inline-flex min-h-11 items-center rounded-xl bg-teal-50 px-4 font-semibold text-teal-800">
+                  Agreement & conflict simulator →
+                </Link>
                 <div className="text-xs text-slate-500">Connected {formatDate(c.connectedAt)}</div>
               </li>
             ))}
@@ -159,6 +172,8 @@ export default function RoommateHub() {
 function MatchCard({ match, onConnect, onBlock }: { match: MatchView; onConnect: (message: string) => void; onBlock: () => void }) {
   const { person: p, compatibility: c } = match;
   const [open, setOpen] = useState(false);
+  const [warning, setWarning] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
   const [writing, setWriting] = useState(false);
   const [text, setText] = useState("");
 
@@ -168,6 +183,7 @@ function MatchCard({ match, onConnect, onBlock }: { match: MatchView; onConnect:
         <div>
           <div className="font-semibold text-slate-900">{p.shortName}</div>
           <div className="text-sm text-slate-600">{[p.course, p.yearOfStudy && `Year ${p.yearOfStudy}`, p.college].filter(Boolean).join(" · ")}</div>
+          {p.interim && <span className="text-sm font-medium text-teal-800">Open to interim stays</span>}
           {p.about && <p className="mt-1 text-sm text-slate-700">{p.about}</p>}
         </div>
         <div className="text-right">
@@ -208,11 +224,27 @@ function MatchCard({ match, onConnect, onBlock }: { match: MatchView; onConnect:
         </span>
       </div>
       {writing && (
-        <form onSubmit={(e) => { e.preventDefault(); onConnect(text); setWriting(false); }} className="mt-3 space-y-2">
+        <form onSubmit={async (e) => {
+          e.preventDefault();
+          setChecking(true);
+          try {
+            const problem = await messageWarning(text);
+            setWarning(problem);
+            if (!problem) {
+              onConnect(text);
+              setWriting(false);
+            }
+          } catch (error) {
+            setWarning(errorMessage(error));
+          } finally {
+            setChecking(false);
+          }
+        }} className="mt-3 space-y-2">
           <label htmlFor={`msg-${p.userId}`} className="text-sm text-slate-700">A short note (optional). Don&apos;t include contact details yet.</label>
+          {warning && <FormMessage kind="error">{warning}</FormMessage>}
           <textarea id={`msg-${p.userId}`} value={text} onChange={(e) => setText(e.target.value)} maxLength={500} rows={2} className="block w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
           <div className="flex gap-2">
-            <button type="submit" className="rounded-md bg-teal-700 px-3 py-1.5 text-sm font-medium text-white">Send request</button>
+            <button type="submit" disabled={checking} className="rounded-md bg-teal-700 px-3 py-1.5 text-sm font-medium text-white">Send request</button>
             <button type="button" onClick={() => setWriting(false)} className="rounded-md border border-slate-300 px-3 py-1.5 text-sm">Cancel</button>
           </div>
         </form>

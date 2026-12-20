@@ -147,14 +147,14 @@ public class RecommendationService {
     }
 
     private RecommendedListing toView(Listing l, Result r, Context ctx) {
-        String cover = l.getImages().isEmpty() ? null : ListingViewMapper.IMAGE_URL_PREFIX + l.getImages().get(0).getId();
-        return new RecommendedListing(l.getId(), l.getTitle(), l.getLocality(), l.getPropertyType(), l.getGenderPolicy(),
+        String cover = ListingViewMapper.coverUrl(l);
+        return new RecommendedListing(l.getId(), l.getTitle(), l.getAmenityExceptions(), l.getLocality(), l.getPropertyType(), l.getGenderPolicy(),
                 cover, l.isSampleData(), ctx.ownerVerification().getOrDefault(l.getOwner().getId(), VerificationStatus.UNVERIFIED), r);
     }
 
     // ---------------- DTOs ----------------
 
-    public record RecommendedListing(Long listingId, String title, String locality, PropertyType propertyType,
+    public record RecommendedListing(Long listingId, String title, String amenityExceptions, String locality, PropertyType propertyType,
             GenderPolicy genderPolicy, String coverImageUrl, boolean sampleData, VerificationStatus ownerVerification,
             Result result) {
     }

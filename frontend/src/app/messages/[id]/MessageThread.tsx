@@ -1,5 +1,7 @@
 "use client";
 
+import { messageWarning } from "@/lib/profanityFilter";
+
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
@@ -27,6 +29,12 @@ export default function MessageThread() {
     setPending(true);
     setError(null);
     try {
+      const warning = await messageWarning(message);
+      if (warning) {
+        setError(warning);
+        setPending(false);
+        return;
+      }
       setThread(await api<EnquiryView>(`/api/v1/enquiries/${id}/messages`, { method: "POST", json: { message, shareContact: share } }));
       setMessage("");
     } catch (e) {

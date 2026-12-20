@@ -18,6 +18,7 @@ import com.campusnest.auth.AppUserPrincipal;
 import com.campusnest.auth.UserAccountRepository;
 import com.campusnest.common.error.ApiException;
 import com.campusnest.listing.Listing;
+import com.campusnest.listing.ListingViewMapper;
 import com.campusnest.listing.ListingRepository;
 import com.campusnest.listing.ListingStatus;
 import com.campusnest.listing.PublicListingService;
@@ -47,8 +48,8 @@ public class SavedListingController {
             Listing l = s.getListing();
             boolean visible = PublicListingService.isVisible(l);
             // If a saved listing is later suspended or sent back to review, keep the bookmark but say so.
-            return new SavedListingView(l.getId(), l.getTitle(), l.getLocality(), visible,
-                    visible ? l.getStatus() : null, s.getCreatedAt());
+            return new SavedListingView(l.getId(), l.getTitle(), visible ? l.getAmenityExceptions() : null, l.getLocality(), visible,
+                    visible ? l.getStatus() : null, s.getCreatedAt(), visible ? ListingViewMapper.coverUrl(l) : null);
         }).toList();
     }
 
@@ -73,7 +74,7 @@ public class SavedListingController {
     }
 
     /** status is null when the listing is no longer visible to students. */
-    public record SavedListingView(Long listingId, String title, String locality, boolean available,
-            ListingStatus status, Instant savedAt) {
+    public record SavedListingView(Long listingId, String title, String amenityExceptions, String locality, boolean available,
+            ListingStatus status, Instant savedAt, String coverImageUrl) {
     }
 }

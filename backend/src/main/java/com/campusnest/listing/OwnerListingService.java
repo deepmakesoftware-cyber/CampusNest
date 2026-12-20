@@ -61,9 +61,10 @@ public class OwnerListingService {
     }
 
     @Transactional
-    public ListingDetail create(Long ownerId, String title) {
+    public ListingDetail create(Long ownerId, String title, String amenityExceptions) {
         UserAccount owner = users.getReferenceById(ownerId);
         Listing listing = listings.save(new Listing(owner, title));
+        listing.updateAmenityExceptions(amenityExceptions);
         lifecycle.recordCreated(listing, owner);
         return mapper.toDetail(listing);
     }
@@ -86,6 +87,12 @@ public class OwnerListingService {
         boolean material = listing.updateDetails(request.title(), request.description(), request.propertyType(),
                 request.genderPolicy(), request.addressLine(), request.locality(), request.pincode(),
                 request.latitude(), request.longitude());
+        Integer days = request.minimumStayDays();
+        if (days != null && days > 0 && days < 15) {
+            throw ApiException.badRequest("INVALID_STAY", "Choose a stay of 15 to 30 days.");
+        }
+        material |= listing.updateMinimumStayDays(days);
+        material |= listing.updateAmenityExceptions(request.amenityExceptions());
         syncRooms(listing, request.rooms());
         replaceCharges(listing, request.charges());
         material |= applyAmenityAnswers(listing, request.amenities());

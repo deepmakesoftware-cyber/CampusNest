@@ -10,6 +10,11 @@ import type { FoodPreference, RoommateProfile, SharingSize, SleepSchedule, Smoki
 
 const DEFAULTS: RoommateProfile = {
   discoverable: true,
+  petsAllowed: null,
+  interim: false,
+  temperature: null,
+  noiseTolerance: null,
+  billHabit: null,
   budgetMin: 7000,
   budgetMax: 11000,
   preferredLocalities: [],
@@ -90,8 +95,8 @@ export default function RoommateProfileForm() {
       <div>
         <h1 className="text-2xl font-semibold text-slate-900">Your roommate profile</h1>
         <p className="mt-1 text-slate-600">
-          Answer honestly: matches are only as good as the answers. Other students never see your email, phone, full name
-          or exact budget unless you both accept a connection.
+          Individual connections share contact details after acceptance. Matched groups see full names
+          and shared agreement terms, including the common rent range and average bills when everyone has an estimate.
         </p>
       </div>
       {message && <FormMessage kind="error">{message}</FormMessage>}
@@ -106,6 +111,10 @@ export default function RoommateProfileForm() {
 
       <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
         <h2 className="font-semibold text-slate-900">Budget and area</h2>
+        <label className="flex items-center gap-3 text-sm">
+          <input type="checkbox" checked={p.interim} onChange={(e) => set({ interim: e.target.checked })} />
+          Open to interim roommate matches for 15–30 days. Show this on my visible profile.
+        </label>
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField label="Minimum rent you'd pay (₹/month)" value={min} onChange={setMin} inputMode="numeric" error={fieldErrors.budgetMin} />
           <TextField label="Maximum rent (₹/month)" value={max} onChange={setMax} inputMode="numeric" error={fieldErrors.budgetMax} />
@@ -139,6 +148,15 @@ export default function RoommateProfileForm() {
         <SelectField label="How do you like to study at home?" value={p.studyEnvironment} onChange={(v) => set({ studyEnvironment: v as StudyEnvironment })} options={optionsFrom(STUDY_LABELS)} />
         <Scale label="How tidy do you keep shared spaces?" value={p.cleanliness} onChange={(v) => set({ cleanliness: v })} low="Relaxed" high="Very tidy" />
         <Scale label="How often do you have friends over?" value={p.guests} onChange={(v) => set({ guests: v })} low="Rarely" high="Often" />
+        <SelectField label="Noise tolerance" value={String(p.noiseTolerance ?? "")} onChange={(v) => set({ noiseTolerance: Number(v) || null })}
+          options={["Use study preference", "Very quiet", "Mostly quiet", "Moderate", "Lively", "Frequent noise is fine"].map((label, i) => ({ label, value: i ? String(i) : "" }))} />
+        <SelectField label="Preferred AC temperature" value={String(p.temperature ?? "")} onChange={(v) => set({ temperature: Number(v) || null })}
+          options={[{ label: "Discuss together", value: "" }, ...Array.from({ length: 17 }, (_, i) => ({ label: (16 + i) + "°C", value: String(16 + i) }))]} />
+        <SelectField label="When do you settle shared bills?" value={String(p.billHabit ?? "")} onChange={(v) => set({ billHabit: Number(v) || null })}
+          options={[{ label: "Discuss together", value: "" }, { label: "On receipt", value: "1" }, { label: "A few days before payment", value: "2" }, { label: "On the due date", value: "3" }]} />
+        <SelectField label="Pets in the home" value={p.petsAllowed == null ? "" : String(p.petsAllowed)}
+          onChange={(v) => set({ petsAllowed: v === "" ? null : v === "true" })}
+          options={[{ value: "", label: "Discuss together" }, { value: "true", label: "Comfortable with pets" }, { value: "false", label: "No pets" }]} />
         <SelectField label="Smoking" value={p.smoking} onChange={(v) => set({ smoking: v as Smoking })} options={optionsFrom(SMOKING_LABELS)} />
         <label className="flex items-center gap-2 text-sm text-slate-800">
           <input type="checkbox" checked={p.cannotLiveWithSmoker} onChange={(e) => set({ cannotLiveWithSmoker: e.target.checked })} />

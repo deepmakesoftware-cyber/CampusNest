@@ -3,7 +3,7 @@ import RoleGate from "@/components/RoleGate";
 import ReportQueue from "./ReportQueue";
 
 export const metadata: Metadata = {
-  title: "Reports · CampusNest admin",
+  title: "Reports · Admin",
 };
 
 export default function ReportsPage() {

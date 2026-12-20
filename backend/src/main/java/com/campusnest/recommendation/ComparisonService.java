@@ -19,6 +19,7 @@ import com.campusnest.commute.CommuteService;
 import com.campusnest.commute.CommuteService.CommuteOption;
 import com.campusnest.commute.TravelMode;
 import com.campusnest.listing.Listing;
+import com.campusnest.listing.ListingViewMapper;
 import com.campusnest.listing.ListingAmenity;
 import com.campusnest.listing.ListingCharge;
 import com.campusnest.listing.ListingRepository;
@@ -110,7 +111,7 @@ public class ComparisonService {
         }
         double straight = GeoDistance.rounded(GeoDistance.kilometres(l.getLatitude(), l.getLongitude(),
                 college.getLatitude(), college.getLongitude()));
-        return new ComparedListing(l.getId(), l.getTitle(), l.getLocality(), l.isSampleData(), room.getRoomType(),
+        return new ComparedListing(l.getId(), l.getTitle(), l.getAmenityExceptions(), l.getLocality(), l.isSampleData(), ListingViewMapper.coverUrl(l), room.getRoomType(),
                 room.getMonthlyRent(), room.getSecurityDeposit(), mandatoryMonthly, optionalMonthly, oneTime, straight,
                 options, suggested == null ? null : suggested.mode(), total, totalNote);
     }
@@ -170,7 +171,7 @@ public class ComparisonService {
 
     // ---------------- DTOs ----------------
 
-    public record ComparedListing(Long listingId, String title, String locality, boolean sampleData, RoomType roomType,
+    public record ComparedListing(Long listingId, String title, String amenityExceptions, String locality, boolean sampleData, String coverImageUrl, RoomType roomType,
             int monthlyRent, Integer securityDeposit, int compulsoryMonthlyCharges, int optionalMonthlyCharges,
             int oneTimeCharges, double straightLineKm, List<CommuteOption> commuteOptions, TravelMode suggestedMode,
             /** null when any part is unknown (see totalNote) */

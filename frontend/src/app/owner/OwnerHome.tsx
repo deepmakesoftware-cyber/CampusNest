@@ -1,5 +1,7 @@
 "use client";
 
+import { ListingPhoto } from "@/components/ListingMedia";
+import { ExceptionBadges, ExceptionsField } from "@/components/AmenityExceptions";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
@@ -23,6 +25,7 @@ export default function OwnerHome() {
   const [profile, setProfile] = useState<OwnerProfile | null>(null);
   const [listings, setListings] = useState<ListingSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [amenityExceptions, setAmenityExceptions] = useState("");
   const [title, setTitle] = useState("");
   const [titleError, setTitleError] = useState<string | undefined>();
   const [creating, setCreating] = useState(false);
@@ -41,7 +44,7 @@ export default function OwnerHome() {
     setCreating(true);
     setTitleError(undefined);
     try {
-      const created = await api<ListingDetail>("/api/v1/owner/listings", { method: "POST", json: { title } });
+      const created = await api<ListingDetail>("/api/v1/owner/listings", { method: "POST", json: { title, amenityExceptions } });
       router.push(`/owner/listings/${created.id}`);
     } catch (e) {
       setTitleError(e instanceof ApiError && e.fields.title ? `Title ${e.fields.title}` : errorMessage(e));
@@ -69,11 +72,13 @@ export default function OwnerHome() {
         {listings && listings.length > 0 && (
           <ul className="mt-4 divide-y divide-slate-100">
             {listings.map((l) => (
-              <li key={l.id} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
+              <li key={l.id} className="flex flex-wrap items-center gap-4 py-4">
+                <ListingPhoto src={l.coverImageUrl} className="row-photo" />
+                <div className="min-w-36 flex-1">
                   <Link href={`/owner/listings/${l.id}`} className="font-medium text-slate-900 hover:underline">
                     {l.title}
                   </Link>
+                  <ExceptionBadges value={l.amenityExceptions} />
                   <div className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-slate-600">
                     <ListingStatusBadge status={l.status} />
                     {l.locality && <span>{l.locality}</span>}
@@ -90,7 +95,7 @@ export default function OwnerHome() {
           </ul>
         )}
 
-        <form onSubmit={createListing} className="mt-6 flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-end" noValidate>
+        <form onSubmit={createListing} className="mt-6 flex flex-col gap-3 border-t border-slate-100 pt-5 sm:grid sm:grid-cols-2" noValidate>
           <div className="flex-1">
             <TextField
               label="New listing title"
@@ -101,6 +106,7 @@ export default function OwnerHome() {
               error={titleError}
             />
           </div>
+          <ExceptionsField value={amenityExceptions} onChange={setAmenityExceptions} />
           <SubmitButton pending={creating}>Create listing</SubmitButton>
         </form>
       </section>

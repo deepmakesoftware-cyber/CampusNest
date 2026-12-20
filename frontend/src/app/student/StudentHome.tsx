@@ -24,10 +24,16 @@ export default function StudentHome() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold text-slate-900">Hi, {name}</h1>
-        <p className="mt-1 text-slate-600">Your CampusNest student dashboard.</p>
+        <p className="mt-1 text-slate-600">Pick up your search or catch up on messages.</p>
       </div>
 
       {error && <FormMessage kind="error">{error}</FormMessage>}
+
+      <Link href="/student/recovery" className="block rounded-xl bg-teal-900 p-5 text-white">
+        <span className="text-xs font-semibold uppercase tracking-widest text-teal-200">Short stays</span>
+        <span className="mt-2 block text-xl font-semibold">Need to move out soon?</span>
+        <span className="mt-1 block text-sm text-teal-50">Track your deadline and find a 15–30 day stay.</span>
+      </Link>
 
       {profile && (
         <section className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6">
@@ -51,12 +57,12 @@ export default function StudentHome() {
 
       <section className="grid gap-3 sm:grid-cols-3">
         {[
-          { href: "/student/recommendations", title: "Recommended for you", text: "Listings ranked by suitability, with reasons" },
+          { href: "/student/recommendations", title: "Recommended for you", text: "See how rent and travel time compare" },
           { href: "/student/preferences", title: "Your preferences", text: "Budget, commute, room type, amenities" },
           { href: "/listings", title: "Find accommodation", text: "Search reviewed listings near your college" },
           { href: "/student/saved", title: "Saved listings", text: "Places you bookmarked" },
           { href: "/messages", title: "Messages", text: "Your conversations with owners" },
-          { href: "/student/roommates", title: "Roommates", text: "Compatible students, matched privately" },
+          { href: "/student/roommates", title: "Roommates", text: "Find people with similar routines" },
           { href: "/student/compare", title: "Compare", text: "Rent vs commute for your shortlist" },
         ].map((card) => (
           <Link key={card.href} href={card.href} className="rounded-lg border border-slate-200 bg-white p-4 hover:border-teal-600">

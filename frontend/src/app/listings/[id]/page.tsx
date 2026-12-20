@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import PublicListingPage from "./PublicListingPage";
 
 export const metadata: Metadata = {
-  title: "Listing · CampusNest",
+  title: "Listing",
 };
 
 export default function ListingPage() {

@@ -88,6 +88,8 @@ class EngagementTest extends ListingTestSupport {
         MockHttpSession student = login(studentEmail, PASSWORD);
         long listingId = publishedListing(owner, admin);
 
+        startEnquiry(student, listingId, "You IDIOT!", true).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("DISRESPECTFUL_MESSAGE"));
         String started = startEnquiry(student, listingId, "Is a double room free from June?", false)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.messages", hasSize(1)))
@@ -109,6 +111,10 @@ class EngagementTest extends ListingTestSupport {
                 .andExpect(jsonPath("$.messages", hasSize(2)));
         mockMvc.perform(get("/api/v1/enquiries/" + enquiryId).session(owner))
                 .andExpect(jsonPath("$.otherEmail").value(studentEmail));
+
+        mockMvc.perform(post("/api/v1/enquiries/" + enquiryId + "/messages").with(csrf()).session(owner)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"message\":\"S.H.1.T\",\"shareContact\":true}"))
+                .andExpect(status().isBadRequest());
 
         // Owner replies without sharing: the student still cannot see the owner's email.
         mockMvc.perform(post("/api/v1/enquiries/" + enquiryId + "/messages").with(csrf()).session(owner)

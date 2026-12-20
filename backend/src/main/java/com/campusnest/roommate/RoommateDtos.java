@@ -37,19 +37,26 @@ public final class RoommateDtos {
             FoodPreference foodPreference,
             @NotNull SharingSize sharingSize,
             @NotNull Boolean sameGenderOnly,
+            Boolean petsAllowed,
+            Boolean interim,
+            @Min(16) @Max(32) Integer temperature,
+            @Min(1) @Max(5) Integer noiseTolerance,
+            @Min(1) @Max(3) Integer billHabit,
             @Size(max = 300) String about) {
     }
 
     public record ProfileView(boolean discoverable, int budgetMin, int budgetMax, List<String> preferredLocalities,
             boolean anywhereNearCollege, SleepSchedule sleepSchedule, Smoking smoking, boolean cannotLiveWithSmoker,
             StudyEnvironment studyEnvironment, int cleanliness, int guests, FoodPreference foodPreference,
-            SharingSize sharingSize, boolean sameGenderOnly, String about, Instant updatedAt) {
+            SharingSize sharingSize, boolean sameGenderOnly, Boolean petsAllowed, boolean interim,
+            Integer temperature, Integer noiseTolerance, Integer billHabit, String about, Instant updatedAt) {
 
         static ProfileView from(RoommateProfile p) {
             return new ProfileView(p.isDiscoverable(), p.getBudgetMin(), p.getBudgetMax(), p.getPreferredLocalities(),
                     p.isAnywhereNearCollege(), p.getSleepSchedule(), p.getSmoking(), p.isCannotLiveWithSmoker(),
                     p.getStudyEnvironment(), p.getCleanliness(), p.getGuests(), p.getFoodPreference(), p.getSharingSize(),
-                    p.isSameGenderOnly(), p.getAbout(), p.getUpdatedAt());
+                    p.isSameGenderOnly(), p.getPetsAllowed(), p.isInterim(), p.getTemperature(),
+                    p.getNoiseTolerance(), p.getBillHabit(), p.getAbout(), p.getUpdatedAt());
         }
     }
 
@@ -60,7 +67,7 @@ public final class RoommateDtos {
     public record PersonPreview(Long userId, String shortName, String college, String course, Short yearOfStudy,
             String about, SleepSchedule sleepSchedule, StudyEnvironment studyEnvironment, int cleanliness, int guests,
             Smoking smoking, FoodPreference foodPreference, SharingSize sharingSize, List<String> preferredLocalities,
-            boolean anywhereNearCollege) {
+            boolean anywhereNearCollege, boolean interim) {
     }
 
     public enum Relationship {

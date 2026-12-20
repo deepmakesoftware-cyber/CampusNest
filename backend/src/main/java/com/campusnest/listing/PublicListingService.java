@@ -93,6 +93,22 @@ public class PublicListingService {
     }
 
     @Transactional(readOnly = true)
+    public List<ListingCard> interimOptions(SuitableFor suitableFor) {
+        var criteria = new SearchCriteria(null, null, null, suitableFor, null, true, null, null,
+                SortOrder.RECENTLY_CONFIRMED, 0);
+        var visible = listings.findVisibleToStudents().stream()
+                .filter(l -> l.getStatus() == ListingStatus.PUBLISHED_AVAILABLE)
+                .filter(l -> genderAllows(l.getGenderPolicy(), suitableFor))
+                .filter(l -> l.getMinimumStayDays() == null
+                        ? l.getPropertyType() == ListingTypes.PropertyType.PG || l.getPropertyType() == ListingTypes.PropertyType.HOSTEL
+                        : l.getMinimumStayDays() > 0)
+                .toList();
+        var verification = ownerVerification(visible);
+        return visible.stream().map(l -> toCard(l, criteria, null, verification)).flatMap(Optional::stream)
+                .sorted(comparator(criteria.sort(), false)).toList();
+    }
+
+    @Transactional(readOnly = true)
     public PublicListingDetail get(Long id) {
         Listing l = listings.findById(id)
                 .filter(PublicListingService::isVisible)
@@ -103,7 +119,7 @@ public class PublicListingService {
                 profile == null ? null : profile.getBusinessName(),
                 profile == null ? VerificationStatus.UNVERIFIED : profile.getVerificationStatus());
         ListingDetail full = mapper.toDetail(l); // reuse its room/charge/amenity/photo views
-        return new PublicListingDetail(l.getId(), l.getTitle(), l.getDescription(), l.getPropertyType(),
+        return new PublicListingDetail(l.getId(), l.getTitle(), l.getAmenityExceptions(), l.getMinimumStayDays(), l.getDescription(), l.getPropertyType(),
                 l.getGenderPolicy(), l.getAddressLine(), l.getLocality(), l.getCity(), l.getPincode(),
                 l.getLatitude(), l.getLongitude(), l.getStatus(), l.getPublishedAt(), l.getLastConfirmedAt(),
                 freshness(l.getLastConfirmedAt()), l.isSampleData(),
@@ -144,8 +160,8 @@ public class PublicListingService {
             distance = GeoDistance.rounded(GeoDistance.kilometres(l.getLatitude(), l.getLongitude(),
                     college.getLatitude(), college.getLongitude()));
         }
-        String cover = l.imageList().isEmpty() ? null : ListingViewMapper.IMAGE_URL_PREFIX + l.imageList().get(0).getId();
-        return Optional.of(new ListingCard(l.getId(), l.getTitle(), l.getLocality(), l.getPropertyType(),
+        String cover = ListingViewMapper.coverUrl(l);
+        return Optional.of(new ListingCard(l.getId(), l.getTitle(), l.getAmenityExceptions(), l.getMinimumStayDays(), l.getLocality(), l.getPropertyType(),
                 l.getGenderPolicy(),
                 matchingRooms.stream().mapToInt(RoomOption::getMonthlyRent).min().orElseThrow(),
                 l.rooms().stream().map(RoomOption::getRoomType).distinct().toList(),

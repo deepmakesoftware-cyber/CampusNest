@@ -241,6 +241,7 @@ public class DemoDataSeeder implements ApplicationRunner {
             Listing l = listings.save(new Listing(owner, s.title()));
             lifecycle.recordCreated(l, owner);
             l.markAsSampleData();
+            if (s.type() == PropertyType.PG) l.updateMinimumStayDays(15);
             l.updateDetails(s.title(),
                     "Sample listing created for CampusNest demonstrations. " + s.type().name().charAt(0)
                             + s.type().name().substring(1).toLowerCase() + " accommodation in " + s.locality()

@@ -50,6 +50,22 @@ public class Listing {
     @Column(nullable = false, length = 120)
     private String title;
 
+    @Column(name = "amenity_exceptions", length = 300)
+    private String amenityExceptions;
+
+    @Column(name = "minimum_stay_days")
+    private Integer minimumStayDays;
+
+    public Integer getMinimumStayDays() {
+        return minimumStayDays;
+    }
+
+    boolean updateMinimumStayDays(Integer days) {
+        boolean changed = !Objects.equals(days, minimumStayDays);
+        minimumStayDays = days;
+        return changed;
+    }
+
     @Column(length = 4000)
     private String description;
 
@@ -227,6 +243,11 @@ public class Listing {
         return amenities;
     }
 
+    // Demo photos are inserted during creation, before the listing is opened to users.
+    boolean isSeedPhoto(ListingImage image) {
+        return sampleData && image.getUploadedAt().isBefore(createdAt.plusSeconds(60));
+    }
+
     List<ListingImage> imageList() {
         return images;
     }
@@ -239,6 +260,18 @@ public class Listing {
 
     public UserAccount getOwner() {
         return owner;
+    }
+
+    public String getAmenityExceptions() {
+        return amenityExceptions;
+    }
+
+    boolean updateAmenityExceptions(String value) {
+        if (value == null) return false; // Older clients omit this field. An empty string clears it.
+        String next = clean(value);
+        boolean changed = !Objects.equals(next, amenityExceptions);
+        amenityExceptions = next;
+        return changed;
     }
 
     public String getTitle() {

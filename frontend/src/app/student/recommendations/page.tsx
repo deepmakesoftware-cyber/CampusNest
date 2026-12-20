@@ -3,7 +3,7 @@ import RoleGate from "@/components/RoleGate";
 import RecommendationList from "./RecommendationList";
 
 export const metadata: Metadata = {
-  title: "Recommended for you · CampusNest",
+  title: "Recommended for you",
 };
 
 export default function RecommendationsPage() {

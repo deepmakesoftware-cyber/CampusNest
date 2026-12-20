@@ -3,7 +3,7 @@ import RoleGate from "@/components/RoleGate";
 import PreferencesForm from "./PreferencesForm";
 
 export const metadata: Metadata = {
-  title: "Your preferences · CampusNest",
+  title: "Your preferences",
 };
 
 export default function PreferencesPage() {

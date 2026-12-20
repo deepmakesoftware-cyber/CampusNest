@@ -42,17 +42,17 @@ export function CompareBar() {
   return (
     <>
     {/* spacer so the fixed bar never covers the end of the page */}
-    <div className="h-20" aria-hidden="true" />
-    <div className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
+    <div className="h-32 sm:h-20" aria-hidden="true" />
+    <div className="fixed inset-x-0 bottom-[var(--tab-height)] z-20 border-t border-slate-200 bg-white px-4 py-3">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 text-sm">
         <span className="text-slate-700">
-          {ids.length} of {MAX_COMPARE} listings selected to compare
+          {ids.length} of {MAX_COMPARE} selected
         </span>
         <div className="flex items-center gap-3">
           <button type="button" onClick={clear} className="text-slate-600 underline underline-offset-4">Clear</button>
           {ids.length >= 2 ? (
             <Link href={`/student/compare?ids=${ids.join(",")}`} className="rounded-md bg-teal-700 px-3 py-1.5 font-medium text-white">
-              Compare cost and commute
+              Compare
             </Link>
           ) : (
             <span className="text-slate-500">Select at least 2</span>

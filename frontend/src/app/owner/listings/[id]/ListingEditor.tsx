@@ -1,5 +1,7 @@
 "use client";
 
+import { ListingPhoto } from "@/components/ListingMedia";
+import { ExceptionBadges, ExceptionsField } from "@/components/AmenityExceptions";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
@@ -45,6 +47,8 @@ type Answer = "yes" | "no" | "unknown";
 
 type FormState = {
   title: string;
+  amenityExceptions: string;
+  minimumStayDays: string;
   description: string;
   propertyType: PropertyType;
   genderPolicy: GenderPolicy;
@@ -65,6 +69,8 @@ const num = (s: string) => (s.trim() === "" ? null : Number(s));
 function toForm(l: ListingDetail): FormState {
   return {
     title: l.title,
+    minimumStayDays: str(l.minimumStayDays),
+    amenityExceptions: l.amenityExceptions ?? "",
     description: l.description ?? "",
     propertyType: l.propertyType,
     genderPolicy: l.genderPolicy,
@@ -100,6 +106,8 @@ function toForm(l: ListingDetail): FormState {
 function toRequest(f: FormState) {
   return {
     title: f.title,
+    minimumStayDays: num(f.minimumStayDays),
+    amenityExceptions: f.amenityExceptions,
     description: f.description,
     propertyType: f.propertyType,
     genderPolicy: f.genderPolicy,
@@ -280,13 +288,18 @@ export default function ListingEditor() {
         <form onSubmit={handleSave} className="space-y-6" noValidate>
           {listing.status.startsWith("PUBLISHED") && (
             <p className="rounded-md border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-900">
-              Changing the title, description, address, location, property type, gender policy, amenities or photos sends
+              Changing the title, description, address, location, property type, gender policy, short stays, amenities or photos sends
               the listing back for review. Rent, extra charges and bed counts can be changed at any time.
             </p>
           )}
 
           <Card title="Basics">
             <div className="space-y-4">
+              <SelectField label="Temporary stays (15–30 days)" value={form.minimumStayDays}
+                onChange={(v) => update({ minimumStayDays: v })}
+                options={[{ value: "", label: "Ask the owner" }, { value: "0", label: "Not available" },
+                  ...Array.from({ length: 16 }, (_, i) => ({ value: String(i + 15), label: (i + 15) + " days minimum" }))]}
+                hint="Choose the shortest stay you accept. Confirm exact dates and short-stay rates with students." />
               <TextField label="Title" value={form.title} onChange={(v) => update({ title: v })} maxLength={120} error={fieldErrors.title} />
               <div className="grid gap-4 sm:grid-cols-2">
                 <SelectField label="Property type" value={form.propertyType} onChange={(v) => update({ propertyType: v as PropertyType })} options={optionsFrom(PROPERTY_TYPE_LABELS)} />
@@ -394,6 +407,8 @@ export default function ListingEditor() {
           </Card>
 
           <Card title="Amenities" description="Items marked * must be answered before you can submit.">
+            <ExceptionsField value={form.amenityExceptions} onChange={(v) => update({ amenityExceptions: v })} error={fieldErrors.amenityExceptions} />
+            <ExceptionBadges value={form.amenityExceptions} />
             <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
               {listing.amenities.map((a) => (
                 <fieldset key={a.amenityId} className="flex items-center justify-between gap-3 border-b border-slate-100 pb-2">
@@ -527,8 +542,7 @@ function PhotosPanel({ listing, onChanged, onError }: { listing: ListingDetail; 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {listing.images.map((img) => (
           <div key={img.id} className="relative">
-            {/* eslint-disable-next-line @next/next/no-img-element -- private photos must load with the user's session cookie */}
-            <img src={img.url} alt="Listing photo" className="aspect-[4/3] w-full rounded-md border border-slate-200 object-cover" />
+            <ListingPhoto src={img.url} alt="Listing photo" />
             <button type="button" onClick={() => remove(img.id)} className="absolute right-1 top-1 rounded bg-white/90 px-2 py-0.5 text-xs text-red-700 shadow">
               Remove
             </button>

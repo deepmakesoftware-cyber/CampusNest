@@ -12,10 +12,10 @@ export type ChartPoint = { id: number; label: string; minutes: number; monthly: 
 const W = 640;
 const H = 300;
 const PAD = { top: 20, right: 24, bottom: 44, left: 72 };
-const INK_MUTED = "#64748b"; // slate-500
-const GRID = "#e2e8f0"; // slate-200
-const MARK = "#0f766e"; // teal-700
-const SURFACE = "#ffffff";
+const INK_MUTED = "var(--muted)";
+const GRID = "var(--line)";
+const MARK = "var(--primary)";
+const SURFACE = "var(--surface)";
 
 function niceMax(value: number, step: number) {
   return Math.max(step, Math.ceil(value / step) * step);
@@ -59,7 +59,7 @@ export default function CostCommuteChart({ points }: { points: ChartPoint[] }) {
             {/* larger invisible hit target than the mark */}
             <circle cx={x(p.minutes)} cy={y(p.monthly)} r={16} fill="transparent" onMouseEnter={() => setHover(p.id)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(p.id)} onBlur={() => setHover(null)} tabIndex={0} aria-label={`${p.label}: ${p.minutes} minutes, ${formatRupees(p.monthly)} per month`} />
             <circle cx={x(p.minutes)} cy={y(p.monthly)} r={hover === p.id ? 7 : 5} fill={MARK} stroke={SURFACE} strokeWidth={2} pointerEvents="none" />
-            <text x={x(p.minutes) + 10} y={y(p.monthly) - 8} fontSize={12} fill="#0f172a" pointerEvents="none">
+            <text x={x(p.minutes) + 10} y={y(p.monthly) - 8} fontSize={12} fill="var(--foreground)" pointerEvents="none">
               {p.label}
             </text>
           </g>

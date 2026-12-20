@@ -1,0 +1,41 @@
+# Personal demo configuration. See docs/DEPLOYMENT.md before storing real data.
+databases:
+  - name: campusnest-db
+    region: singapore
+    plan: free
+    postgresMajorVersion: "18"
+    databaseName: campusnest
+    ipAllowList: []
+
+services:
+  - type: web
+    name: campusnest-mumbai-api
+    branch: codex/campusnest-deploy
+    region: singapore
+    runtime: docker
+    rootDir: backend
+    plan: free
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: RENDER_DATABASE_URL
+        fromDatabase:
+          name: campusnest-db
+          property: connectionString
+      - key: POSTGRES_USER
+        fromDatabase:
+          name: campusnest-db
+          property: user
+      - key: POSTGRES_PASSWORD
+        fromDatabase:
+          name: campusnest-db
+          property: password
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: DEMO_PASSWORD
+        generateValue: true
+      - key: DEMO_DATA
+        value: "true"

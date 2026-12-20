@@ -3,7 +3,7 @@ import RoleGate from "@/components/RoleGate";
 import OwnerVerificationQueue from "./OwnerVerificationQueue";
 
 export const metadata: Metadata = {
-  title: "Owner verification · CampusNest admin",
+  title: "Owner verification · Admin",
 };
 
 export default function OwnersPage() {

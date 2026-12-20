@@ -3,7 +3,7 @@ import RoleGate from "@/components/RoleGate";
 import FareRulesAdmin from "./FareRulesAdmin";
 
 export const metadata: Metadata = {
-  title: "Fare rules · CampusNest admin",
+  title: "Fare rules · Admin",
 };
 
 export default function FaresPage() {

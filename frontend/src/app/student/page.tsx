@@ -3,7 +3,7 @@ import RoleGate from "@/components/RoleGate";
 import StudentHome from "./StudentHome";
 
 export const metadata: Metadata = {
-  title: "Student dashboard · CampusNest",
+  title: "Student dashboard",
 };
 
 export default function StudentPage() {

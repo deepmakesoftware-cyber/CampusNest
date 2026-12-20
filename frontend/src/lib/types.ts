@@ -102,7 +102,7 @@ export type ChargeView = {
 
 /** available: null = the owner has not said. */
 export type AmenityView = { amenityId: number; code: string; name: string; core: boolean; available: boolean | null };
-export type ImageView = { id: number; url: string; width: number; height: number };
+export type ImageView = { samplePhotos: string[]; id: number; url: string; width: number; height: number };
 export type StatusChangeView = {
   fromStatus: ListingStatus | null;
   toStatus: ListingStatus;
@@ -112,8 +112,10 @@ export type StatusChangeView = {
 };
 
 export type ListingDetail = {
+  minimumStayDays: number | null;
   id: number;
   title: string;
+  amenityExceptions: string | null;
   description: string | null;
   propertyType: PropertyType;
   genderPolicy: GenderPolicy;
@@ -139,8 +141,10 @@ export type ListingDetail = {
 };
 
 export type ListingSummary = {
+  coverImageUrl: string | null;
   id: number;
   title: string;
+  amenityExceptions: string | null;
   locality: string | null;
   status: ListingStatus;
   statusReason: string | null;
@@ -151,8 +155,10 @@ export type ListingSummary = {
 };
 
 export type AdminListingSummary = {
+  coverImageUrl: string | null;
   id: number;
   title: string;
+  amenityExceptions: string | null;
   locality: string | null;
   status: ListingStatus;
   ownerName: string;
@@ -177,7 +183,7 @@ export type AdminListingDetail = { listing: ListingDetail; owner: OwnerInfo };
 /** The listing fields every read-only listing view needs (shared by owner, admin and public pages). */
 export type ListingContent = Pick<
   ListingDetail,
-  | "title" | "description" | "propertyType" | "genderPolicy" | "addressLine" | "locality" | "city" | "pincode"
+  | "minimumStayDays" | "title" | "amenityExceptions" | "description" | "propertyType" | "genderPolicy" | "addressLine" | "locality" | "city" | "pincode"
   | "latitude" | "longitude" | "lastConfirmedAt" | "sampleData" | "rooms" | "charges" | "amenities" | "images"
 >;
 
@@ -187,8 +193,10 @@ export type Freshness = "FRESH" | "AGING" | "STALE";
 export type SortOrder = "RENT_ASC" | "DISTANCE_ASC" | "RECENTLY_CONFIRMED";
 
 export type ListingCard = {
+  minimumStayDays: number | null;
   id: number;
   title: string;
+  amenityExceptions: string | null;
   locality: string | null;
   propertyType: PropertyType;
   genderPolicy: GenderPolicy;
@@ -218,6 +226,7 @@ export type PublicListingDetail = ListingContent & {
 export type TravelMode = "ANY" | "WALK" | "AUTO_RICKSHAW" | "BUS" | "LOCAL_TRAIN";
 
 export type Preferences = {
+  monthlyBills: number | null;
   budgetMax: number;
   maxCommuteMinutes: number;
   commuteMode: TravelMode;
@@ -248,6 +257,7 @@ export type SuitabilityResult = {
 export type RecommendedListing = {
   listingId: number;
   title: string;
+  amenityExceptions: string | null;
   locality: string | null;
   propertyType: PropertyType;
   genderPolicy: GenderPolicy;
@@ -278,8 +288,10 @@ export type CommuteOption = {
 };
 
 export type ComparedListing = {
+  coverImageUrl: string | null;
   listingId: number;
   title: string;
+  amenityExceptions: string | null;
   locality: string | null;
   sampleData: boolean;
   roomType: RoomType;
@@ -326,6 +338,11 @@ export type FoodPreference = "VEG" | "EGGETARIAN" | "NON_VEG" | "VEGAN" | "NO_PR
 export type SharingSize = "ONE_ROOMMATE" | "TWO_OR_MORE" | "EITHER";
 
 export type RoommateProfile = {
+  petsAllowed: boolean | null;
+  interim: boolean;
+  temperature: number | null;
+  noiseTolerance: number | null;
+  billHabit: number | null;
   discoverable: boolean;
   budgetMin: number;
   budgetMax: number;
@@ -344,6 +361,7 @@ export type RoommateProfile = {
 };
 
 export type PersonPreview = {
+  interim: boolean;
   userId: number;
   shortName: string;
   college: string | null;
@@ -437,8 +455,10 @@ export type AdminOverview = { listingsAwaitingReview: number; openReports: numbe
 // ---------------- Engagement (engagement package) ----------------
 
 export type SavedListingView = {
+  coverImageUrl: string | null;
   listingId: number;
   title: string;
+  amenityExceptions: string | null;
   locality: string | null;
   available: boolean;
   status: ListingStatus | null;

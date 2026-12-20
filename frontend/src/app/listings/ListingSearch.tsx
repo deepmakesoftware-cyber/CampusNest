@@ -1,5 +1,7 @@
 "use client";
 
+import { ListingPhoto } from "@/components/ListingMedia";
+import { ExceptionBadges } from "@/components/AmenityExceptions";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { CompareToggle } from "@/components/CompareControls";
@@ -42,6 +44,7 @@ export default function ListingSearch() {
   const [colleges, setColleges] = useState<College[]>([]);
   const [collegeId, setCollegeId] = useState<number | null>(null);
   const [amenities, setAmenities] = useState<Amenity[]>([]);
+  const [expanded, setExpanded] = useState(false);
   const [filters, setFilters] = useState<Filters>(INITIAL);
   const [draftQuery, setDraftQuery] = useState("");
   const [page, setPage] = useState(0);
@@ -97,80 +100,86 @@ export default function ListingSearch() {
   }
 
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-[16rem_1fr]">
+    <div className="mt-7 grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
       <aside aria-label="Filters" className="space-y-4 rounded-lg border border-slate-200 bg-white p-4 text-sm lg:self-start">
         <form onSubmit={submitSearch}>
-          <label htmlFor="q" className="block font-medium text-slate-800">Search</label>
+          <label htmlFor="q" className="block font-medium text-slate-800">Locality or property name</label>
           <div className="mt-1 flex gap-2">
-            <input id="q" value={draftQuery} onChange={(e) => setDraftQuery(e.target.value)} placeholder="Area or name" className="min-w-0 flex-1 rounded-md border border-slate-300 px-2 py-1.5" />
-            <button type="submit" className="rounded-md bg-teal-700 px-3 text-white">Go</button>
+            <input id="q" value={draftQuery} onChange={(e) => setDraftQuery(e.target.value)} placeholder="e.g. Matunga" className="min-w-0 flex-1 rounded-md border border-slate-300 px-2 py-1.5" />
+            <button type="submit" className="rounded-md bg-teal-700 px-3 text-white">Find</button>
           </div>
         </form>
-
-        <div>
-          <label htmlFor="college" className="block font-medium text-slate-800">Distance from</label>
-          <select id="college" value={collegeId ?? ""} onChange={(e) => { setCollegeId(Number(e.target.value)); setPage(0); }} className={selectClass}>
-            {colleges.map((c) => <option key={c.id} value={c.id}>{c.shortName}</option>)}
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor="maxRent" className="block font-medium text-slate-800">Max rent per month</label>
-          <select id="maxRent" value={filters.maxRent} onChange={(e) => set({ maxRent: e.target.value })} className={selectClass}>
-            <option value="">Any</option>
-            {[6000, 8000, 10000, 12000, 15000, 20000].map((v) => <option key={v} value={v}>Up to {formatRupees(v)}</option>)}
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor="distance" className="block font-medium text-slate-800">Max distance</label>
-          <select id="distance" value={filters.maxDistanceKm} onChange={(e) => set({ maxDistanceKm: e.target.value })} className={selectClass}>
-            <option value="">Any</option>
-            {[1, 2, 5, 10, 20].map((v) => <option key={v} value={v}>Within {v} km</option>)}
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor="roomType" className="block font-medium text-slate-800">Room type</label>
-          <select id="roomType" value={filters.roomType} onChange={(e) => set({ roomType: e.target.value as RoomType | "" })} className={selectClass}>
-            <option value="">Any</option>
-            {(Object.keys(ROOM_TYPE_LABELS) as RoomType[]).map((r) => <option key={r} value={r}>{ROOM_TYPE_LABELS[r]}</option>)}
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor="suitable" className="block font-medium text-slate-800">Accommodation for</label>
-          <select id="suitable" value={filters.suitableFor} onChange={(e) => set({ suitableFor: e.target.value as Filters["suitableFor"] })} className={selectClass}>
-            <option value="">Show all</option>
-            <option value="FEMALE">Women (hide men-only)</option>
-            <option value="MALE">Men (hide women-only)</option>
-          </select>
-        </div>
-
-        <fieldset>
-          <legend className="font-medium text-slate-800">Must have</legend>
-          <div className="mt-1 space-y-1">
-            {amenities.filter((a) => a.core).map((a) => (
-              <label key={a.code} className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={filters.amenities.includes(a.code)}
-                  onChange={(e) => set({ amenities: e.target.checked ? [...filters.amenities, a.code] : filters.amenities.filter((x) => x !== a.code) })}
-                />
-                {a.name}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
-        <label className="flex items-center gap-2">
-          <input type="checkbox" checked={filters.availableOnly} onChange={(e) => set({ availableOnly: e.target.checked })} />
-          Only with free beds
-        </label>
-
-        <button type="button" onClick={() => { setFilters(INITIAL); setDraftQuery(""); setPage(0); }} className="text-teal-700 underline underline-offset-4">
-          Clear filters
+        <button type="button" aria-expanded={expanded} aria-controls="more-filters"
+          onClick={() => setExpanded(!expanded)}
+          className="w-full rounded-xl bg-teal-50 font-semibold text-teal-800 lg:hidden">
+          {expanded ? "Hide filters −" : "More filters +"}
         </button>
+        <div id="more-filters" className={expanded ? "space-y-4" : "hidden space-y-4 lg:block"}>
+          <div>
+            <label htmlFor="college" className="block font-medium text-slate-800">Distance from</label>
+            <select id="college" value={collegeId ?? ""} onChange={(e) => { setCollegeId(Number(e.target.value)); setPage(0); }} className={selectClass}>
+              {colleges.map((c) => <option key={c.id} value={c.id}>{c.shortName}</option>)}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="maxRent" className="block font-medium text-slate-800">Max rent per month</label>
+            <select id="maxRent" value={filters.maxRent} onChange={(e) => set({ maxRent: e.target.value })} className={selectClass}>
+              <option value="">Any</option>
+              {[6000, 8000, 10000, 12000, 15000, 20000].map((v) => <option key={v} value={v}>Up to {formatRupees(v)}</option>)}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="distance" className="block font-medium text-slate-800">Max distance</label>
+            <select id="distance" value={filters.maxDistanceKm} onChange={(e) => set({ maxDistanceKm: e.target.value })} className={selectClass}>
+              <option value="">Any</option>
+              {[1, 2, 5, 10, 20].map((v) => <option key={v} value={v}>Within {v} km</option>)}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="roomType" className="block font-medium text-slate-800">Room type</label>
+            <select id="roomType" value={filters.roomType} onChange={(e) => set({ roomType: e.target.value as RoomType | "" })} className={selectClass}>
+              <option value="">Any</option>
+              {(Object.keys(ROOM_TYPE_LABELS) as RoomType[]).map((r) => <option key={r} value={r}>{ROOM_TYPE_LABELS[r]}</option>)}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="suitable" className="block font-medium text-slate-800">Accommodation for</label>
+            <select id="suitable" value={filters.suitableFor} onChange={(e) => set({ suitableFor: e.target.value as Filters["suitableFor"] })} className={selectClass}>
+              <option value="">Show all</option>
+              <option value="FEMALE">Women (hide men-only)</option>
+              <option value="MALE">Men (hide women-only)</option>
+            </select>
+          </div>
+
+          <fieldset>
+            <legend className="font-medium text-slate-800">Must have</legend>
+            <div className="mt-1 space-y-1">
+              {amenities.filter((a) => a.core).map((a) => (
+                <label key={a.code} className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={filters.amenities.includes(a.code)}
+                    onChange={(e) => set({ amenities: e.target.checked ? [...filters.amenities, a.code] : filters.amenities.filter((x) => x !== a.code) })}
+                  />
+                  {a.name}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={filters.availableOnly} onChange={(e) => set({ availableOnly: e.target.checked })} />
+            Only with free beds
+          </label>
+
+          <button type="button" onClick={() => { setFilters(INITIAL); setDraftQuery(""); setPage(0); }} className="text-teal-700 underline underline-offset-4">
+            Clear filters
+          </button>
+        </div>
       </aside>
 
       <section aria-live="polite">
@@ -179,7 +188,7 @@ export default function ListingSearch() {
             {results ? `${results.totalItems} ${results.totalItems === 1 ? "listing" : "listings"}` : "Loading…"}
             {college && ` · distances from ${college.shortName}`}
           </p>
-          <div className="flex items-center gap-3 text-sm">
+          <div className="flex flex-wrap items-center gap-2 text-sm">
             <label htmlFor="sort" className="text-slate-600">Sort</label>
             <select id="sort" value={filters.sort} onChange={(e) => set({ sort: e.target.value as SortOrder })} className="rounded-md border border-slate-300 bg-white px-2 py-1">
               <option value="DISTANCE_ASC">Nearest first</option>
@@ -188,7 +197,7 @@ export default function ListingSearch() {
             </select>
             <div className="flex overflow-hidden rounded-md border border-slate-300" role="group" aria-label="View">
               {(["list", "map"] as const).map((v) => (
-                <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={`px-3 py-1 ${view === v ? "bg-slate-800 text-white" : "bg-white"}`}>
+                <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={`px-3 py-1 ${view === v ? "bg-teal-700 text-white" : "bg-white"}`}>
                   {v === "list" ? "List" : "Map"}
                 </button>
               ))}
@@ -201,7 +210,7 @@ export default function ListingSearch() {
         {results && results.items.length === 0 && (
           <div className="mt-8 rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center">
             <p className="font-medium text-slate-900">No listings match these filters.</p>
-            <p className="mt-1 text-sm text-slate-600">Try a higher rent limit, a larger distance, or fewer “must have” amenities.</p>
+            <p className="mt-1 text-sm text-slate-600">Try searching a little farther from college or removing a filter.</p>
           </div>
         )}
 
@@ -213,7 +222,7 @@ export default function ListingSearch() {
         )}
 
         {results && results.items.length > 0 && view === "list" && (
-          <ul className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="mt-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {results.items.map((l) => <ResultCard key={l.id} listing={l} />)}
           </ul>
         )}
@@ -232,37 +241,37 @@ export default function ListingSearch() {
 
 function ResultCard({ listing: l }: { listing: ListingCard }) {
   return (
-    <li className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-      <Link href={`/listings/${l.id}`} className="block hover:bg-slate-50">
-        {l.coverImageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element -- photos are served by our own API
-          <img src={l.coverImageUrl} alt="" className="aspect-[4/3] w-full object-cover" />
-        ) : (
-          <div className="flex aspect-[4/3] items-center justify-center bg-slate-100 text-sm text-slate-500">No photo</div>
-        )}
-        <div className="space-y-1 p-3">
-          <div className="flex flex-wrap items-center justify-between gap-1">
-            <div className="flex flex-wrap gap-1">
-              {l.sampleData && <SampleBadge />}
-              <OwnerCheckedBadge status={l.ownerVerification} />
-            </div>
-            <CompareToggle listingId={l.id} />
-          </div>
-          <h2 className="font-semibold text-slate-900">{l.title}</h2>
-          <p className="text-sm text-slate-600">
-            {l.locality}
-            {l.distanceKm !== null && ` · ${l.distanceKm} km away`}
-          </p>
-          <p className="text-sm text-slate-600">
-            {PROPERTY_TYPE_LABELS[l.propertyType]} · {GENDER_POLICY_LABELS[l.genderPolicy]}
-          </p>
-          <p className="text-lg font-semibold text-slate-900">
-            from {formatRupees(l.fromRent)}<span className="text-sm font-normal text-slate-500">/month</span>
-          </p>
-          <p className="text-sm text-slate-600">{l.bedsAvailable > 0 ? `${l.bedsAvailable} bed${l.bedsAvailable === 1 ? "" : "s"} free` : "Currently full"}</p>
-          <FreshnessNote freshness={l.freshness} />
+    <li className="stay-card rounded-lg border border-slate-200 bg-white">
+      <div className="relative">
+        <ListingPhoto src={l.coverImageUrl} />
+        <div className="absolute top-3 left-3 flex flex-wrap gap-1">
+          {l.sampleData && <SampleBadge />}
+          {!l.bedsAvailable && <span className="media-chip">Currently full</span>}
         </div>
-      </Link>
+      </div>
+      <div className="flex flex-1 flex-col gap-2 px-1 pt-3 pb-1">
+        <p className="flex flex-wrap items-center gap-1 text-xs font-medium text-slate-600">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="2.7" />
+          </svg>
+          {l.locality}
+          {l.distanceKm !== null && ` · ${l.distanceKm} km away`}
+        </p>
+        <h2 className="text-lg leading-snug font-semibold tracking-tight">
+          <Link href={`/listings/${l.id}`} className="stay-link">{l.title}</Link>
+        </h2>
+        <p className="text-sm text-slate-600">{PROPERTY_TYPE_LABELS[l.propertyType]} · {GENDER_POLICY_LABELS[l.genderPolicy]}</p>
+        <ExceptionBadges value={l.amenityExceptions} />
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <OwnerCheckedBadge status={l.ownerVerification} />
+          {l.bedsAvailable > 0 && <span>{l.bedsAvailable} {l.bedsAvailable === 1 ? "bed" : "beds"} available</span>}
+        </div>
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-1 border-t border-slate-100 pt-3">
+          <p className="text-xs text-slate-600">From <strong className="text-lg font-bold tracking-tight text-slate-900">{formatRupees(l.fromRent)}</strong> / month</p>
+          <CompareToggle listingId={l.id} />
+        </div>
+        <FreshnessNote freshness={l.freshness} />
+      </div>
     </li>
   );
 }

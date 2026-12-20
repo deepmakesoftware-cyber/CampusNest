@@ -6,7 +6,7 @@ import type { Freshness, VerificationStatus } from "@/lib/types";
 
 export function SampleBadge() {
   return (
-    <span className="inline-block rounded bg-purple-50 px-1.5 py-0.5 text-xs font-medium text-purple-800" title="Created for demonstration. Not a real property.">
+    <span className="media-chip" title="Created for demonstration. Not a real property.">
       Sample listing
     </span>
   );
@@ -16,9 +16,12 @@ export function OwnerCheckedBadge({ status }: { status: VerificationStatus }) {
   if (status !== "VERIFIED") return null;
   return (
     <span
-      className="inline-block rounded bg-teal-50 px-1.5 py-0.5 text-xs font-medium text-teal-800"
+      className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2 py-1 text-xs font-medium text-teal-800"
       title="A CampusNest administrator checked this owner's identity. This is not a guarantee of the property's condition or safety."
     >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Z" /><path d="m8 11 3 3 5-5" />
+      </svg>
       Owner identity checked
     </span>
   );

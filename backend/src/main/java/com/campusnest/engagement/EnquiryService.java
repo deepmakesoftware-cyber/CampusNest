@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.campusnest.common.ProfanityFilter;
 import com.campusnest.auth.UserAccount;
 import com.campusnest.auth.UserAccountRepository;
 import com.campusnest.common.error.ApiException;
@@ -46,6 +47,7 @@ public class EnquiryService {
     /** Starts a thread, or adds to the existing one if this student already asked about this listing. */
     @Transactional
     public EnquiryView start(Long studentId, StartEnquiryRequest request) {
+        ProfanityFilter.check(request.message());
         Listing listing = listings.findById(request.listingId())
                 .filter(PublicListingService::isVisible)
                 .orElseThrow(() -> ApiException.notFound("LISTING_NOT_FOUND", "Listing not found."));
@@ -69,6 +71,7 @@ public class EnquiryService {
 
     @Transactional
     public EnquiryView reply(Long enquiryId, Long userId, ReplyRequest request) {
+        ProfanityFilter.check(request.message());
         Enquiry enquiry = loadForParticipant(enquiryId, userId);
         boolean isStudent = enquiry.getStudent().getId().equals(userId);
         if (request.sharesContact()) {
