@@ -6,7 +6,7 @@ import { useId, type ReactNode } from "react";
 // their input with aria-describedby so screen readers announce them.
 
 const inputClass =
-  "mt-1 block w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-stone-900 " +
+  "mt-1 block w-full rounded-md border border-stone-300 bg-surface px-3 py-2 text-stone-900 " +
   "focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30 " +
   "aria-[invalid=true]:border-red-600 disabled:bg-stone-100 disabled:text-stone-500";
 

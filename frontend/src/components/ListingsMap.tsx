@@ -58,8 +58,8 @@ export default function ListingsMap({ listings, college }: Props) {
         popup.append(link, info);
         L.circleMarker(p, {
           radius: 8,
-          color: l.bedsAvailable > 0 ? "#4338ca" : "#78716c",
-          fillColor: l.bedsAvailable > 0 ? "#818cf8" : "#a8a29e",
+          color: l.bedsAvailable > 0 ? "#285737" : "#78716c",
+          fillColor: l.bedsAvailable > 0 ? "#5f9d6f" : "#a8a29e",
           fillOpacity: 0.85,
         })
           .bindPopup(popup)

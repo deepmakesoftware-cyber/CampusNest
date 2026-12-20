@@ -47,7 +47,7 @@ export default function SignPanel({ agreement: a, onSign, onWithdraw }: {
   const waitingFor = a.parties.filter((p) => !p.signed).map((p) => p.displayName);
 
   return (
-    <section aria-labelledby="sign-heading" className="space-y-4 rounded-lg border border-stone-200 bg-white p-5 print:break-inside-avoid print:border-stone-400">
+    <section aria-labelledby="sign-heading" className="space-y-4 rounded-lg border border-stone-200 bg-surface p-5 print:break-inside-avoid print:border-stone-400">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="sign-heading" className="flex items-center gap-2 text-lg font-semibold text-stone-900">
           <FileSignature className="size-5 text-brand-700" aria-hidden="true" /> Signatures
@@ -95,7 +95,7 @@ export default function SignPanel({ agreement: a, onSign, onWithdraw }: {
         </p>
         <details className="mt-2 print:hidden">
           <summary className="cursor-pointer text-brand-800">Show the exact text that is signed</summary>
-          <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap rounded border border-stone-200 bg-white p-2 font-mono text-xs">{a.canonicalText}</pre>
+          <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap rounded border border-stone-200 bg-surface p-2 font-mono text-xs">{a.canonicalText}</pre>
         </details>
       </div>
 

@@ -73,8 +73,8 @@ export default function LocationMap({ latitude, longitude, onChange, label }: Pr
       if (!markerRef.current) {
         markerRef.current = L.circleMarker([latitude, longitude], {
           radius: 9,
-          color: "#4338ca",
-          fillColor: "#818cf8",
+          color: "#285737",
+          fillColor: "#5f9d6f",
           fillOpacity: 0.8,
         }).addTo(map);
       } else {

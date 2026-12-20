@@ -85,7 +85,7 @@ export default function HouseholdHub() {
 
   if (needsProfile) {
     return (
-      <div className="rounded-lg border border-dashed border-stone-300 bg-white p-8 text-center">
+      <div className="rounded-lg border border-dashed border-stone-300 bg-surface p-8 text-center">
         <h1 className="text-xl font-semibold text-stone-900">Households</h1>
         <p className="mt-2 text-stone-600">
           To join or start a household, first answer the roommate questions. Households use them to see how well you
@@ -143,7 +143,7 @@ export default function HouseholdHub() {
                   <button type="button" onClick={() => act(`${BASE}/invites/${inv.id}/accept`, `You joined ${inv.household.name}.`)}
                     className="rounded-md bg-brand-700 px-3 py-1.5 font-medium text-white">Accept and join</button>
                   <button type="button" onClick={() => act(`${BASE}/invites/${inv.id}/decline`, "Invitation declined.")}
-                    className="rounded-md border border-stone-300 bg-white px-3 py-1.5">Decline</button>
+                    className="rounded-md border border-stone-300 bg-surface px-3 py-1.5">Decline</button>
                 </div>
               </li>
             ))}
@@ -164,7 +164,7 @@ export default function HouseholdHub() {
               <h2 id="my-requests-heading" className="text-lg font-semibold text-stone-900">Your requests to join</h2>
               <ul className="space-y-2">
                 {pendingRequests.map((r) => (
-                  <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-stone-200 bg-white p-3 text-sm">
+                  <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-stone-200 bg-surface p-3 text-sm">
                     <span>
                       <span className="font-medium text-stone-900">{r.household.name}</span>
                       <span className="text-stone-600"> · {r.approvals} of {r.membersNeeded} members have said yes</span>
@@ -182,7 +182,7 @@ export default function HouseholdHub() {
               Households looking for someone{matches ? ` (${matches.length})` : ""}
             </h2>
             {matches === null ? <p className="text-stone-600">Finding households…</p> : matches.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-stone-300 bg-white p-6 text-center text-stone-600">
+              <p className="rounded-lg border border-dashed border-stone-300 bg-surface p-6 text-center text-stone-600">
                 No household with an open spot fits you right now. Only households where you have no dealbreaker with
                 any member, and the rent fits your budget, are shown.
               </p>
@@ -315,7 +315,7 @@ function MatchCard({ match, onJoin }: { match: HouseholdMatch; onJoin: (message:
   const status = match.myRequestStatus;
 
   return (
-    <li className="rounded-lg border border-stone-200 bg-white p-4">
+    <li className="rounded-lg border border-stone-200 bg-surface p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="font-semibold text-stone-900">{h.name}</div>
@@ -418,7 +418,7 @@ function HouseholdForm({ initial, submitLabel, onSubmit, onCancel }: {
 function StartHousehold({ save }: { save: Save }) {
   const [open, setOpen] = useState(false);
   return (
-    <section aria-labelledby="start-heading" className="rounded-lg border border-stone-200 bg-white p-5">
+    <section aria-labelledby="start-heading" className="rounded-lg border border-stone-200 bg-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="start-heading" className="text-lg font-semibold text-stone-900">Living with others already?</h2>
@@ -458,7 +458,7 @@ function MyHousehold({ h, act, save }: { h: HouseholdView; act: Act; save: Save 
   const [confirmLeave, setConfirmLeave] = useState(false);
 
   return (
-    <section aria-labelledby="mine-heading" className="space-y-5 rounded-lg border border-stone-200 bg-white p-5">
+    <section aria-labelledby="mine-heading" className="space-y-5 rounded-lg border border-stone-200 bg-surface p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-medium uppercase tracking-wide text-brand-700">Your household</p>
@@ -604,7 +604,7 @@ function MyHousehold({ h, act, save }: { h: HouseholdView; act: Act; save: Save 
               <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-stone-50 px-3 py-2">
                 <span>{i.inviteeName} invited{i.invitedByName && ` by ${i.invitedByName}`} · {formatDate(i.createdAt)} · waiting</span>
                 <button type="button" onClick={() => act(`${BASE}/invites/${i.id}/withdraw`, "Invitation withdrawn.")}
-                  className="rounded-md border border-stone-300 bg-white px-3 py-1">Withdraw</button>
+                  className="rounded-md border border-stone-300 bg-surface px-3 py-1">Withdraw</button>
               </li>
             ))}
           </ul>

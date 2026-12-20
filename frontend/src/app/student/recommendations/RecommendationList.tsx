@@ -30,7 +30,7 @@ export default function RecommendationList() {
 
   if (missing) {
     return (
-      <div className="rounded-lg border border-dashed border-stone-300 bg-white p-8 text-center">
+      <div className="rounded-lg border border-dashed border-stone-300 bg-surface p-8 text-center">
         <h1 className="text-xl font-semibold text-stone-900">Tell us a little first</h1>
         <p className="mt-2 text-stone-600">
           {missing === "COLLEGE_REQUIRED"
@@ -60,7 +60,7 @@ export default function RecommendationList() {
         <Link href="/student/preferences" className="text-sm text-brand-700 underline underline-offset-4">Change preferences</Link>
       </div>
 
-      <details className="rounded-lg border border-stone-200 bg-white p-4 text-sm text-stone-700">
+      <details className="rounded-lg border border-stone-200 bg-surface p-4 text-sm text-stone-700">
         <summary className="cursor-pointer font-medium text-stone-900">How is the score calculated?</summary>
         <p className="mt-2">
           Every listing gets five part-scores out of 100: <b>budget</b> (30%), <b>commute</b> (25%), <b>room type</b> (15%),{" "}
@@ -84,7 +84,7 @@ export default function RecommendationList() {
       )}
 
       {data.items.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-stone-300 bg-white p-8 text-center text-stone-600">
+        <div className="rounded-lg border border-dashed border-stone-300 bg-surface p-8 text-center text-stone-600">
           No listing fits right now. Try a higher budget or a longer commute in your preferences.
         </div>
       ) : (
@@ -92,7 +92,7 @@ export default function RecommendationList() {
           {data.items.map((item, index) => {
             const r = item.result;
             return (
-              <li key={item.listingId} className="card-hover rounded-lg border border-stone-200 bg-white p-4">
+              <li key={item.listingId} className="card-hover rounded-lg border border-stone-200 bg-surface p-4">
                 <div className="flex flex-col gap-4 sm:flex-row">
                   {item.coverImageUrl && (
                     // eslint-disable-next-line @next/next/no-img-element -- photos are served by our own API

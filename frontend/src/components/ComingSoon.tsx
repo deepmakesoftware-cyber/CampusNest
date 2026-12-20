@@ -3,7 +3,7 @@
 
 export default function ComingSoon({ items }: { items: { title: string; phase: string; description: string }[] }) {
   return (
-    <section className="rounded-lg border border-dashed border-stone-300 bg-white p-5 sm:p-6">
+    <section className="rounded-lg border border-dashed border-stone-300 bg-surface p-5 sm:p-6">
       <h2 className="text-lg font-semibold text-stone-900">Coming in upcoming releases</h2>
       <p className="mt-1 text-sm text-stone-600">These features are planned and not available yet.</p>
       <ul className="mt-4 space-y-3">

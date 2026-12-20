@@ -24,7 +24,7 @@ const STATE: Record<SimState, { label: string; className: string }> = {
   ASLEEP: { label: "Asleep", className: "bg-indigo-900" },
   OUT: { label: "At college", className: "bg-stone-200" },
   STUDYING: { label: "Studying", className: "bg-teal-500" },
-  HOME: { label: "At home", className: "bg-white" },
+  HOME: { label: "At home", className: "bg-surface" },
   GUESTS: { label: "Guests over", className: "bg-fuchsia-600" },
   NOISY: { label: "Music or calls", className: "bg-amber-400" },
 };
@@ -74,7 +74,7 @@ export default function ConflictSimulator() {
 
   if (!withId) {
     return (
-      <div className="rounded-lg border border-dashed border-stone-300 bg-white p-8 text-center">
+      <div className="rounded-lg border border-dashed border-stone-300 bg-surface p-8 text-center">
         <h1 className="text-xl font-semibold text-stone-900">Simulate a week together</h1>
         <p className="mt-2 text-stone-600">Open a roommate match, connection or household member and choose “Simulate a week”.</p>
         <Link href="/student/roommates" className="mt-4 inline-block rounded-md bg-brand-700 px-4 py-2 font-medium text-white">Go to roommates</Link>
@@ -127,7 +127,7 @@ export default function ConflictSimulator() {
 
       {sim && (
         <div className={`space-y-6 ${loading ? "opacity-60" : ""}`} aria-busy={loading}>
-          <section aria-labelledby="summary-heading" className="rounded-lg border border-stone-200 bg-white p-5">
+          <section aria-labelledby="summary-heading" className="rounded-lg border border-stone-200 bg-surface p-5">
             <h2 id="summary-heading" className="text-lg font-semibold text-stone-900">
               {counts.every(([, n]) => n === 0) ? "No clashes found in a typical week" :
                 `${counts.reduce((s, [, n]) => s + n, 0)} things to agree on`}
@@ -153,7 +153,7 @@ export default function ConflictSimulator() {
             <h2 id="categories-heading" className="text-lg font-semibold text-stone-900">Likely clashes, riskiest first</h2>
             <ul className="grid gap-4 lg:grid-cols-2">
               {sim.categories.map((c) => (
-                <li key={c.category} className="rounded-lg border border-stone-200 bg-white p-4">
+                <li key={c.category} className="rounded-lg border border-stone-200 bg-surface p-4">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <h3 className="font-semibold text-stone-900">{c.label}</h3>
                     <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-sm font-medium ${RISK[c.risk].className}`}>
@@ -182,7 +182,7 @@ export default function ConflictSimulator() {
             </ul>
           </section>
 
-          <details className="rounded-lg border border-stone-200 bg-white p-4 text-sm">
+          <details className="rounded-lg border border-stone-200 bg-surface p-4 text-sm">
             <summary className="cursor-pointer font-medium text-stone-900">How the week is simulated</summary>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-stone-700">
               {sim.assumptions.map((a) => <li key={a}>{a}</li>)}
@@ -216,7 +216,7 @@ function WhatIfForm({ mine, params, onApply, applied }: {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-lg border border-stone-200 bg-white p-4">
+    <form onSubmit={submit} className="rounded-lg border border-stone-200 bg-surface p-4">
       <h2 className="text-base font-semibold text-stone-900">What if I changed…</h2>
       <p className="text-sm text-stone-600">Try different habits for yourself. Nothing is saved.</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_10rem_10rem_auto] lg:items-end">
@@ -249,7 +249,7 @@ function WeekChart({ week, nameA, nameB }: { week: SimHour[]; nameA: string; nam
   const byDay = DAYS.map((_, d) => week.filter((h) => h.day === d));
   const clashHours = week.filter((h) => h.clash).length;
   return (
-    <section aria-labelledby="week-heading" className="rounded-lg border border-stone-200 bg-white p-5">
+    <section aria-labelledby="week-heading" className="rounded-lg border border-stone-200 bg-surface p-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id="week-heading" className="text-lg font-semibold text-stone-900">Your simulated week</h2>

@@ -23,7 +23,7 @@ export default function AccountForms() {
 
 function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
-    <section className="rounded-lg border border-stone-200 bg-white p-5 sm:p-6">
+    <section className="rounded-lg border border-stone-200 bg-surface p-5 sm:p-6">
       <h2 className="text-lg font-semibold text-stone-900">{title}</h2>
       {description && <p className="mt-1 text-sm text-stone-600">{description}</p>}
       <div className="mt-5">{children}</div>

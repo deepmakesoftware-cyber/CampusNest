@@ -48,7 +48,7 @@ export default function RoommateHub() {
 
   if (needsProfile) {
     return (
-      <div className="rounded-lg border border-dashed border-stone-300 bg-white p-8 text-center">
+      <div className="rounded-lg border border-dashed border-stone-300 bg-surface p-8 text-center">
         <h1 className="text-xl font-semibold text-stone-900">Find a compatible roommate</h1>
         <p className="mt-2 text-stone-600">
           Answer a few questions about your habits. Only students who also opted in can see you, and they see only your
@@ -91,7 +91,7 @@ export default function RoommateHub() {
           ["connections", `Connections (${connections.length})`],
         ] as [Tab, string][]).map(([t, label]) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-            className={`rounded-full border px-3 py-1 text-sm ${tab === t ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-white text-stone-700"}`}>
+            className={`rounded-full border px-3 py-1 text-sm ${tab === t ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-surface text-stone-700"}`}>
             {label}
           </button>
         ))}
@@ -102,7 +102,7 @@ export default function RoommateHub() {
       {tab === "matches" && (
         matches === null ? <p className="text-stone-600">Finding matches…</p> :
         matches.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-stone-300 bg-white p-6 text-center text-stone-600">
+          <p className="rounded-lg border border-dashed border-stone-300 bg-surface p-6 text-center text-stone-600">
             No compatible students yet. Check back as more students join.
           </p>
         ) : (
@@ -120,7 +120,7 @@ export default function RoommateHub() {
         requests.length === 0 ? <p className="text-stone-600">No pending requests.</p> : (
           <ul className="space-y-3">
             {requests.map((r) => (
-              <li key={r.id} className="rounded-lg border border-stone-200 bg-white p-4 text-sm">
+              <li key={r.id} className="rounded-lg border border-stone-200 bg-surface p-4 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-medium text-stone-900">
                     {r.direction === "RECEIVED" ? `${r.person?.shortName ?? "A student"} wants to connect` : `You asked ${r.person?.shortName ?? "a student"} to connect`}
@@ -148,7 +148,7 @@ export default function RoommateHub() {
         connections.length === 0 ? <p className="text-stone-600">No connections yet. When both of you accept, contact details appear here.</p> : (
           <ul className="space-y-3">
             {connections.map((c) => (
-              <li key={c.requestId} className="rounded-lg border border-stone-200 bg-white p-4 text-sm">
+              <li key={c.requestId} className="rounded-lg border border-stone-200 bg-surface p-4 text-sm">
                 <div className="font-medium text-stone-900">{c.displayName}</div>
                 <div className="text-stone-600">{[c.course, c.college].filter(Boolean).join(" · ")}</div>
                 <div className="mt-2 text-stone-800">{c.email}{c.phone && ` · ${c.phone}`}</div>
@@ -177,7 +177,7 @@ function MatchCard({ match, onConnect, onBlock }: { match: MatchView; onConnect:
   const [text, setText] = useState("");
 
   return (
-    <li className="rounded-lg border border-stone-200 bg-white p-4">
+    <li className="rounded-lg border border-stone-200 bg-surface p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="font-semibold text-stone-900">{p.shortName}</div>

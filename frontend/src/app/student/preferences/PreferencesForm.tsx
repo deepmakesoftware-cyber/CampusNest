@@ -92,7 +92,7 @@ export default function PreferencesForm() {
       </div>
       {message && <FormMessage kind={message.kind}>{message.text}</FormMessage>}
 
-      <section className="space-y-4 rounded-lg border border-stone-200 bg-white p-5">
+      <section className="space-y-4 rounded-lg border border-stone-200 bg-surface p-5">
         <h2 className="font-semibold text-stone-900">Budget and commute</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField label="Rent budget per month (₹)" value={rentBudget} onChange={setRentBudget} inputMode="numeric" error={fieldErrors.rentBudget} />
@@ -113,7 +113,7 @@ export default function PreferencesForm() {
         <SelectField label="How will you usually travel?" value={mode} onChange={(v) => setMode(v as TravelMode)} options={MODES} />
       </section>
 
-      <section className="space-y-4 rounded-lg border border-stone-200 bg-white p-5">
+      <section className="space-y-4 rounded-lg border border-stone-200 bg-surface p-5">
         <h2 className="font-semibold text-stone-900">Room type, in order of preference</h2>
         <div className="grid gap-3 sm:grid-cols-3">
           {["1st choice", "2nd choice", "3rd choice"].map((label, i) => (
@@ -122,7 +122,7 @@ export default function PreferencesForm() {
         </div>
       </section>
 
-      <section className="rounded-lg border border-stone-200 bg-white p-5">
+      <section className="rounded-lg border border-stone-200 bg-surface p-5">
         <h2 className="font-semibold text-stone-900">Amenities</h2>
         <p className="mt-1 text-sm text-stone-600">“Must have” counts twice as much as “nice to have”.</p>
         <div className="mt-4 space-y-2">
@@ -134,7 +134,7 @@ export default function PreferencesForm() {
                 {(["must", "nice", "none"] as Wish[]).map((w) => {
                   const checked = (wishes[a.code] ?? "none") === w;
                   return (
-                    <label key={w} className={`cursor-pointer rounded border px-2 py-1 ${checked ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-white text-stone-700"}`}>
+                    <label key={w} className={`cursor-pointer rounded border px-2 py-1 ${checked ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-surface text-stone-700"}`}>
                       <input type="radio" name={`wish-${a.code}`} checked={checked} onChange={() => setWishes({ ...wishes, [a.code]: w })} className="sr-only" />
                       {w === "must" ? "Must have" : w === "nice" ? "Nice to have" : "Don't mind"}
                     </label>

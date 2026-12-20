@@ -2,32 +2,37 @@
 
 /* ---------------- Design tokens ----------------
    The colour scheme is defined here once. Components use the names below, never raw colours:
-   - brand-*  : the CampusNest colour (a friendly indigo) for buttons, links, highlights.
-   - stone-*  : warm greys for text, borders and quiet surfaces.
-   - amber / red / green stay reserved for warnings, errors and success.
-   To change the brand colour, point the brand-* steps at another Tailwind ramp. */
+   - brand-*  : the CampusNest colour (a deep forest green) for buttons, links, highlights.
+   - surface  : warm ivory for cards, panels and inputs (instead of stark white).
+   - stone-*  : warm greys for text and borders.
+   - amber / red stay reserved for warnings and errors.
+   To change the scheme, edit the values in this block only. */
 :root {
-  --background: #faf8f5; /* warm off-white */
-  --foreground: #1c1917; /* stone-900 */
+  --background: #f5efe4; /* warm sand */
+  --foreground: #1f1a14; /* warm near-black */
+  --surface: #fffcf6;    /* ivory */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+}
 
-  --color-brand-50: var(--color-indigo-50);
-  --color-brand-100: var(--color-indigo-100);
-  --color-brand-200: var(--color-indigo-200);
-  --color-brand-300: var(--color-indigo-300);
-  --color-brand-400: var(--color-indigo-400);
-  --color-brand-500: var(--color-indigo-500);
-  --color-brand-600: var(--color-indigo-600);
-  --color-brand-700: var(--color-indigo-700);
-  --color-brand-800: var(--color-indigo-800);
-  --color-brand-900: var(--color-indigo-900);
-  --color-brand-950: var(--color-indigo-950);
+@theme {
+  --color-brand-50: #eff6f0;
+  --color-brand-100: #dbebde;
+  --color-brand-200: #b9d8bf;
+  --color-brand-300: #8dbd98;
+  --color-brand-400: #5f9d6f;
+  --color-brand-500: #418354;
+  --color-brand-600: #316a42;
+  --color-brand-700: #285737;
+  --color-brand-800: #21462e;
+  --color-brand-900: #1c3a27;
+  --color-brand-950: #0e2115;
 }
 
 /* ---------------- Size: fits any screen ----------------
@@ -93,7 +98,7 @@ button:not(:disabled):active {
 }
 .card-hover:hover {
   transform: translateY(-3px);
-  box-shadow: 0 12px 28px -14px rgb(67 56 202 / 0.35);
+  box-shadow: 0 12px 28px -14px rgb(40 87 55 / 0.30);
   border-color: var(--color-brand-300);
 }
 

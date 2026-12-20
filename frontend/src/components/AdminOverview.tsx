@@ -20,7 +20,7 @@ export default function AdminOverview() {
   return (
     <div className="mb-6 grid gap-3 sm:grid-cols-3">
       {items.map((i) => (
-        <Link key={i.href} href={i.href} className="card-hover rounded-lg border border-stone-200 bg-white p-3">
+        <Link key={i.href} href={i.href} className="card-hover rounded-lg border border-stone-200 bg-surface p-3">
           <div className={`text-2xl font-semibold ${i.value > 0 ? "text-stone-900" : "text-stone-400"}`}>{i.value}</div>
           <div className="text-sm text-stone-600">{i.label}</div>
         </Link>

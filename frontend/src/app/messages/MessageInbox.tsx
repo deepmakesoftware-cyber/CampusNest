@@ -29,14 +29,14 @@ export default function MessageInbox() {
       </p>
       {error && <div className="mt-4"><FormMessage kind="error">{error}</FormMessage></div>}
       {items && items.length === 0 && (
-        <div className="mt-6 rounded-lg border border-dashed border-stone-300 bg-white p-8 text-center text-stone-600">
+        <div className="mt-6 rounded-lg border border-dashed border-stone-300 bg-surface p-8 text-center text-stone-600">
           {role === "OWNER" ? "No messages yet. Students can contact you once your listing is published." : (
             <>No conversations yet. <Link href="/listings" className="text-brand-700 underline underline-offset-4">Find a place</Link> and message the owner.</>
           )}
         </div>
       )}
       {items && items.length > 0 && (
-        <ul className="mt-6 divide-y divide-stone-100 rounded-lg border border-stone-200 bg-white">
+        <ul className="mt-6 divide-y divide-stone-100 rounded-lg border border-stone-200 bg-surface">
           {items.map((e) => (
             <li key={e.id}>
               <Link href={`/messages/${e.id}`} className="block px-4 py-3 hover:bg-stone-50">

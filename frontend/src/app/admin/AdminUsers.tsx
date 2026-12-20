@@ -73,7 +73,7 @@ export default function AdminUsers() {
             }}
             aria-pressed={roleFilter === f.value}
             className={`rounded-full border px-3 py-1 text-sm ${
-              roleFilter === f.value ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-white text-stone-700"
+              roleFilter === f.value ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-surface text-stone-700"
             }`}
           >
             {f.label}
@@ -99,7 +99,7 @@ export default function AdminUsers() {
       )}
 
       {data && data.items.length > 0 && (
-        <div className="mt-4 overflow-x-auto rounded-lg border border-stone-200 bg-white">
+        <div className="mt-4 overflow-x-auto rounded-lg border border-stone-200 bg-surface">
           <table className="min-w-full text-left text-sm">
             <thead className="border-b border-stone-200 bg-stone-50 text-stone-600">
               <tr>

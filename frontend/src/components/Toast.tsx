@@ -38,8 +38,8 @@ function subscribe(listener: () => void) {
 const EMPTY: ToastItem[] = [];
 
 const KIND_CLASSES: Record<ToastKind, string> = {
-  success: "border-brand-200 bg-white text-stone-900",
-  info: "border-stone-200 bg-white text-stone-900",
+  success: "border-brand-200 bg-surface text-stone-900",
+  info: "border-stone-200 bg-surface text-stone-900",
   error: "border-red-200 bg-red-50 text-red-900",
 };
 const KIND_ICON: Record<ToastKind, string> = { success: "✓", info: "i", error: "!" };

@@ -45,7 +45,7 @@ export default function StudentHome() {
       )}
 
       {profile && (
-        <section className="rounded-xl border border-stone-200 bg-white p-6">
+        <section className="rounded-xl border border-stone-200 bg-surface p-6">
           <h2 className="text-lg font-semibold text-stone-900">Your college</h2>
           {profile.collegeName ? (
             <p className="mt-2 text-stone-700">
@@ -75,7 +75,7 @@ export default function StudentHome() {
           { href: "/messages", title: "Messages", text: "Your conversations with owners", icon: MessageSquare },
           { href: "/student/gap-stay", title: "Gap-stay planner", text: "Where to stay until your room is free", icon: CalendarClock },
         ].map(({ href, title, text, icon: Icon }) => (
-          <Link key={href} href={href} className="card-hover flex gap-4 rounded-xl border border-stone-200 bg-white p-5">
+          <Link key={href} href={href} className="card-hover flex gap-4 rounded-xl border border-stone-200 bg-surface p-5">
             <span className="flex h-11 w-11 flex-none items-center justify-center rounded-lg bg-brand-50 text-brand-700">
               <Icon className="h-6 w-6" aria-hidden="true" />
             </span>

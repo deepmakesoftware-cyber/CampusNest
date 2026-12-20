@@ -50,7 +50,7 @@ export default function RegisterForm() {
             <label
               key={choice.value}
               className={`cursor-pointer rounded-lg border p-3 ${
-                role === choice.value ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600" : "border-stone-300 bg-white"
+                role === choice.value ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600" : "border-stone-300 bg-surface"
               }`}
             >
               <input

@@ -83,7 +83,7 @@ export default function GapStayPlanner() {
         </p>
       </div>
 
-      <form onSubmit={submit} noValidate className="rounded-lg border border-stone-200 bg-white p-5">
+      <form onSubmit={submit} noValidate className="rounded-lg border border-stone-200 bg-surface p-5">
         {target && (
           <p className="mb-4 text-sm text-stone-700">
             Waiting for{" "}
@@ -143,7 +143,7 @@ export default function GapStayPlanner() {
           )}
 
           {plan.options.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-stone-300 bg-white p-6 text-stone-700">
+            <div className="rounded-lg border border-dashed border-stone-300 bg-surface p-6 text-stone-700">
               <p className="font-medium">What you can do</p>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
                 {target && <li>Ask the owner of {target.title} if they can hold the bed, or have a free bed in another room type until then.</li>}
@@ -197,7 +197,7 @@ function OptionCard({ option: o, plan }: { option: GapStayOption; plan: GapStayP
   }
 
   return (
-    <li className="card-hover rounded-lg border border-stone-200 bg-white p-5">
+    <li className="card-hover rounded-lg border border-stone-200 bg-surface p-5">
       <div className="grid items-start gap-4 sm:grid-cols-[1fr_auto]">
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">

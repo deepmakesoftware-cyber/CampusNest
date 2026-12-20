@@ -39,7 +39,7 @@ export default function ReportQueue() {
       <div className="mt-4 flex gap-2">
         {(["OPEN", "UPHELD", "DISMISSED"] as const).map((s) => (
           <button key={s} type="button" aria-pressed={status === s} onClick={() => setStatus(s)}
-            className={`rounded-full border px-3 py-1 text-sm ${status === s ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-white text-stone-700"}`}>
+            className={`rounded-full border px-3 py-1 text-sm ${status === s ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-surface text-stone-700"}`}>
             {s === "OPEN" ? "Open" : s === "UPHELD" ? "Upheld" : "Dismissed"}
           </button>
         ))}
@@ -81,7 +81,7 @@ function ReportItem({ report: r, onResolved, onError }: { report: ReportView; on
   const link = r.targetType === "LISTING" ? `/admin/listings/${r.targetId}` : r.targetType === "USER" ? "/admin" : null;
 
   return (
-    <li className="rounded-lg border border-stone-200 bg-white p-4 text-sm">
+    <li className="rounded-lg border border-stone-200 bg-surface p-4 text-sm">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="font-medium text-stone-900">{REASON_LABELS[r.reason]}</span>
         <span className="text-xs text-stone-500">{formatDateTime(r.createdAt)} · reported by {r.reporterName}</span>

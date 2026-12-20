@@ -26,10 +26,10 @@ const EXAMPLE_PARTS = [
 export default function Home() {
   return (
     <main className="w-full">
-      <section className="border-b border-stone-200 bg-gradient-to-br from-brand-50 via-white to-amber-50">
+      <section className="border-b border-stone-200 bg-gradient-to-br from-brand-50 via-surface to-amber-50">
         <div className="mx-auto grid w-full max-w-page items-center gap-12 page-x py-16 lg:grid-cols-[1.1fr_1fr] lg:py-24">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm font-medium text-brand-800 shadow-sm ring-1 ring-brand-100">
+            <p className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1 text-sm font-medium text-brand-800 shadow-sm ring-1 ring-brand-100">
               For students in Mumbai · starting with VJTI
             </p>
             <h1 className="mt-5 text-4xl font-bold tracking-tight text-stone-900 lg:text-5xl 2xl:text-6xl">
@@ -44,7 +44,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xl shadow-brand-900/5">
+          <div className="rounded-2xl border border-stone-200 bg-surface p-6 shadow-xl shadow-brand-900/5">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-sm text-stone-500">Example recommendation</p>
@@ -77,7 +77,7 @@ export default function Home() {
         <h2 className="text-2xl font-semibold text-stone-900">Everything you need to choose, in one place</h2>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="card-hover rounded-xl border border-stone-200 bg-white p-6">
+            <div key={title} className="card-hover rounded-xl border border-stone-200 bg-surface p-6">
               <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
                 <Icon className="h-6 w-6" aria-hidden="true" />
               </span>
@@ -88,7 +88,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="border-t border-stone-200 bg-white">
+      <section className="border-t border-stone-200 bg-surface">
         <div className="mx-auto w-full max-w-page page-x py-16">
           <h2 className="text-2xl font-semibold text-stone-900">How it works</h2>
           <ol className="mt-8 grid gap-6 md:grid-cols-3">

@@ -136,7 +136,7 @@ export default function CompareView() {
 
   if (!ids) {
     return (
-      <div className="rounded-lg border border-dashed border-stone-300 bg-white p-8 text-center text-stone-600">
+      <div className="rounded-lg border border-dashed border-stone-300 bg-surface p-8 text-center text-stone-600">
         Choose 2 to {MAX_COMPARE} listings with “+ Compare” on the search or recommendations page.{" "}
         <Link href="/listings" className="text-brand-700 underline underline-offset-4">Browse listings</Link>
       </div>
@@ -170,10 +170,10 @@ export default function CompareView() {
         <button type="button" onClick={clear} className="text-sm text-stone-600 underline underline-offset-4">Clear shortlist</button>
       </div>
 
-      <div className="flex flex-wrap items-end gap-4 rounded-lg border border-stone-200 bg-white p-4 text-sm">
+      <div className="flex flex-wrap items-end gap-4 rounded-lg border border-stone-200 bg-surface p-4 text-sm">
         <div>
           <label htmlFor="mode" className="block font-medium text-stone-800">Assume travel by</label>
-          <select id="mode" value={choice} onChange={(e) => setChoice(e.target.value as Choice)} className="mt-1 rounded-md border border-stone-300 bg-white px-2 py-1.5">
+          <select id="mode" value={choice} onChange={(e) => setChoice(e.target.value as Choice)} className="mt-1 rounded-md border border-stone-300 bg-surface px-2 py-1.5">
             <option value="SUGGESTED">Suggested (cheapest within your {data.maxCommuteMinutes}-min limit)</option>
             {MODES.map((m) => <option key={m} value={m}>{MODE_LABELS[m]}</option>)}
           </select>
@@ -189,13 +189,13 @@ export default function CompareView() {
       </div>
 
       {points.length >= 1 && (
-        <section className="rounded-lg border border-stone-200 bg-white p-4">
+        <section className="rounded-lg border border-stone-200 bg-surface p-4">
           <h2 className="font-semibold text-stone-900">Estimated monthly cost vs commute time</h2>
           <CostCommuteChart points={points} bestValue={data.bestValueByMode[choice] ?? []} />
         </section>
       )}
 
-      <section className="overflow-x-auto rounded-lg border border-stone-200 bg-white">
+      <section className="overflow-x-auto rounded-lg border border-stone-200 bg-surface">
         <table className="min-w-full text-left text-sm">
           <caption className="sr-only">Comparison of selected listings</caption>
           <thead className="border-b border-stone-200 bg-stone-50 align-top">

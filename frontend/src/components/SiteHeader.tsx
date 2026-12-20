@@ -63,7 +63,7 @@ export default function SiteHeader() {
   const items = NAV[role ?? "ANON"];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur print:hidden">
+    <header className="sticky top-0 z-30 border-b border-stone-200 bg-surface/95 backdrop-blur print:hidden">
       <div className="mx-auto flex w-full max-w-page flex-wrap items-center justify-between gap-x-2 gap-y-2 page-x sm:gap-x-5 py-3 xl:h-16 xl:flex-nowrap xl:py-0">
         <Link href="/" className="flex items-center gap-2 whitespace-nowrap text-lg font-bold text-brand-800 sm:text-xl">
           <span className="flex size-8 items-center justify-center rounded-lg bg-brand-700 text-white sm:size-9">

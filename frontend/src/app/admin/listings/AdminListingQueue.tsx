@@ -55,7 +55,7 @@ export default function AdminListingQueue() {
             }}
             aria-pressed={tab === t.value}
             className={`rounded-full border px-3 py-1 text-sm ${
-              tab === t.value ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-white text-stone-700"
+              tab === t.value ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-surface text-stone-700"
             }`}
           >
             {t.label}
@@ -70,7 +70,7 @@ export default function AdminListingQueue() {
       )}
 
       {data && data.items.length > 0 && (
-        <ul className="mt-4 divide-y divide-stone-100 rounded-lg border border-stone-200 bg-white">
+        <ul className="mt-4 divide-y divide-stone-100 rounded-lg border border-stone-200 bg-surface">
           {data.items.map((l) => (
             <li key={l.id}>
               <Link href={`/admin/listings/${l.id}`} className="flex flex-col gap-1 px-4 py-3 hover:bg-stone-50 sm:flex-row sm:items-center sm:justify-between">

@@ -33,7 +33,7 @@ function Scale({ label, value, onChange, low, high }: { label: string; value: nu
       <div className="mt-1 flex items-center gap-2 text-xs text-stone-500">
         <span>{low}</span>
         {[1, 2, 3, 4, 5].map((n) => (
-          <label key={n} className={`cursor-pointer rounded border px-2.5 py-1 text-sm ${value === n ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-white text-stone-700"}`}>
+          <label key={n} className={`cursor-pointer rounded border px-2.5 py-1 text-sm ${value === n ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-surface text-stone-700"}`}>
             <input type="radio" checked={value === n} onChange={() => onChange(n)} className="sr-only" />
             {n}
           </label>
@@ -96,7 +96,7 @@ export default function RoommateProfileForm() {
       </div>
       {message && <FormMessage kind="error">{message}</FormMessage>}
 
-      <section className="space-y-4 rounded-lg border border-stone-200 bg-white p-5">
+      <section className="space-y-4 rounded-lg border border-stone-200 bg-surface p-5">
         <label className="flex items-start gap-2 text-sm text-stone-800">
           <input type="checkbox" checked={p.discoverable} onChange={(e) => set({ discoverable: e.target.checked })} className="mt-0.5" />
           <span><span className="font-medium">Show me to other students looking for roommates</span><br />
@@ -104,7 +104,7 @@ export default function RoommateProfileForm() {
         </label>
       </section>
 
-      <section className="space-y-4 rounded-lg border border-stone-200 bg-white p-5">
+      <section className="space-y-4 rounded-lg border border-stone-200 bg-surface p-5">
         <h2 className="font-semibold text-stone-900">Budget and area</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField label="Minimum rent you'd pay (₹/month)" value={min} onChange={setMin} inputMode="numeric" error={fieldErrors.budgetMin} />
@@ -121,7 +121,7 @@ export default function RoommateProfileForm() {
               {LOCALITIES.map((loc) => {
                 const on = p.preferredLocalities.includes(loc);
                 return (
-                  <label key={loc} className={`cursor-pointer rounded-full border px-3 py-1 text-sm ${on ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-white text-stone-700"}`}>
+                  <label key={loc} className={`cursor-pointer rounded-full border px-3 py-1 text-sm ${on ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-surface text-stone-700"}`}>
                     <input type="checkbox" checked={on} className="sr-only"
                       onChange={() => set({ preferredLocalities: on ? p.preferredLocalities.filter((x) => x !== loc) : [...p.preferredLocalities, loc] })} />
                     {loc}
@@ -133,7 +133,7 @@ export default function RoommateProfileForm() {
         )}
       </section>
 
-      <section className="space-y-4 rounded-lg border border-stone-200 bg-white p-5">
+      <section className="space-y-4 rounded-lg border border-stone-200 bg-surface p-5">
         <h2 className="font-semibold text-stone-900">Daily habits</h2>
         <SelectField label="When do you usually sleep?" value={p.sleepSchedule} onChange={(v) => set({ sleepSchedule: v as SleepSchedule })} options={optionsFrom(SLEEP_LABELS)} />
         <SelectField label="How do you like to study at home?" value={p.studyEnvironment} onChange={(v) => set({ studyEnvironment: v as StudyEnvironment })} options={optionsFrom(STUDY_LABELS)} />
@@ -153,7 +153,7 @@ export default function RoommateProfileForm() {
         </label>
       </section>
 
-      <section className="rounded-lg border border-stone-200 bg-white p-5">
+      <section className="rounded-lg border border-stone-200 bg-surface p-5">
         <TextField label="A line about you (optional)" value={p.about ?? ""} onChange={(v) => set({ about: v })} maxLength={300}
           hint="For example your course or routine. Please don't add phone numbers or social media handles here." />
       </section>

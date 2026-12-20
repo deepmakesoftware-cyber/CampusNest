@@ -35,7 +35,7 @@ const INITIAL: Filters = {
   sort: "DISTANCE_ASC",
 };
 
-const selectClass = "mt-1 block w-full rounded-md border border-stone-300 bg-white px-2 py-1.5 text-sm";
+const selectClass = "mt-1 block w-full rounded-md border border-stone-300 bg-surface px-2 py-1.5 text-sm";
 
 export default function ListingSearch() {
   const { state } = useAuth();
@@ -98,7 +98,7 @@ export default function ListingSearch() {
 
   return (
     <div className="mt-6 grid gap-8 lg:grid-cols-[18rem_1fr]">
-      <aside aria-label="Filters" className="space-y-5 rounded-xl border border-stone-200 bg-white p-5 text-sm lg:sticky lg:top-20 lg:self-start">
+      <aside aria-label="Filters" className="space-y-5 rounded-xl border border-stone-200 bg-surface p-5 text-sm lg:sticky lg:top-20 lg:self-start">
         <form onSubmit={submitSearch}>
           <label htmlFor="q" className="block font-medium text-stone-800">Search</label>
           <div className="mt-1 flex gap-2">
@@ -181,14 +181,14 @@ export default function ListingSearch() {
           </p>
           <div className="flex items-center gap-3 text-sm">
             <label htmlFor="sort" className="text-stone-600">Sort</label>
-            <select id="sort" value={filters.sort} onChange={(e) => set({ sort: e.target.value as SortOrder })} className="rounded-md border border-stone-300 bg-white px-2 py-1">
+            <select id="sort" value={filters.sort} onChange={(e) => set({ sort: e.target.value as SortOrder })} className="rounded-md border border-stone-300 bg-surface px-2 py-1">
               <option value="DISTANCE_ASC">Nearest first</option>
               <option value="RENT_ASC">Lowest rent first</option>
               <option value="RECENTLY_CONFIRMED">Recently confirmed</option>
             </select>
             <div className="flex overflow-hidden rounded-md border border-stone-300" role="group" aria-label="View">
               {(["list", "map"] as const).map((v) => (
-                <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={`px-3 py-1 ${view === v ? "bg-stone-800 text-white" : "bg-white"}`}>
+                <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={`px-3 py-1 ${view === v ? "bg-stone-800 text-white" : "bg-surface"}`}>
                   {v === "list" ? "List" : "Map"}
                 </button>
               ))}
@@ -199,7 +199,7 @@ export default function ListingSearch() {
         {error && <div className="mt-4"><FormMessage kind="error">{error}</FormMessage></div>}
 
         {results && results.items.length === 0 && (
-          <div className="mt-8 rounded-lg border border-dashed border-stone-300 bg-white p-8 text-center">
+          <div className="mt-8 rounded-lg border border-dashed border-stone-300 bg-surface p-8 text-center">
             <p className="font-medium text-stone-900">No listings match these filters.</p>
             <p className="mt-1 text-sm text-stone-600">Try a higher rent limit, a larger distance, or fewer “must have” amenities.</p>
           </div>
@@ -232,7 +232,7 @@ export default function ListingSearch() {
 
 function ResultCard({ listing: l }: { listing: ListingCard }) {
   return (
-    <li className="card-hover overflow-hidden rounded-xl border border-stone-200 bg-white">
+    <li className="card-hover overflow-hidden rounded-xl border border-stone-200 bg-surface">
       <Link href={`/listings/${l.id}`} className="block hover:bg-stone-50">
         {l.coverImageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- photos are served by our own API

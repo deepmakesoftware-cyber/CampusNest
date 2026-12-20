@@ -78,7 +78,7 @@ export default function RecoveryCenter() {
         </p>
       </div>
 
-      <section className="rounded-lg border border-stone-200 bg-white p-5">
+      <section className="rounded-lg border border-stone-200 bg-surface p-5">
         <h2 className="text-lg font-semibold text-stone-900">Changes to places you were considering</h2>
         <p className="text-sm text-stone-600">Places you saved or messaged that are now full or no longer listed.</p>
         {alerts === null ? (
@@ -130,12 +130,12 @@ export default function RecoveryCenter() {
         )}
       </section>
 
-      <form onSubmit={findAlternatives} className="space-y-4 rounded-lg border border-stone-200 bg-white p-5" noValidate>
+      <form onSubmit={findAlternatives} className="space-y-4 rounded-lg border border-stone-200 bg-surface p-5" noValidate>
         <h2 className="text-lg font-semibold text-stone-900">What happened?</h2>
         <div className="grid gap-4 md:grid-cols-2">
           <label className="block text-sm">
             <span className="font-medium text-stone-800">The place that fell through</span>
-            <select value={failedId} onChange={(e) => setFailedId(e.target.value)} className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2">
+            <select value={failedId} onChange={(e) => setFailedId(e.target.value)} className="mt-1 w-full rounded-md border border-stone-300 bg-surface px-3 py-2">
               <option value="">No particular place</option>
               {alerts?.map((a) => <option key={a.listingId} value={a.listingId}>{a.title}</option>)}
               {failedId && !alerts?.some((a) => String(a.listingId) === failedId) && <option value={failedId}>Listing #{failedId}</option>}
@@ -251,7 +251,7 @@ function AlternativesList({ data, neededFrom }: { data: RecoveryAlternatives; ne
         <div className="flex gap-1 text-sm" role="group" aria-label="Sort">
           {([["MATCH", "Best match"], ...(data.failed ? [["NEAR", `Closest to ${data.failed.title}`]] : []), ["CHEAP", "Cheapest"]] as [Sort, string][]).map(([v, label]) => (
             <button key={v} type="button" onClick={() => setSort(v)} aria-pressed={sort === v}
-              className={`rounded-full border px-3 py-1 ${sort === v ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-white text-stone-700"}`}>
+              className={`rounded-full border px-3 py-1 ${sort === v ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-surface text-stone-700"}`}>
               {label}
             </button>
           ))}
@@ -259,7 +259,7 @@ function AlternativesList({ data, neededFrom }: { data: RecoveryAlternatives; ne
       </div>
 
       {items.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-stone-300 bg-white p-6 text-stone-700">
+        <div className="rounded-lg border border-dashed border-stone-300 bg-surface p-6 text-stone-700">
           No listing fits your preferences right now. Try widening your budget or commute in{" "}
           <Link href="/student/preferences" className="text-brand-700 underline underline-offset-4">your preferences</Link>, or{" "}
           <Link href="/listings" className="text-brand-700 underline underline-offset-4">search all listings</Link>.
@@ -270,7 +270,7 @@ function AlternativesList({ data, neededFrom }: { data: RecoveryAlternatives; ne
             const on = picked.includes(l.listingId);
             const full = picked.length >= MAX_MESSAGES && !on;
             return (
-              <li key={l.listingId} className={`flex items-center gap-4 rounded-lg border bg-white p-4 ${on ? "border-brand-600 ring-1 ring-brand-600" : "border-stone-200"}`}>
+              <li key={l.listingId} className={`flex items-center gap-4 rounded-lg border bg-surface p-4 ${on ? "border-brand-600 ring-1 ring-brand-600" : "border-stone-200"}`}>
                 <input type="checkbox" checked={on} disabled={full} onChange={() => toggle(l.listingId)} className="h-5 w-5" aria-label={`Message ${l.title}`} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -300,7 +300,7 @@ function AlternativesList({ data, neededFrom }: { data: RecoveryAlternatives; ne
       )}
 
       {items.length > 0 && (
-        <form onSubmit={send} className="sticky bottom-4 space-y-3 rounded-lg border border-stone-300 bg-white p-4 shadow-lg" noValidate>
+        <form onSubmit={send} className="sticky bottom-4 space-y-3 rounded-lg border border-stone-300 bg-surface p-4 shadow-lg" noValidate>
           <label htmlFor="urgent" className="block text-sm font-medium text-stone-800">
             Message to {picked.length === 0 ? "the owners you tick" : picked.length === 1 ? titleOf(picked[0]) : `${picked.length} owners`}
           </label>

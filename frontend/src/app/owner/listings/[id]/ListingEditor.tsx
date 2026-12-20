@@ -321,7 +321,7 @@ export default function ListingEditor() {
                   maxLength={4000}
                   rows={5}
                   aria-describedby="description-hint"
-                  className="mt-1 block w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-stone-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30"
+                  className="mt-1 block w-full rounded-md border border-stone-300 bg-surface px-3 py-2 text-stone-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30"
                 />
                 <p id="description-hint" className="mt-1 text-xs text-stone-500">
                   At least 30 characters. Describe the rooms, house rules and what is nearby. {form.description.length}/4000
@@ -384,7 +384,7 @@ export default function ListingEditor() {
                   </fieldset>
                 );
               })}
-              <button type="button" onClick={() => update({ rooms: [...form.rooms, emptyRoom()] })} className="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-50">
+              <button type="button" onClick={() => update({ rooms: [...form.rooms, emptyRoom()] })} className="rounded-md border border-stone-300 bg-surface px-3 py-1.5 text-sm hover:bg-stone-50">
                 + Add room type
               </button>
             </div>
@@ -417,7 +417,7 @@ export default function ListingEditor() {
                   </fieldset>
                 );
               })}
-              <button type="button" onClick={() => update({ charges: [...form.charges, emptyCharge()] })} className="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-50">
+              <button type="button" onClick={() => update({ charges: [...form.charges, emptyCharge()] })} className="rounded-md border border-stone-300 bg-surface px-3 py-1.5 text-sm hover:bg-stone-50">
                 + Add charge
               </button>
             </div>
@@ -447,7 +447,7 @@ export default function ListingEditor() {
                     {(["yes", "no", "unknown"] as Answer[]).map((answer) => {
                       const checked = (form.amenities[a.amenityId] ?? "unknown") === answer;
                       return (
-                        <label key={answer} className={`cursor-pointer rounded border px-2 py-1 ${checked ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-white text-stone-700"}`}>
+                        <label key={answer} className={`cursor-pointer rounded border px-2 py-1 ${checked ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-surface text-stone-700"}`}>
                           <input
                             type="radio"
                             name={`amenity-${a.amenityId}`}
@@ -534,7 +534,7 @@ export default function ListingEditor() {
         </Card>
       )}
 
-      <details className="rounded-lg border border-stone-200 bg-white p-5">
+      <details className="rounded-lg border border-stone-200 bg-surface p-5">
         <summary className="cursor-pointer font-semibold text-stone-900">History</summary>
         <div className="mt-4">
           <StatusHistory history={listing.history} />
@@ -546,7 +546,7 @@ export default function ListingEditor() {
 
 function Card({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
-    <section className="rounded-lg border border-stone-200 bg-white p-5 sm:p-6">
+    <section className="rounded-lg border border-stone-200 bg-surface p-5 sm:p-6">
       <h2 className="text-lg font-semibold text-stone-900">{title}</h2>
       {description && <p className="mt-1 text-sm text-stone-600">{description}</p>}
       <div className="mt-4">{children}</div>
@@ -585,14 +585,14 @@ function PhotosPanel({ listing, onChanged, onError }: { listing: ListingDetail; 
           <div key={img.id} className="relative">
             {/* eslint-disable-next-line @next/next/no-img-element -- private photos must load with the user's session cookie */}
             <img src={img.url} alt="Listing photo" className="aspect-[4/3] w-full rounded-md border border-stone-200 object-cover" />
-            <button type="button" onClick={() => remove(img.id)} className="absolute right-1 top-1 rounded bg-white/90 px-2 py-0.5 text-xs text-red-700 shadow">
+            <button type="button" onClick={() => remove(img.id)} className="absolute right-1 top-1 rounded bg-surface/90 px-2 py-0.5 text-xs text-red-700 shadow">
               Remove
             </button>
           </div>
         ))}
       </div>
       {listing.images.length < 10 && (
-        <label className="mt-4 inline-block cursor-pointer rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-50">
+        <label className="mt-4 inline-block cursor-pointer rounded-md border border-stone-300 bg-surface px-3 py-1.5 text-sm hover:bg-stone-50">
           {uploading ? "Uploading…" : "+ Add photo"}
           <input
             type="file"

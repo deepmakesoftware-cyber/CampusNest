@@ -96,13 +96,13 @@ export default function AdminListingReview() {
             Latest message to owner: “{listing.statusReason}”
           </p>
         )}
-        <div className="rounded-lg border border-stone-200 bg-white p-5 sm:p-6">
+        <div className="rounded-lg border border-stone-200 bg-surface p-5 sm:p-6">
           <ListingDetailsView listing={listing} />
         </div>
       </div>
 
       <aside className="space-y-4">
-        <section className="rounded-lg border border-stone-200 bg-white p-5">
+        <section className="rounded-lg border border-stone-200 bg-surface p-5">
           <h2 className="font-semibold text-stone-900">Decision</h2>
           {message && <div className="mt-3"><FormMessage kind={message.kind}>{message.text}</FormMessage></div>}
 
@@ -154,7 +154,7 @@ export default function AdminListingReview() {
           )}
         </section>
 
-        <section className="rounded-lg border border-stone-200 bg-white p-5 text-sm">
+        <section className="rounded-lg border border-stone-200 bg-surface p-5 text-sm">
           <h2 className="font-semibold text-stone-900">Owner</h2>
           <dl className="mt-2 space-y-1 text-stone-700">
             <div><dt className="inline text-stone-500">Name: </dt><dd className="inline">{owner.displayName}</dd></div>
@@ -166,7 +166,7 @@ export default function AdminListingReview() {
           <p className="mt-2 text-xs text-stone-500">Approving a listing does not verify the owner&apos;s identity; that is a separate check.</p>
         </section>
 
-        <section className="rounded-lg border border-stone-200 bg-white p-5">
+        <section className="rounded-lg border border-stone-200 bg-surface p-5">
           <h2 className="font-semibold text-stone-900">History</h2>
           <div className="mt-3">
             <StatusHistory history={listing.history} />

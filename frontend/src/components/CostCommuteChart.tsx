@@ -14,7 +14,7 @@ const H = 300;
 const PAD = { top: 20, right: 24, bottom: 44, left: 72 };
 const INK_MUTED = "#78716c"; // stone-500
 const GRID = "#e7e5e4"; // stone-200
-const MARK = "#4338ca"; // brand-700 (indigo)
+const MARK = "#285737"; // brand-700 (forest green)
 const DOMINATED = "#a8a29e"; // stone-400
 const SURFACE = "#ffffff";
 
@@ -86,7 +86,7 @@ export default function CostCommuteChart({ points, bestValue = [] }: { points: C
       </svg>
       {active && (
         <div
-          className="pointer-events-none absolute rounded-md border border-stone-200 bg-white px-3 py-2 text-xs shadow-md"
+          className="pointer-events-none absolute rounded-md border border-stone-200 bg-surface px-3 py-2 text-xs shadow-md"
           style={{ left: `${(x(active.minutes) / W) * 100}%`, top: `${(y(active.monthly) / H) * 100}%`, transform: "translate(12px, 12px)" }}
         >
           <div className="font-medium text-stone-900">{active.label}</div>

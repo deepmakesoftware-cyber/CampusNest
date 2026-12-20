@@ -72,7 +72,7 @@ export default function PublicListingPage() {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="space-y-6">
-          <div className="rounded-lg border border-stone-200 bg-white p-5 sm:p-6">
+          <div className="rounded-lg border border-stone-200 bg-surface p-5 sm:p-6">
             <ListingDetailsView
               listing={listing}
               hideTitle
@@ -94,7 +94,7 @@ export default function PublicListingPage() {
         <aside className="space-y-4">
           {isStudent && <SuitabilityPanel listingId={listing.id} />}
 
-          <section className="rounded-lg border border-stone-200 bg-white p-5 text-sm">
+          <section className="rounded-lg border border-stone-200 bg-surface p-5 text-sm">
             <h2 className="font-semibold text-stone-900">About this listing</h2>
             <ul className="mt-2 space-y-1 text-stone-700">
               <li>Listed by {listing.owner.displayName}{listing.owner.businessName && ` (${listing.owner.businessName})`}</li>
@@ -140,7 +140,7 @@ function SuitabilityPanel({ listingId }: { listingId: number }) {
   if (!data) return null;
   const r = data.result;
   return (
-    <section className="rounded-lg border border-stone-200 bg-white p-5">
+    <section className="rounded-lg border border-stone-200 bg-surface p-5">
       <h2 className="mb-3 font-semibold text-stone-900">Your suitability</h2>
       {r.eligible && r.totalScore !== null && r.band && <div className="mb-3"><ScoreBadge score={r.totalScore} band={r.band} /></div>}
       <ScoreBreakdown result={r} />
@@ -173,7 +173,7 @@ function SaveButton({ listingId }: { listingId: number }) {
 
   if (saved === null) return null;
   return (
-    <button type="button" onClick={toggle} disabled={busy} aria-pressed={saved} className={`rounded-md border px-3 py-1.5 text-sm font-medium ${saved ? "border-brand-700 bg-brand-50 text-brand-800" : "border-stone-300 bg-white text-stone-800"}`}>
+    <button type="button" onClick={toggle} disabled={busy} aria-pressed={saved} className={`rounded-md border px-3 py-1.5 text-sm font-medium ${saved ? "border-brand-700 bg-brand-50 text-brand-800" : "border-stone-300 bg-surface text-stone-800"}`}>
       {saved ? "★ Saved" : "☆ Save"}
     </button>
   );
@@ -184,7 +184,7 @@ function ContactPanel({ listing }: { listing: PublicListingDetail }) {
 
   if (state.status !== "authenticated") {
     return (
-      <section className="rounded-lg border border-stone-200 bg-white p-5 text-sm">
+      <section className="rounded-lg border border-stone-200 bg-surface p-5 text-sm">
         <h2 className="font-semibold text-stone-900">Interested?</h2>
         <p className="mt-1 text-stone-600">Log in as a student to message the owner privately.</p>
         <Link href="/login" className="mt-3 inline-block rounded-md bg-brand-700 px-3 py-1.5 font-medium text-white">Log in</Link>
@@ -193,7 +193,7 @@ function ContactPanel({ listing }: { listing: PublicListingDetail }) {
   }
   if (state.user.role !== "STUDENT") return null;
   return (
-    <section className="rounded-lg border border-stone-200 bg-white p-5 text-sm">
+    <section className="rounded-lg border border-stone-200 bg-surface p-5 text-sm">
       {listing.sampleData && (
         <p className="mb-2 text-stone-600">This is a sample listing; your message goes to a sample owner account.</p>
       )}

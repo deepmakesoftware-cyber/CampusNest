@@ -32,13 +32,13 @@ export default function SavedListings() {
       <p className="mt-1 text-stone-600">Places you bookmarked to compare later.</p>
       {error && <div className="mt-4"><FormMessage kind="error">{error}</FormMessage></div>}
       {items && items.length === 0 && (
-        <div className="mt-6 rounded-lg border border-dashed border-stone-300 bg-white p-8 text-center">
+        <div className="mt-6 rounded-lg border border-dashed border-stone-300 bg-surface p-8 text-center">
           <p className="font-medium text-stone-900">Nothing saved yet.</p>
           <Link href="/listings" className="mt-2 inline-block text-brand-700 underline underline-offset-4">Browse accommodation</Link>
         </div>
       )}
       {items && items.length > 0 && (
-        <ul className="mt-6 divide-y divide-stone-100 rounded-lg border border-stone-200 bg-white">
+        <ul className="mt-6 divide-y divide-stone-100 rounded-lg border border-stone-200 bg-surface">
           {items.map((s) => (
             <li key={s.listingId} className="flex items-center justify-between gap-3 px-4 py-3">
               <div>

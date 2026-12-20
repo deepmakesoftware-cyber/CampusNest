@@ -95,7 +95,7 @@ export default function FareRulesAdmin() {
         </p>
       </div>
 
-      <ul className="divide-y divide-stone-100 rounded-lg border border-stone-200 bg-white text-sm">
+      <ul className="divide-y divide-stone-100 rounded-lg border border-stone-200 bg-surface text-sm">
         {rules.length === 0 && <li className="px-4 py-3 text-stone-600">No fare rules.</li>}
         {rules.map((f) => (
           <li key={f.id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
@@ -111,7 +111,7 @@ export default function FareRulesAdmin() {
         ))}
       </ul>
 
-      <form onSubmit={add} className="space-y-4 rounded-lg border border-stone-200 bg-white p-5" noValidate>
+      <form onSubmit={add} className="space-y-4 rounded-lg border border-stone-200 bg-surface p-5" noValidate>
         <h2 className="font-semibold text-stone-900">Add a fare rule</h2>
         {message && <FormMessage kind={message.kind}>{message.text}</FormMessage>}
         <SelectField label="Type" value={mode} onChange={setMode} options={MODE_OPTIONS} />

@@ -56,7 +56,7 @@ export default function ReviewsSection({ listingId }: { listingId: number }) {
   }
 
   return (
-    <section className="rounded-lg border border-stone-200 bg-white p-5">
+    <section className="rounded-lg border border-stone-200 bg-surface p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-semibold text-stone-900">Student reviews</h2>
         {data && data.count > 0 && (

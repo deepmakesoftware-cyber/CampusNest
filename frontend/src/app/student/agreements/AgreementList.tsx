@@ -51,14 +51,14 @@ export default function AgreementList() {
       <section aria-labelledby="mine-heading" className="space-y-3">
         <h2 id="mine-heading" className="text-lg font-semibold text-stone-900">Your agreements</h2>
         {agreements === null ? <p className="text-stone-600">Loading…</p> : agreements.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-stone-300 bg-white p-6 text-center text-stone-600">
+          <p className="rounded-lg border border-dashed border-stone-300 bg-surface p-6 text-center text-stone-600">
             No agreements yet. Start one below with a roommate connection or your household.
           </p>
         ) : (
           <ul className="space-y-3">
             {agreements.map((a) => (
               <li key={a.id}>
-                <Link href={`/student/agreements/${a.id}`} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-stone-200 bg-white p-4 hover:border-brand-600">
+                <Link href={`/student/agreements/${a.id}`} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-stone-200 bg-surface p-4 hover:border-brand-600">
                   <span>
                     <span className="block font-semibold text-stone-900">{a.title}</span>
                     <span className="text-sm text-stone-600">{a.partyNames.join(", ")} · changed {formatDate(a.updatedAt)}</span>
@@ -78,7 +78,7 @@ export default function AgreementList() {
         )}
       </section>
 
-      <section aria-labelledby="start-heading" className="space-y-3 rounded-lg border border-stone-200 bg-white p-5">
+      <section aria-labelledby="start-heading" className="space-y-3 rounded-lg border border-stone-200 bg-surface p-5">
         <h2 id="start-heading" className="text-lg font-semibold text-stone-900">Start an agreement</h2>
         {household && household.members.length >= 2 && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-stone-50 p-3">

@@ -55,7 +55,7 @@ export default function ReportButton({ targetType, targetId, label = "Report" }:
     <form onSubmit={send} className="mt-2 space-y-2 rounded-md border border-stone-200 bg-stone-50 p-3 text-sm">
       <label className="block">
         <span className="text-stone-700">What is wrong?</span>
-        <select value={reason} onChange={(e) => setReason(e.target.value as ReportReason)} className="mt-1 block w-full rounded-md border border-stone-300 bg-white px-2 py-1">
+        <select value={reason} onChange={(e) => setReason(e.target.value as ReportReason)} className="mt-1 block w-full rounded-md border border-stone-300 bg-surface px-2 py-1">
           {REASONS[targetType].map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
         </select>
       </label>

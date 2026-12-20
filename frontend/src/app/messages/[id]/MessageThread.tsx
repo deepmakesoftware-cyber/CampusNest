@@ -52,7 +52,7 @@ export default function MessageThread() {
         </p>
       </div>
 
-      <div className="rounded-md border border-stone-200 bg-white px-3 py-2 text-sm text-stone-700">
+      <div className="rounded-md border border-stone-200 bg-surface px-3 py-2 text-sm text-stone-700">
         {thread.otherEmail || thread.otherPhone ? (
           <>The {otherLabel} shared their contact details: {[thread.otherEmail, thread.otherPhone].filter(Boolean).join(" · ")}</>
         ) : (
@@ -66,7 +66,7 @@ export default function MessageThread() {
       <ol className="space-y-3" aria-label="Messages">
         {thread.messages.map((m) => (
           <li key={m.id} className={`flex ${m.fromMe ? "justify-end" : "justify-start"}`}>
-            <div className={`max-w-[85%] rounded-lg px-3 py-2 ${m.fromMe ? "bg-brand-700 text-white" : "border border-stone-200 bg-white text-stone-800"}`}>
+            <div className={`max-w-[85%] rounded-lg px-3 py-2 ${m.fromMe ? "bg-brand-700 text-white" : "border border-stone-200 bg-surface text-stone-800"}`}>
               {/* Message text is rendered as plain text by React, so it can never run as HTML. */}
               <p className="whitespace-pre-line break-words">{m.body}</p>
               <p className={`mt-1 text-xs ${m.fromMe ? "text-brand-100" : "text-stone-500"}`}>
@@ -77,7 +77,7 @@ export default function MessageThread() {
         ))}
       </ol>
 
-      <form onSubmit={send} className="space-y-2 rounded-lg border border-stone-200 bg-white p-4">
+      <form onSubmit={send} className="space-y-2 rounded-lg border border-stone-200 bg-surface p-4">
         <label htmlFor="reply" className="text-sm font-medium text-stone-800">Reply</label>
         <textarea id="reply" value={message} onChange={(e) => setMessage(e.target.value)} rows={3} maxLength={2000} className="block w-full rounded-md border border-stone-300 px-3 py-2" />
         {!thread.iShareContact && (

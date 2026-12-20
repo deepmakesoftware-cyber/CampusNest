@@ -49,7 +49,7 @@ export default function AgreementEditor() {
 
   if (notFound) {
     return (
-      <div className="rounded-lg border border-dashed border-stone-300 bg-white p-8 text-center">
+      <div className="rounded-lg border border-dashed border-stone-300 bg-surface p-8 text-center">
         <h1 className="text-xl font-semibold text-stone-900">Agreement not found</h1>
         <p className="mt-2 text-stone-600">It may have been deleted, or you are not one of its people.</p>
         <Link href="/student/agreements" className="mt-4 inline-block rounded-md bg-brand-700 px-4 py-2 font-medium text-white">My agreements</Link>
@@ -66,10 +66,10 @@ export default function AgreementEditor() {
       <div className="flex flex-wrap items-start justify-between gap-3 print:hidden">
         <Link href="/student/agreements" className="text-sm text-brand-700 underline underline-offset-4">All agreements</Link>
         <div className="flex flex-wrap gap-2 text-sm">
-          <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-1.5 rounded-md border border-stone-300 bg-white px-3 py-1.5">
+          <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-1.5 rounded-md border border-stone-300 bg-surface px-3 py-1.5">
             <Printer className="size-4" aria-hidden="true" /> Print or save as PDF
           </button>
-          <button type="button" onClick={() => setConfirm("rebuild")} className="inline-flex items-center gap-1.5 rounded-md border border-stone-300 bg-white px-3 py-1.5">
+          <button type="button" onClick={() => setConfirm("rebuild")} className="inline-flex items-center gap-1.5 rounded-md border border-stone-300 bg-surface px-3 py-1.5">
             <RefreshCw className="size-4" aria-hidden="true" /> Rebuild from profiles
           </button>
         </div>
@@ -86,7 +86,7 @@ export default function AgreementEditor() {
         />
       )}
 
-      <header className="rounded-lg border border-stone-200 bg-white p-5 print:border-0 print:p-0">
+      <header className="rounded-lg border border-stone-200 bg-surface p-5 print:border-0 print:p-0">
         <TitleEditor agreement={a} onSave={(title) => change(`${BASE}/${a.id}/title`, "PUT", { revision: a.revision, title }, "Title saved.")} />
         <p className="mt-1 text-stone-700">
           Between {a.parties.map((p) => p.displayName).join(", ")}
@@ -188,7 +188,7 @@ function ConfirmBar({ text, action, danger, onConfirm, onCancel }: {
     <div className={`flex flex-wrap items-center gap-3 rounded-md border px-3 py-2 text-sm print:hidden ${danger ? "border-red-200 bg-red-50" : "border-amber-200 bg-amber-50"}`} role="alert">
       <span className="flex-1 text-stone-800">{text}</span>
       <button type="button" onClick={onConfirm} className={`rounded-md px-3 py-1.5 font-medium text-white ${danger ? "bg-red-700" : "bg-brand-700"}`}>{action}</button>
-      <button type="button" onClick={onCancel} className="rounded-md border border-stone-300 bg-white px-3 py-1.5">Cancel</button>
+      <button type="button" onClick={onCancel} className="rounded-md border border-stone-300 bg-surface px-3 py-1.5">Cancel</button>
     </div>
   );
 }
@@ -223,7 +223,7 @@ function ClauseCard({ clause: c, onSave, onRemove }: {
   const [text, setText] = useState(c.text);
 
   return (
-    <li className={`rounded-lg border bg-white p-4 print:break-inside-avoid print:border-0 print:p-0 ${c.needsDiscussion ? "border-amber-300" : "border-stone-200"}`}>
+    <li className={`rounded-lg border bg-surface p-4 print:break-inside-avoid print:border-0 print:p-0 ${c.needsDiscussion ? "border-amber-300" : "border-stone-200"}`}>
       {editing ? (
         <form className="space-y-2" onSubmit={async (e) => { e.preventDefault(); if (await onSave(title, text, c.needsDiscussion)) setEditing(false); }}>
           <TextField label="Heading" value={title} onChange={setTitle} maxLength={80} required />
@@ -275,7 +275,7 @@ function AddClause({ onAdd }: { onAdd: (title: string, text: string) => Promise<
     );
   }
   return (
-    <form className="space-y-2 rounded-lg border border-stone-200 bg-white p-4 print:hidden"
+    <form className="space-y-2 rounded-lg border border-stone-200 bg-surface p-4 print:hidden"
       onSubmit={async (e) => {
         e.preventDefault();
         if (await onAdd(title, text)) {

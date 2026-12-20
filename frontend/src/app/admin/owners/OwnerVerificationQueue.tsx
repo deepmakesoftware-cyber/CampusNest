@@ -44,7 +44,7 @@ export default function OwnerVerificationQueue() {
       <div className="mt-4 flex flex-wrap gap-2">
         {FILTERS.map((f) => (
           <button key={f.label} type="button" aria-pressed={filter === f.value} onClick={() => setFilter(f.value)}
-            className={`rounded-full border px-3 py-1 text-sm ${filter === f.value ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-white text-stone-700"}`}>
+            className={`rounded-full border px-3 py-1 text-sm ${filter === f.value ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-surface text-stone-700"}`}>
             {f.label}
           </button>
         ))}
@@ -75,7 +75,7 @@ function OwnerItem({ owner: o, onDone, onError }: { owner: OwnerVerificationView
   }
 
   return (
-    <li className="rounded-lg border border-stone-200 bg-white p-4 text-sm">
+    <li className="rounded-lg border border-stone-200 bg-surface p-4 text-sm">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="font-medium text-stone-900">{o.displayName}{o.businessName && ` · ${o.businessName}`}</span>
         <span className="text-xs text-stone-500">{o.status}{o.requestedAt && ` · requested ${formatDate(o.requestedAt)}`}</span>
@@ -93,7 +93,7 @@ function OwnerItem({ owner: o, onDone, onError }: { owner: OwnerVerificationView
       {o.status !== "REJECTED" && (
         <form className="mt-3 space-y-2" onSubmit={(e) => decide(e, o.status === "VERIFIED" ? "REVOKED" : "VERIFIED")}>
           <div className="grid gap-2 sm:grid-cols-[14rem_1fr]">
-            <select value={method} onChange={(e) => setMethod(e.target.value as VerificationMethod)} className="rounded-md border border-stone-300 bg-white px-2 py-1">
+            <select value={method} onChange={(e) => setMethod(e.target.value as VerificationMethod)} className="rounded-md border border-stone-300 bg-surface px-2 py-1">
               {(Object.keys(METHOD_LABELS) as VerificationMethod[]).map((m) => <option key={m} value={m}>{METHOD_LABELS[m]}</option>)}
             </select>
             <input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} placeholder="What did you check? (required)" className="rounded-md border border-stone-300 px-2 py-1" />

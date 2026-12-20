@@ -11,7 +11,7 @@ export default function NotFound() {
       <p className="mt-3 text-stone-600">The link may be old, or the page may have moved.</p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link href="/" className="rounded-lg bg-brand-700 px-5 py-2.5 font-semibold text-white hover:bg-brand-800">Go to the homepage</Link>
-        <Link href="/listings" className="rounded-lg border border-stone-300 bg-white px-5 py-2.5 font-semibold text-stone-800 hover:bg-stone-50">Find accommodation</Link>
+        <Link href="/listings" className="rounded-lg border border-stone-300 bg-surface px-5 py-2.5 font-semibold text-stone-800 hover:bg-stone-50">Find accommodation</Link>
       </div>
     </main>
   );

@@ -60,7 +60,7 @@ export default function OwnerHome() {
 
       {error && <FormMessage kind="error">{error}</FormMessage>}
 
-      <section className="rounded-lg border border-stone-200 bg-white p-5 sm:p-6">
+      <section className="rounded-lg border border-stone-200 bg-surface p-5 sm:p-6">
         <h2 className="text-lg font-semibold text-stone-900">Your listings</h2>
         {listings === null && !error && <p className="mt-3 text-stone-600">Loading…</p>}
         {listings && listings.length === 0 && (
@@ -106,7 +106,7 @@ export default function OwnerHome() {
       </section>
 
       {profile && (
-        <section className="rounded-lg border border-stone-200 bg-white p-5 sm:p-6">
+        <section className="rounded-lg border border-stone-200 bg-surface p-5 sm:p-6">
           <h2 className="text-lg font-semibold text-stone-900">Provider profile</h2>
           <p className="mt-2 text-stone-700">{VERIFICATION_TEXT[profile.verificationStatus]}</p>
           {(profile.verificationStatus === "UNVERIFIED" || profile.verificationStatus === "REJECTED") && (
