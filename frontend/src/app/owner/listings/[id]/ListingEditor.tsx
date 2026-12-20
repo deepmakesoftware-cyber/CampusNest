@@ -30,6 +30,8 @@ type RoomForm = {
   securityDeposit: string;
   bedsTotal: string;
   bedsAvailable: string;
+  /** ISO date; only sent while the room is full. */
+  nextFreeOn: string;
 };
 
 type ChargeForm = {
@@ -58,6 +60,9 @@ type FormState = {
   amenities: Record<number, Answer>;
   /** Optional condition per amenity, e.g. "6–9 am only". */
   amenityNotes: Record<number, string>;
+  shortStay: boolean;
+  shortStayRate: string;
+  shortStayMinNights: string;
 };
 
 const newKey = () => crypto.randomUUID();
@@ -84,6 +89,7 @@ function toForm(l: ListingDetail): FormState {
       securityDeposit: str(r.securityDeposit),
       bedsTotal: str(r.bedsTotal),
       bedsAvailable: str(r.bedsAvailable),
+      nextFreeOn: r.nextFreeOn ?? "",
     })),
     charges: l.charges.map((c) => ({
       key: newKey(),
@@ -97,6 +103,9 @@ function toForm(l: ListingDetail): FormState {
       l.amenities.map((a) => [a.amenityId, a.available === null ? "unknown" : a.available ? "yes" : "no"]),
     ),
     amenityNotes: Object.fromEntries(l.amenities.map((a) => [a.amenityId, a.note ?? ""])),
+    shortStay: l.shortStay !== null,
+    shortStayRate: str(l.shortStay?.nightlyRate),
+    shortStayMinNights: str(l.shortStay?.minNights ?? 1),
   };
 }
 
@@ -119,7 +128,10 @@ function toRequest(f: FormState) {
       securityDeposit: num(r.securityDeposit),
       bedsTotal: num(r.bedsTotal),
       bedsAvailable: num(r.bedsAvailable),
+      nextFreeOn: r.bedsAvailable.trim() === "0" && r.nextFreeOn ? r.nextFreeOn : null,
     })),
+    shortStayNightlyRate: f.shortStay ? num(f.shortStayRate) : null,
+    shortStayMinNights: f.shortStay ? num(f.shortStayMinNights) : null,
     charges: f.charges.map((c) => ({
       chargeType: c.chargeType,
       description: c.description,
@@ -145,6 +157,7 @@ const emptyRoom = (): RoomForm => ({
   securityDeposit: "",
   bedsTotal: "",
   bedsAvailable: "",
+  nextFreeOn: "",
 });
 
 const emptyCharge = (): ChargeForm => ({
@@ -263,7 +276,7 @@ export default function ListingEditor() {
 
       {listing.status.startsWith("PUBLISHED") && (
         <AvailabilityPanel
-          key={listing.rooms.map((r) => `${r.id}:${r.bedsAvailable}`).join(",")}
+          key={listing.rooms.map((r) => `${r.id}:${r.bedsAvailable}:${r.nextFreeOn}`).join(",")}
           listing={listing}
           onUpdated={(l) => {
             setListing(l);
@@ -272,7 +285,7 @@ export default function ListingEditor() {
               ...f,
               rooms: f.rooms.map((r) => {
                 const updated = l.rooms.find((x) => x.id === r.id);
-                return updated ? { ...r, bedsAvailable: String(updated.bedsAvailable) } : r;
+                return updated ? { ...r, bedsAvailable: String(updated.bedsAvailable), nextFreeOn: updated.nextFreeOn ?? "" } : r;
               }),
             });
           }}
@@ -354,6 +367,16 @@ export default function ListingEditor() {
                       <TextField label="Deposit (₹, optional)" value={room.securityDeposit} onChange={(v) => setRoom({ securityDeposit: v })} inputMode="numeric" error={err("securityDeposit")} />
                       <TextField label="Total beds" value={room.bedsTotal} onChange={(v) => setRoom({ bedsTotal: v })} inputMode="numeric" error={err("bedsTotal")} />
                       <TextField label="Free beds now" value={room.bedsAvailable} onChange={(v) => setRoom({ bedsAvailable: v })} inputMode="numeric" error={err("bedsAvailable") ?? err("bedsConsistent")} />
+                      {room.bedsAvailable.trim() === "0" && (
+                        <TextField
+                          label="Next bed free on (optional)"
+                          type="date"
+                          value={room.nextFreeOn}
+                          onChange={(v) => setRoom({ nextFreeOn: v })}
+                          error={err("nextFreeOn") ?? fieldErrors.nextFreeOn}
+                          hint="Students waiting for this room can plan a short stay until then."
+                        />
+                      )}
                     </div>
                     <button type="button" onClick={() => update({ rooms: form.rooms.filter((r) => r.key !== room.key) })} className="mt-3 text-sm text-red-700 hover:underline">
                       Remove this room type
@@ -398,6 +421,19 @@ export default function ListingEditor() {
                 + Add charge
               </button>
             </div>
+          </Card>
+
+          <Card title="Short stays" description="Can a student stay a few nights or weeks while they wait for a room elsewhere? Students planning a gap stay will see your nightly rate.">
+            <label className="flex items-center gap-2 text-sm text-slate-800">
+              <input type="checkbox" checked={form.shortStay} onChange={(e) => update({ shortStay: e.target.checked })} className="h-4 w-4" />
+              I accept short stays
+            </label>
+            {form.shortStay && (
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <TextField label="Rate (₹ per night)" value={form.shortStayRate} onChange={(v) => update({ shortStayRate: v })} inputMode="numeric" error={fieldErrors.shortStayNightlyRate} hint="₹100 to ₹20,000" />
+                <TextField label="Minimum nights" value={form.shortStayMinNights} onChange={(v) => update({ shortStayMinNights: v })} inputMode="numeric" error={fieldErrors.shortStayMinNights} hint="1 to 60" />
+              </div>
+            )}
           </Card>
 
           <Card title="Amenities" description="Items marked * must be answered before you can submit. Add a condition if an answer is only partly true, e.g. hot water only in the morning.">
@@ -579,6 +615,9 @@ function AvailabilityPanel({ listing, onUpdated }: { listing: ListingDetail; onU
   const [beds, setBeds] = useState<Record<number, string>>(
     Object.fromEntries(listing.rooms.map((r) => [r.id, String(r.bedsAvailable)])),
   );
+  const [nextFree, setNextFree] = useState<Record<number, string>>(
+    Object.fromEntries(listing.rooms.map((r) => [r.id, r.nextFreeOn ?? ""])),
+  );
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(null);
 
@@ -589,7 +628,13 @@ function AvailabilityPanel({ listing, onUpdated }: { listing: ListingDetail; onU
     try {
       const updated = await api<ListingDetail>(`/api/v1/owner/listings/${listing.id}/availability`, {
         method: "PATCH",
-        json: { rooms: listing.rooms.map((r) => ({ roomId: r.id, bedsAvailable: num(beds[r.id] ?? "") })) },
+        json: {
+          rooms: listing.rooms.map((r) => ({
+            roomId: r.id,
+            bedsAvailable: num(beds[r.id] ?? ""),
+            nextFreeOn: (beds[r.id] ?? "").trim() === "0" && nextFree[r.id] ? nextFree[r.id] : null,
+          })),
+        },
       });
       onUpdated(updated);
       setMessage({ kind: "success", text: "Availability confirmed. Students will see it as up to date." });
@@ -604,15 +649,21 @@ function AvailabilityPanel({ listing, onUpdated }: { listing: ListingDetail; onU
     <Card title="Availability" description="Confirm free beds regularly. Listings that are not confirmed for 30 days are shown to students as possibly out of date.">
       <form onSubmit={confirm} className="space-y-3" noValidate>
         {listing.rooms.map((r) => (
-          <div key={r.id} className="flex items-end gap-3">
-            <div className="flex-1">
+          <div key={r.id} className="grid items-end gap-3 sm:grid-cols-2">
+            <TextField
+              label={`${ROOM_TYPE_LABELS[r.roomType]}: free beds (of ${r.bedsTotal})`}
+              value={beds[r.id] ?? ""}
+              onChange={(v) => setBeds({ ...beds, [r.id]: v })}
+              inputMode="numeric"
+            />
+            {(beds[r.id] ?? "").trim() === "0" && (
               <TextField
-                label={`${ROOM_TYPE_LABELS[r.roomType]}: free beds (of ${r.bedsTotal})`}
-                value={beds[r.id] ?? ""}
-                onChange={(v) => setBeds({ ...beds, [r.id]: v })}
-                inputMode="numeric"
+                label="Next bed free on (optional)"
+                type="date"
+                value={nextFree[r.id] ?? ""}
+                onChange={(v) => setNextFree({ ...nextFree, [r.id]: v })}
               />
-            </div>
+            )}
           </div>
         ))}
         {message && <FormMessage kind={message.kind}>{message.text}</FormMessage>}

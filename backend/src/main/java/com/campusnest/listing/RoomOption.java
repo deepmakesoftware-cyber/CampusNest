@@ -1,8 +1,11 @@
 package com.campusnest.listing;
 
 import java.time.Instant;
+import java.time.LocalDate;
 
 import com.campusnest.listing.ListingTypes.RoomType;
+
+import com.campusnest.common.Dates;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -51,6 +54,10 @@ public class RoomOption {
     @Column(name = "availability_updated_at")
     private Instant availabilityUpdatedAt;
 
+    /** B15: when the room type is full, the date the owner expects the next bed to be free (null = not said). */
+    @Column(name = "next_free_on")
+    private LocalDate nextFreeOn;
+
     protected RoomOption() {
     }
 
@@ -60,7 +67,7 @@ public class RoomOption {
 
     /** Updates all fields; records when the bed count last changed. */
     void update(RoomType roomType, int sharingCapacity, int monthlyRent, Integer securityDeposit,
-            int bedsTotal, int bedsAvailable, Instant now) {
+            int bedsTotal, int bedsAvailable, LocalDate nextFreeOn, Instant now) {
         if (this.id == null || this.bedsAvailable != bedsAvailable || this.availabilityUpdatedAt == null) {
             this.availabilityUpdatedAt = now;
         }
@@ -70,11 +77,24 @@ public class RoomOption {
         this.securityDeposit = securityDeposit;
         this.bedsTotal = bedsTotal;
         this.bedsAvailable = bedsAvailable;
+        this.nextFreeOn = keptNextFreeOn(bedsAvailable, nextFreeOn, now);
     }
 
-    void updateAvailability(int bedsAvailable, Instant now) {
+    void updateAvailability(int bedsAvailable, LocalDate nextFreeOn, Instant now) {
         this.bedsAvailable = bedsAvailable;
         this.availabilityUpdatedAt = now;
+        this.nextFreeOn = keptNextFreeOn(bedsAvailable, nextFreeOn, now);
+    }
+
+    /** A "next free on" date only means something while the room is full, and only if it has not passed. */
+    private static LocalDate keptNextFreeOn(int bedsAvailable, LocalDate nextFreeOn, Instant now) {
+        LocalDate today = now.atZone(Dates.INDIA).toLocalDate();
+        return bedsAvailable == 0 && nextFreeOn != null && !nextFreeOn.isBefore(today) ? nextFreeOn : null;
+    }
+
+    /** The stored date, or null once it has passed (the owner should then update the bed count). */
+    public LocalDate getNextFreeOn() {
+        return nextFreeOn != null && nextFreeOn.isBefore(Dates.today()) ? null : nextFreeOn;
     }
 
     public Long getId() {

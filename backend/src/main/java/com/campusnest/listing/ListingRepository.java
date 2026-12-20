@@ -29,4 +29,6 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
     List<Listing> findVisibleToStudents();
 
     boolean existsBySampleDataTrue();
+
+    List<Listing> findBySampleDataTrue();
 }

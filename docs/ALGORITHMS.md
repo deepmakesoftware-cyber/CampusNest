@@ -264,3 +264,29 @@ it survives the failed request). Administrators see the 30-day count on the User
 **Limits:** a list cannot understand context or new slang; misspellings not in the list pass. It is a first line of
 defence alongside reports and admin review, not a replacement for them.
 
+## Gap-stay planner (B15, added 2026-12-20)
+
+**Problem (faculty feedback):** "15 din mai khaali hone wala hai, toh tab tak vo kaha rahega?" The room a student
+wants is full now and frees up in N days; where do they stay until then?
+
+**Data:** a full room type can carry a *next bed free on* date (owner editor or the quick availability panel; it is
+dropped once a bed is free or the date has passed, and refused if more than a year ahead). A listing can say it takes
+*short stays* with a nightly rate (₹100–20,000) and minimum nights (1–60). Nothing is estimated: only owners who
+declared short stays are offered.
+
+**Input:** arrival date (default today) and move-in date (default: the target room's "next bed free on").
+Gap = move-in − arrival, 1 to 90 nights; past arrival dates are refused.
+
+**Steps** (`GapStayPlanner`, pure):
+1. Candidates = visible listings with short stays.
+2. Leave out, and count by reason: no free bed now; not open to the student's gender (same rule as recommendations);
+   minimum nights longer than the gap.
+3. Total cost = nightly rate × nights. Order by total, then commute minutes, then title.
+4. Mark *Cheapest* and *Quickest to college* only when there is more than one distinct value to compare.
+5. For each option also show the commute estimate to the college (same commute model as recommendations) and the
+   straight-line distance to the place the student is waiting for, which matters when moving belongings
+   (0 km = same building, no second move).
+
+If the target room has a free bed now, the planner says no gap stay is needed. The student can message an owner from
+the result with a prefilled, editable text that states the exact dates and nights.
+

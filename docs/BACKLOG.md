@@ -22,7 +22,7 @@ Planned phase work (listings, scoring, roommates, etc.) is not listed here.
 | B12 | **Amenity exceptions**: what is not available, and conditions ("hot water 6–9 am") | Done (2026-12-20) | Faculty feedback | Note per amenity answer; missing must-haves flagged in recommendations. |
 | B13 | **Foul-language blocking** in messages, reviews and roommate notes | Done (2026-12-20) | Faculty feedback | Server-side filter with normalisation; word list reviewed by a native Hindi/Marathi speaker; repeat offences flagged to admin. |
 | B14 | **Pareto frontier**: best-value listings (no other is both cheaper and closer) | Done (2026-12-20) | Faculty feedback; part of B9 | Compare page and recommendations. |
-| B15 | **Gap-stay planner**: room frees up in N days, where to stay until then | Pending | Faculty feedback ("15 din mein khaali hoga") | Rooms get an available-from date; listings may offer short stays; planner combines short stay + main room and ranks plans. |
+| B15 | **Gap-stay planner**: room frees up in N days, where to stay until then | Done (2026-12-20) | Faculty feedback ("15 din mein khaali hoga") | Rooms get an available-from date; listings may offer short stays; planner combines short stay + main room and ranks plans. |
 | B16 | **Accommodation failure recovery** | Pending | Faculty feedback | Urgent mode, alternatives, notifications when an enquired listing fills or is suspended. |
 | B17 | **Group matching** (join two people already living together) | Pending | Faculty feedback | Group score from every pair; dealbreaker with any member excludes. |
 | B18 | **Roommate agreement compiler** from everyone's preferences | Pending | Faculty feedback | Clauses generated from profiles; differences become compromise clauses marked "discuss". |

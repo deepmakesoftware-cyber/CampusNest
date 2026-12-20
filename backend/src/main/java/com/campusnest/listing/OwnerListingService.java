@@ -1,6 +1,7 @@
 package com.campusnest.listing;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.campusnest.auth.UserAccount;
 import com.campusnest.auth.UserAccountRepository;
+import com.campusnest.common.Dates;
 import com.campusnest.common.error.ApiException;
 import com.campusnest.common.storage.ImageProcessor;
 import com.campusnest.common.storage.ImageProcessor.ProcessedImage;
@@ -88,6 +90,7 @@ public class OwnerListingService {
                 request.latitude(), request.longitude());
         syncRooms(listing, request.rooms());
         replaceCharges(listing, request.charges());
+        listing.updateShortStay(request.shortStayNightlyRate(), request.shortStayMinNights());
         material |= applyAmenityAnswers(listing, request.amenities());
 
         if (material && listing.getStatus().isPublished()) {
@@ -135,7 +138,8 @@ public class OwnerListingService {
             if (update.bedsAvailable() > room.getBedsTotal()) {
                 throw ApiException.badRequest("TOO_MANY_BEDS", "Available beds cannot be more than total beds.");
             }
-            room.updateAvailability(update.bedsAvailable(), now);
+            requireSensibleNextFree(update.nextFreeOn());
+            room.updateAvailability(update.bedsAvailable(), update.nextFreeOn(), now);
         }
         listing.confirmAvailability(now);
 
@@ -230,11 +234,20 @@ public class OwnerListingService {
         Instant now = Instant.now();
         for (RoomRequest r : requested) {
             RoomOption room = (r.id() == null) ? new RoomOption(listing) : existing.get(r.id());
+            requireSensibleNextFree(r.nextFreeOn());
             room.update(r.roomType(), r.sharingCapacity(), r.monthlyRent(), r.securityDeposit(), r.bedsTotal(),
-                    r.bedsAvailable(), now);
+                    r.bedsAvailable(), r.nextFreeOn(), now);
             if (r.id() == null) {
                 listing.rooms().add(room);
             }
+        }
+    }
+
+    /** "Next bed free on" more than a year ahead is almost certainly a typo. */
+    private static void requireSensibleNextFree(LocalDate nextFreeOn) {
+        if (nextFreeOn != null && nextFreeOn.isAfter(Dates.today().plusYears(1))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Please correct the highlighted fields.",
+                    Map.of("nextFreeOn", "must be within the next 12 months"));
         }
     }
 

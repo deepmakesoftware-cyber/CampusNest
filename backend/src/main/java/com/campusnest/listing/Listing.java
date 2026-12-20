@@ -95,6 +95,13 @@ public class Listing {
     @Column(name = "last_confirmed_at")
     private Instant lastConfirmedAt;
 
+    /** B15: nightly rate for short stays; null = the owner does not offer short stays. */
+    @Column(name = "short_stay_nightly_rate")
+    private Integer shortStayNightlyRate;
+
+    @Column(name = "short_stay_min_nights")
+    private Integer shortStayMinNights;
+
     @Column(name = "is_sample_data", nullable = false)
     private boolean sampleData;
 
@@ -141,6 +148,20 @@ public class Listing {
      * Replaces the descriptive fields. Returns true if something a reviewer checked has changed
      * (a "material" edit), which sends a published listing back for review.
      */
+    /** Short stays are a price detail like rent, so changing them does not send the listing back to review. */
+    void updateShortStay(Integer nightlyRate, Integer minNights) {
+        this.shortStayNightlyRate = nightlyRate;
+        this.shortStayMinNights = nightlyRate == null ? null : (minNights == null ? 1 : minNights);
+    }
+
+    public Integer getShortStayNightlyRate() {
+        return shortStayNightlyRate;
+    }
+
+    public Integer getShortStayMinNights() {
+        return shortStayMinNights;
+    }
+
     boolean updateDetails(String title, String description, PropertyType propertyType, GenderPolicy genderPolicy,
             String addressLine, String locality, String pincode, BigDecimal latitude, BigDecimal longitude) {
         title = clean(title);

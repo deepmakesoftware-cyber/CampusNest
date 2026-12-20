@@ -16,6 +16,7 @@ migration is added. **Never edit an applied migration — add a new one.**
 | `V8__amenity_notes.sql` (B12) | `listing_amenities.note` (optional condition on an amenity answer, max 120 chars) | Implemented & tested |
 | `V9__rent_and_bills_budgets.sql` (B11) | `student_preferences.rent_budget`, `bills_budget` (optional pair: both set or both null; when set, `budget_max` = rent + bills) | Implemented & tested |
 | `V10__language_blocks.sql` (B13) | `language_blocks` (user, area, matched term, time; the refused text is not stored) | Implemented & tested |
+| `V11__gap_stays.sql` (B15) | `room_options.next_free_on`; `listings.short_stay_nightly_rate`, `short_stay_min_nights` (both set or both null) | Implemented & tested |
 
 Phase 6 difference from the proposal: commute estimates are computed on request from stations + fare rules rather
 than stored in a `commute_estimates` table (they are cheap to compute and would go stale when fares change).

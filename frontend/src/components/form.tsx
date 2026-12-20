@@ -14,7 +14,7 @@ type FieldProps = {
   label: string;
   value: string;
   onChange: (value: string) => void;
-  type?: "text" | "email" | "password" | "tel";
+  type?: "text" | "email" | "password" | "tel" | "date";
   error?: string;
   hint?: ReactNode;
   autoComplete?: string;
@@ -24,6 +24,8 @@ type FieldProps = {
   /** Shows a numeric keyboard on phones (we keep type="text" so the value is never silently rounded). */
   inputMode?: "numeric" | "decimal";
   placeholder?: string;
+  /** For type="date": earliest allowed date (YYYY-MM-DD). */
+  min?: string;
 };
 
 export function TextField({ label, value, onChange, type = "text", error, hint, ...rest }: FieldProps) {

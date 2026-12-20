@@ -27,6 +27,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.campusnest.common.Dates;
 import com.campusnest.auth.Role;
 import com.campusnest.auth.UserAccount;
 import com.campusnest.auth.UserAccountRepository;
@@ -130,6 +131,20 @@ public class DemoDataSeeder implements ApplicationRunner {
             "Green Nest PG/MEALS", "Breakfast and dinner; no lunch on weekdays",
             "Sion Student Residency/WIFI", "In the common room only");
 
+    /** B15: full room types whose next bed frees up in N days ("title/ROOM_TYPE" -> days from today). */
+    private static final Map<String, Integer> SAMPLE_NEXT_FREE_IN_DAYS = Map.of(
+            "Mahim Causeway Rooms/SINGLE", 15,
+            "Sion Student Residency/SINGLE", 12);
+
+    /** B15: listings that take short stays ("title" -> nightly rate, minimum nights). */
+    private static final Map<String, int[]> SAMPLE_SHORT_STAYS = Map.of(
+            "Green Nest PG", new int[] { 800, 1 },
+            "Kings Circle Girls Hostel", new int[] { 650, 5 },
+            "Parel Comfort PG", new int[] { 700, 7 },
+            "Kurla West Hostel", new int[] { 400, 3 },
+            "Ghatkopar East PG", new int[] { 550, 2 },
+            "Thane Budget PG", new int[] { 350, 3 });
+
     private static final Set<String> CORE = Set.of("WIFI", "MEALS", "AC", "ATTACHED_BATHROOM", "HOT_WATER", "LAUNDRY",
             "SECURITY", "POWER_BACKUP");
 
@@ -156,7 +171,7 @@ public class DemoDataSeeder implements ApplicationRunner {
                     Set.of("HOT_WATER", "SECURITY"),
                     new Color(0x975A16)),
             new Sample(0, "Sion Student Residency", PropertyType.HOSTEL, GenderPolicy.ANY, "Sion West", "400022", 19.0430, 72.8620, 1,
-                    List.of(new Room(RoomType.SINGLE, 1, 15000, 30000, 4, 1), new Room(RoomType.DOUBLE, 2, 10500, 21000, 10, 4)),
+                    List.of(new Room(RoomType.SINGLE, 1, 15000, 30000, 4, 0), new Room(RoomType.DOUBLE, 2, 10500, 21000, 10, 4)),
                     List.of(new Charge(ChargeType.FOOD, 3500, ChargeFrequency.MONTHLY, false)),
                     Set.of("WIFI", "AC", "ATTACHED_BATHROOM", "HOT_WATER", "LAUNDRY", "SECURITY", "POWER_BACKUP", "STUDY_TABLE", "LIFT"),
                     new Color(0x553C9A)),
@@ -221,6 +236,7 @@ public class DemoDataSeeder implements ApplicationRunner {
         ensureDemoRoommates();
         if (listings.existsBySampleDataTrue()) {
             log.info("Sample listings already exist: demo listings not re-created.");
+            topUpGapStaySamples();
             return;
         }
 
@@ -255,8 +271,14 @@ public class DemoDataSeeder implements ApplicationRunner {
                     BigDecimal.valueOf(s.lat()), BigDecimal.valueOf(s.lng()));
             for (Room r : s.rooms()) {
                 RoomOption room = new RoomOption(l);
-                room.update(r.type(), r.sharing(), r.rent(), r.deposit(), r.total(), r.free(), now);
+                Integer days = SAMPLE_NEXT_FREE_IN_DAYS.get(s.title() + "/" + r.type().name());
+                room.update(r.type(), r.sharing(), r.rent(), r.deposit(), r.total(), r.free(),
+                        days == null ? null : Dates.today().plusDays(days), now);
                 l.rooms().add(room);
+            }
+            int[] shortStay = SAMPLE_SHORT_STAYS.get(s.title());
+            if (shortStay != null) {
+                l.updateShortStay(shortStay[0], shortStay[1]);
             }
             for (Charge c : s.charges()) {
                 l.charges().add(new ListingCharge(l, c.type(), null, c.amount(), c.frequency(), c.mandatory()));
@@ -278,6 +300,34 @@ public class DemoDataSeeder implements ApplicationRunner {
         }
         log.info("Created {} sample listings, {} sample owners and 1 sample student (all marked as sample data).",
                 SAMPLES.size(), OWNERS.size());
+    }
+
+    /**
+     * B15 for databases seeded before short stays existed: once, give the sample listings their short-stay rates and
+     * full sample rooms their "next bed free" dates, without touching anything a person created or changed since.
+     * Skipped as soon as any sample listing has a short stay (so an owner switching it off later is respected).
+     */
+    private void topUpGapStaySamples() {
+        List<Listing> samples = listings.findBySampleDataTrue();
+        if (samples.stream().anyMatch(l -> l.getShortStayNightlyRate() != null)) {
+            return;
+        }
+        int changed = 0;
+        for (Listing l : samples) {
+            int[] shortStay = SAMPLE_SHORT_STAYS.get(l.getTitle());
+            if (shortStay != null) {
+                l.updateShortStay(shortStay[0], shortStay[1]);
+                changed++;
+            }
+            for (RoomOption r : l.getRooms()) {
+                Integer days = SAMPLE_NEXT_FREE_IN_DAYS.get(l.getTitle() + "/" + r.getRoomType().name());
+                if (days != null && r.getBedsAvailable() == 0 && r.getNextFreeOn() == null) {
+                    r.updateAvailability(0, Dates.today().plusDays(days), r.getAvailabilityUpdatedAt() == null
+                            ? Instant.now() : r.getAvailabilityUpdatedAt());
+                }
+            }
+        }
+        log.info("Added short-stay details to {} existing sample listings (gap-stay planner).", changed);
     }
 
     /** Sample student "Asha": VJTI, MCA year 1, with accommodation preferences ready for the recommendation demo. */

@@ -8,6 +8,7 @@ import com.campusnest.listing.ListingDtos.AmenityView;
 import com.campusnest.listing.ListingDtos.ChargeView;
 import com.campusnest.listing.ListingDtos.ImageView;
 import com.campusnest.listing.ListingDtos.RoomView;
+import com.campusnest.listing.ListingDtos.ShortStayView;
 import com.campusnest.listing.ListingTypes.GenderPolicy;
 import com.campusnest.listing.ListingTypes.PropertyType;
 import com.campusnest.listing.ListingTypes.RoomType;
@@ -106,6 +107,7 @@ public final class PublicListingDtos {
             List<ChargeView> charges,
             List<AmenityView> amenities,
             List<ImageView> images,
-            OwnerPublic owner) {
+            OwnerPublic owner,
+            ShortStayView shortStay) {
     }
 }

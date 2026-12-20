@@ -13,6 +13,7 @@ import com.campusnest.listing.ListingDtos.ImageView;
 import com.campusnest.listing.ListingDtos.ListingDetail;
 import com.campusnest.listing.ListingDtos.ListingSummary;
 import com.campusnest.listing.ListingDtos.RoomView;
+import com.campusnest.listing.ListingDtos.ShortStayView;
 import com.campusnest.listing.ListingDtos.StatusChangeView;
 
 /** Turns Listing entities into response records. Must be called inside a transaction (lazy collections). */
@@ -53,7 +54,8 @@ public class ListingViewMapper {
                 history.findByListingIdOrderByIdAsc(l.getId()).stream()
                         .map(h -> new StatusChangeView(h.getFromStatus(), h.getToStatus(), h.getReason(),
                                 h.getCreatedAt(), h.getActor() == null ? null : h.getActor().getRole()))
-                        .toList());
+                        .toList(),
+                ShortStayView.of(l));
     }
 
     public ListingSummary toSummary(Listing l) {
@@ -68,7 +70,7 @@ public class ListingViewMapper {
 
     static RoomView toRoomView(RoomOption r) {
         return new RoomView(r.getId(), r.getRoomType(), r.getSharingCapacity(), r.getMonthlyRent(),
-                r.getSecurityDeposit(), r.getBedsTotal(), r.getBedsAvailable(), r.getAvailabilityUpdatedAt());
+                r.getSecurityDeposit(), r.getBedsTotal(), r.getBedsAvailable(), r.getAvailabilityUpdatedAt(), r.getNextFreeOn());
     }
 
     static ImageView toImageView(ListingImage i) {

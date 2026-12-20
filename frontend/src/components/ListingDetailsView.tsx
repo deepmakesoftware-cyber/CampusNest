@@ -11,11 +11,21 @@ import {
   formatDateTime,
   formatRupees,
 } from "@/lib/listingLabels";
-import type { ChargeType, ListingContent, StatusChangeView } from "@/lib/types";
+import type { ReactNode } from "react";
+import type { ChargeType, ListingContent, RoomView, StatusChangeView } from "@/lib/types";
 
 // Read-only presentation of a listing, shared by the owner, admin review and public listing pages.
 
-export default function ListingDetailsView({ listing, hideTitle = false }: { listing: ListingContent; hideTitle?: boolean }) {
+export default function ListingDetailsView({
+  listing,
+  hideTitle = false,
+  roomExtra,
+}: {
+  listing: ListingContent;
+  hideTitle?: boolean;
+  /** Extra content under a room's availability, e.g. a "plan a gap stay" link on the student's view. */
+  roomExtra?: (room: RoomView) => ReactNode;
+}) {
   return (
     <div className="space-y-6">
       <section>
@@ -74,12 +84,28 @@ export default function ListingDetailsView({ listing, hideTitle = false }: { lis
                     <td className="py-2 pr-4">{ROOM_TYPE_LABELS[r.roomType]} ({r.sharingCapacity} per room)</td>
                     <td className="py-2 pr-4">{formatRupees(r.monthlyRent)}</td>
                     <td className="py-2 pr-4">{r.securityDeposit !== null ? formatRupees(r.securityDeposit) : "—"}</td>
-                    <td className="py-2 pr-4">{r.bedsAvailable} of {r.bedsTotal}</td>
+                    <td className="py-2 pr-4">
+                      {r.bedsAvailable > 0 ? (
+                        `${r.bedsAvailable} of ${r.bedsTotal}`
+                      ) : (
+                        <span>
+                          <span className="font-medium text-amber-800">Full</span>
+                          {r.nextFreeOn && <span className="text-slate-700"> · next bed free on {formatDate(r.nextFreeOn)}</span>}
+                        </span>
+                      )}
+                      {roomExtra?.(r)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+        )}
+        {listing.shortStay && (
+          <p className="mt-2 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-900">
+            <strong>Short stays accepted:</strong> {formatRupees(listing.shortStay.nightlyRate)} per night, minimum{" "}
+            {listing.shortStay.minNights} {listing.shortStay.minNights === 1 ? "night" : "nights"}. Useful while you wait for a room elsewhere.
+          </p>
         )}
         <p className="mt-2 text-xs text-slate-500">Availability last confirmed by owner: {formatDate(listing.lastConfirmedAt)}</p>
       </section>

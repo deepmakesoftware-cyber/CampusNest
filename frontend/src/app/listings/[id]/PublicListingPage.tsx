@@ -73,7 +73,20 @@ export default function PublicListingPage() {
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="space-y-6">
           <div className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6">
-            <ListingDetailsView listing={listing} hideTitle />
+            <ListingDetailsView
+              listing={listing}
+              hideTitle
+              roomExtra={(room) =>
+                isStudent && room.bedsAvailable === 0 ? (
+                  <Link
+                    href={`/student/gap-stay?listingId=${listing.id}&roomId=${room.id}`}
+                    className="mt-1 block text-xs font-medium text-teal-700 underline underline-offset-4"
+                  >
+                    {room.nextFreeOn ? "Where to stay until then?" : "Plan a short stay while you wait"}
+                  </Link>
+                ) : null
+              }
+            />
           </div>
           <ReviewsSection listingId={listing.id} />
         </div>

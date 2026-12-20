@@ -2,6 +2,7 @@ package com.campusnest.listing;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 import com.campusnest.auth.Role;
@@ -52,7 +53,10 @@ public final class ListingDtos {
             @DecimalMin("-180") @DecimalMax("180") BigDecimal longitude,
             @NotNull @Size(max = 10) List<@Valid @NotNull RoomRequest> rooms,
             @NotNull @Size(max = 15) List<@Valid @NotNull ChargeRequest> charges,
-            @NotNull List<@Valid @NotNull AmenityAnswer> amenities) {
+            @NotNull List<@Valid @NotNull AmenityAnswer> amenities,
+            /** B15: leave out (null) if short stays are not offered. */
+            @Min(100) @Max(20_000) Integer shortStayNightlyRate,
+            @Min(1) @Max(60) Integer shortStayMinNights) {
     }
 
     public record RoomRequest(
@@ -62,7 +66,9 @@ public final class ListingDtos {
             @NotNull @Min(1) @Max(1_000_000) Integer monthlyRent,
             @Min(0) @Max(10_000_000) Integer securityDeposit,
             @NotNull @Min(1) @Max(500) Integer bedsTotal,
-            @NotNull @Min(0) @Max(500) Integer bedsAvailable) {
+            @NotNull @Min(0) @Max(500) Integer bedsAvailable,
+            /** B15: only kept while bedsAvailable is 0; a date in the past is dropped. */
+            LocalDate nextFreeOn) {
 
         @AssertTrue(message = "available beds cannot be more than total beds")
         public boolean isBedsConsistent() {
@@ -87,7 +93,8 @@ public final class ListingDtos {
     public record AvailabilityRequest(@NotNull @Size(min = 1, max = 10) List<@Valid @NotNull RoomAvailability> rooms) {
     }
 
-    public record RoomAvailability(@NotNull Long roomId, @NotNull @Min(0) @Max(500) Integer bedsAvailable) {
+    public record RoomAvailability(@NotNull Long roomId, @NotNull @Min(0) @Max(500) Integer bedsAvailable,
+            LocalDate nextFreeOn) {
     }
 
     /** Admin decisions that must be explained to the owner. */
@@ -121,11 +128,21 @@ public final class ListingDtos {
             /** Empty when the listing is complete enough to submit. */
             List<String> missingForSubmission,
             boolean ownerCanEdit,
-            List<StatusChangeView> history) {
+            List<StatusChangeView> history,
+            ShortStayView shortStay) {
+    }
+
+    /** B15: null when the listing does not offer short stays. */
+    public record ShortStayView(int nightlyRate, int minNights) {
+
+        public static ShortStayView of(Listing l) {
+            return l.getShortStayNightlyRate() == null ? null
+                    : new ShortStayView(l.getShortStayNightlyRate(), l.getShortStayMinNights());
+        }
     }
 
     public record RoomView(Long id, RoomType roomType, int sharingCapacity, int monthlyRent, Integer securityDeposit,
-            int bedsTotal, int bedsAvailable, Instant availabilityUpdatedAt) {
+            int bedsTotal, int bedsAvailable, Instant availabilityUpdatedAt, LocalDate nextFreeOn) {
     }
 
     public record ChargeView(ChargeType chargeType, String description, int amount, ChargeFrequency frequency,

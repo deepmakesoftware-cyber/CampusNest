@@ -107,7 +107,7 @@ public class PublicListingService {
                 l.getGenderPolicy(), l.getAddressLine(), l.getLocality(), l.getCity(), l.getPincode(),
                 l.getLatitude(), l.getLongitude(), l.getStatus(), l.getPublishedAt(), l.getLastConfirmedAt(),
                 freshness(l.getLastConfirmedAt()), l.isSampleData(),
-                full.rooms(), full.charges(), full.amenities(), full.images(), owner);
+                full.rooms(), full.charges(), full.amenities(), full.images(), owner, full.shortStay());
     }
 
     /** Used by other modules (saved listings, enquiries) to check a listing can be shown to students. */

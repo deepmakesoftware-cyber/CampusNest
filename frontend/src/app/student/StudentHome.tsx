@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { MessageSquare, Scale, Search, SlidersHorizontal, Sparkles, Star, UserRound, Users } from "lucide-react";
+import { CalendarClock, MessageSquare, Scale, Search, SlidersHorizontal, Sparkles, Star, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FormMessage } from "@/components/form";
 import { api, errorMessage } from "@/lib/api";
@@ -59,7 +59,7 @@ export default function StudentHome() {
           { href: "/student/preferences", title: "Your preferences", text: "Budget, commute, room type, amenities", icon: SlidersHorizontal },
           { href: "/student/saved", title: "Saved listings", text: "Places you bookmarked", icon: Star },
           { href: "/messages", title: "Messages", text: "Your conversations with owners", icon: MessageSquare },
-          { href: "/account", title: "Account", text: "Name, phone, college and course", icon: UserRound },
+          { href: "/student/gap-stay", title: "Gap-stay planner", text: "Where to stay until your room is free", icon: CalendarClock },
         ].map(({ href, title, text, icon: Icon }) => (
           <Link key={href} href={href} className="card-hover flex gap-4 rounded-xl border border-slate-200 bg-white p-5">
             <span className="flex h-11 w-11 flex-none items-center justify-center rounded-lg bg-teal-50 text-teal-700">

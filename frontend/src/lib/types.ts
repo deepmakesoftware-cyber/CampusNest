@@ -92,7 +92,12 @@ export type RoomView = {
   bedsTotal: number;
   bedsAvailable: number;
   availabilityUpdatedAt: string | null;
+  /** B15: when a full room type expects its next free bed (ISO date), or null. */
+  nextFreeOn: string | null;
 };
+
+/** B15: null when the listing does not take short stays. */
+export type ShortStay = { nightlyRate: number; minNights: number };
 
 export type ChargeView = {
   chargeType: ChargeType;
@@ -139,6 +144,7 @@ export type ListingDetail = {
   missingForSubmission: string[];
   ownerCanEdit: boolean;
   history: StatusChangeView[];
+  shortStay: ShortStay | null;
 };
 
 export type ListingSummary = {
@@ -182,6 +188,7 @@ export type ListingContent = Pick<
   ListingDetail,
   | "title" | "description" | "propertyType" | "genderPolicy" | "addressLine" | "locality" | "city" | "pincode"
   | "latitude" | "longitude" | "lastConfirmedAt" | "sampleData" | "rooms" | "charges" | "amenities" | "images"
+  | "shortStay"
 >;
 
 // ---------------- Public discovery (PublicListingDtos.java) ----------------
@@ -491,4 +498,44 @@ export const ROLE_LABELS: Record<Role, string> = {
   STUDENT: "Student",
   OWNER: "Property owner",
   ADMIN: "Administrator",
+};
+
+// ---------------- Gap-stay planner (B15, GapStayService.java) ----------------
+
+export type GapStayOption = {
+  listingId: number;
+  title: string;
+  locality: string | null;
+  genderPolicy: GenderPolicy;
+  nightlyRate: number;
+  minNights: number;
+  nights: number;
+  totalCost: number;
+  freeRoomTypes: RoomType[];
+  commuteMinutes: number | null;
+  commuteMethod: string | null;
+  /** Straight-line km to the place the student is waiting for (0 = same building); null without a target. */
+  kmToTarget: number | null;
+  sampleData: boolean;
+  cheapest: boolean;
+  quickest: boolean;
+};
+
+export type GapStayPlan = {
+  arriveOn: string;
+  moveInOn: string | null;
+  nights: number;
+  target: {
+    listingId: number;
+    title: string;
+    locality: string | null;
+    roomId: number;
+    roomType: RoomType;
+    bedsAvailable: number;
+    nextFreeOn: string | null;
+  } | null;
+  noGapNeeded: boolean;
+  options: GapStayOption[];
+  excludedByReason: Record<string, number>;
+  collegeShortName: string;
 };
