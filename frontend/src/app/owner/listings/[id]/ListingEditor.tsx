@@ -181,6 +181,9 @@ export default function ListingEditor() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [pending, setPending] = useState<"save" | "submit" | "delete" | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // B5: step-by-step mode (null = not chosen yet: on for drafts, off otherwise) and the current step.
+  const [wizardChoice, setWizardChoice] = useState<boolean | null>(null);
+  const [step, setStep] = useState(0);
 
   useEffect(() => {
     api<ListingDetail>(`/api/v1/owner/listings/${id}`)
@@ -209,6 +212,20 @@ export default function ListingEditor() {
       };
     });
   const canSubmit = listing.status === "DRAFT" || listing.status === "CHANGES_REQUESTED";
+  const wizard = listing.ownerCanEdit && (wizardChoice ?? listing.status === "DRAFT");
+  const steps = canSubmit ? STEPS : STEPS.slice(0, -1);
+  const shown = (name: (typeof STEPS)[number]) => !wizard || steps[step] === name;
+
+  async function goTo(next: number) {
+    setPending("save");
+    const saved = await save(); // every step is saved, so an owner can stop and come back later
+    setPending(null);
+    if (saved) {
+      setMessage(null);
+      setStep(Math.max(0, Math.min(steps.length - 1, next)));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
 
   async function save(): Promise<ListingDetail | null> {
     setMessage(null);
@@ -287,6 +304,35 @@ export default function ListingEditor() {
 
       {message && <FormMessage kind={message.kind}>{message.text}</FormMessage>}
 
+      {listing.ownerCanEdit && (
+        <div className="rounded-lg border border-stone-200 bg-surface p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {wizard ? (
+              <p className="font-medium text-stone-900">
+                Step {step + 1} of {steps.length}: {steps[step]}
+              </p>
+            ) : (
+              <p className="text-stone-700">All sections are shown.</p>
+            )}
+            <button type="button" onClick={() => setWizardChoice(!wizard)} className="text-sm font-medium text-brand-700 underline underline-offset-4">
+              {wizard ? "Show all sections at once" : "Fill it in step by step"}
+            </button>
+          </div>
+          {wizard && (
+            <ol className="mt-3 flex flex-wrap gap-1.5" aria-label="Steps">
+              {steps.map((name, i) => (
+                <li key={name}>
+                  <button type="button" onClick={() => void goTo(i)} disabled={pending !== null} aria-current={i === step ? "step" : undefined}
+                    className={`rounded-full px-3 py-1 text-sm ${i === step ? "bg-brand-700 text-white" : i < step ? "bg-brand-50 text-brand-800" : "bg-stone-100 text-stone-600"}`}>
+                    {i + 1}. {name}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      )}
+
       {listing.status.startsWith("PUBLISHED") && (
         <AvailabilityPanel
           key={listing.rooms.map((r) => `${r.id}:${r.bedsAvailable}:${r.nextFreeOn}`).join(",")}
@@ -318,183 +364,195 @@ export default function ListingEditor() {
             </p>
           )}
 
-          <Card title="Basics">
-            <div className="space-y-4">
-              <TextField label="Title" value={form.title} onChange={(v) => update({ title: v })} maxLength={120} error={fieldErrors.title} />
-              <div className="grid gap-4 sm:grid-cols-2">
-                <SelectField label="Property type" value={form.propertyType} onChange={(v) => update({ propertyType: v as PropertyType })} options={optionsFrom(PROPERTY_TYPE_LABELS)} />
-                <SelectField label="Who can stay" value={form.genderPolicy} onChange={(v) => update({ genderPolicy: v as GenderPolicy })} options={optionsFrom(GENDER_POLICY_LABELS)} />
+          {shown("Basics") && (
+            <Card title="Basics">
+              <div className="space-y-4">
+                <TextField label="Title" value={form.title} onChange={(v) => update({ title: v })} maxLength={120} error={fieldErrors.title} />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <SelectField label="Property type" value={form.propertyType} onChange={(v) => update({ propertyType: v as PropertyType })} options={optionsFrom(PROPERTY_TYPE_LABELS)} />
+                  <SelectField label="Who can stay" value={form.genderPolicy} onChange={(v) => update({ genderPolicy: v as GenderPolicy })} options={optionsFrom(GENDER_POLICY_LABELS)} />
+                </div>
+                <div>
+                  <label htmlFor="description" className="block text-sm font-medium text-stone-800">Description</label>
+                  <textarea
+                    id="description"
+                    value={form.description}
+                    onChange={(e) => update({ description: e.target.value })}
+                    maxLength={4000}
+                    rows={5}
+                    aria-describedby="description-hint"
+                    className="mt-1 block w-full rounded-md border border-stone-300 bg-surface px-3 py-2 text-stone-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30"
+                  />
+                  <p id="description-hint" className="mt-1 text-xs text-stone-500">
+                    At least 30 characters. Describe the rooms, house rules and what is nearby. {form.description.length}/4000
+                  </p>
+                </div>
               </div>
-              <div>
-                <label htmlFor="description" className="block text-sm font-medium text-stone-800">Description</label>
-                <textarea
-                  id="description"
-                  value={form.description}
-                  onChange={(e) => update({ description: e.target.value })}
-                  maxLength={4000}
-                  rows={5}
-                  aria-describedby="description-hint"
-                  className="mt-1 block w-full rounded-md border border-stone-300 bg-surface px-3 py-2 text-stone-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30"
+            </Card>
+          )}
+
+          {shown("Location") && (
+            <Card title="Location" description="Search for the address, use your current location, or click the map. The address fills in from the pin.">
+              <div className="space-y-4">
+                <TextField label="Street address" value={form.addressLine} onChange={(v) => update({ addressLine: v })} maxLength={300} error={fieldErrors.addressLine} />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <TextField label="Locality" value={form.locality} onChange={(v) => update({ locality: v })} maxLength={100} hint="For example: Matunga East, Dadar West" />
+                  <TextField label="PIN code" value={form.pincode} onChange={(v) => update({ pincode: v })} inputMode="numeric" maxLength={6} error={fieldErrors.pincode} />
+                </div>
+                <LocationAssist
+                  latitude={num(form.latitude)}
+                  longitude={num(form.longitude)}
+                  addressLine={form.addressLine}
+                  locality={form.locality}
+                  pincode={form.pincode}
+                  setPoint={(lat, lng) => patchLatest({ latitude: String(lat), longitude: String(lng) })}
+                  fill={fillFromPlace}
                 />
-                <p id="description-hint" className="mt-1 text-xs text-stone-500">
-                  At least 30 characters. Describe the rooms, house rules and what is nearby. {form.description.length}/4000
-                </p>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <TextField label="Latitude" value={form.latitude} onChange={(v) => update({ latitude: v })} inputMode="decimal" error={fieldErrors.latitude} />
+                  <TextField label="Longitude" value={form.longitude} onChange={(v) => update({ longitude: v })} inputMode="decimal" error={fieldErrors.longitude} />
+                </div>
               </div>
-            </div>
-          </Card>
+            </Card>
+          )}
 
-          <Card title="Location" description="Search for the address, use your current location, or click the map. The address fills in from the pin.">
-            <div className="space-y-4">
-              <TextField label="Street address" value={form.addressLine} onChange={(v) => update({ addressLine: v })} maxLength={300} error={fieldErrors.addressLine} />
-              <div className="grid gap-4 sm:grid-cols-2">
-                <TextField label="Locality" value={form.locality} onChange={(v) => update({ locality: v })} maxLength={100} hint="For example: Matunga East, Dadar West" />
-                <TextField label="PIN code" value={form.pincode} onChange={(v) => update({ pincode: v })} inputMode="numeric" maxLength={6} error={fieldErrors.pincode} />
-              </div>
-              <LocationAssist
-                latitude={num(form.latitude)}
-                longitude={num(form.longitude)}
-                addressLine={form.addressLine}
-                locality={form.locality}
-                pincode={form.pincode}
-                setPoint={(lat, lng) => patchLatest({ latitude: String(lat), longitude: String(lng) })}
-                fill={fillFromPlace}
-              />
-              <div className="grid gap-4 sm:grid-cols-2">
-                <TextField label="Latitude" value={form.latitude} onChange={(v) => update({ latitude: v })} inputMode="decimal" error={fieldErrors.latitude} />
-                <TextField label="Longitude" value={form.longitude} onChange={(v) => update({ longitude: v })} inputMode="decimal" error={fieldErrors.longitude} />
-              </div>
-            </div>
-          </Card>
-
-          <Card title="Rooms and rent" description="Add each type of room you offer. Rent is per person per month.">
-            <div className="space-y-4">
-              {form.rooms.length === 0 && <p className="text-sm text-stone-600">No rooms yet.</p>}
-              {form.rooms.map((room, i) => {
-                const setRoom = (patch: Partial<RoomForm>) =>
-                  update({ rooms: form.rooms.map((r) => (r.key === room.key ? { ...r, ...patch } : r)) });
-                const err = (field: string) => fieldErrors[`rooms[${i}].${field}`];
-                return (
-                  <fieldset key={room.key} className="rounded-md border border-stone-200 p-4">
-                    <legend className="px-1 text-sm font-medium text-stone-700">Room type {i + 1}</legend>
-                    <div className="grid gap-3 sm:grid-cols-3">
-                      <SelectField label="Type" value={room.roomType} onChange={(v) => setRoom({ roomType: v as RoomType })} options={optionsFrom(ROOM_TYPE_LABELS)} />
-                      <TextField label="People per room" value={room.sharingCapacity} onChange={(v) => setRoom({ sharingCapacity: v })} inputMode="numeric" error={err("sharingCapacity")} />
-                      <TextField label="Rent (₹/month)" value={room.monthlyRent} onChange={(v) => setRoom({ monthlyRent: v })} inputMode="numeric" error={err("monthlyRent")} />
-                      <TextField label="Deposit (₹, optional)" value={room.securityDeposit} onChange={(v) => setRoom({ securityDeposit: v })} inputMode="numeric" error={err("securityDeposit")} />
-                      <TextField label="Total beds" value={room.bedsTotal} onChange={(v) => setRoom({ bedsTotal: v })} inputMode="numeric" error={err("bedsTotal")} />
-                      <TextField label="Free beds now" value={room.bedsAvailable} onChange={(v) => setRoom({ bedsAvailable: v })} inputMode="numeric" error={err("bedsAvailable") ?? err("bedsConsistent")} />
-                      {room.bedsAvailable.trim() === "0" && (
-                        <TextField
-                          label="Next bed free on (optional)"
-                          type="date"
-                          value={room.nextFreeOn}
-                          onChange={(v) => setRoom({ nextFreeOn: v })}
-                          error={err("nextFreeOn") ?? fieldErrors.nextFreeOn}
-                          hint="Students waiting for this room can plan a short stay until then."
-                        />
-                      )}
-                    </div>
-                    <button type="button" onClick={() => update({ rooms: form.rooms.filter((r) => r.key !== room.key) })} className="mt-3 text-sm text-red-700 hover:underline">
-                      Remove this room type
-                    </button>
-                  </fieldset>
-                );
-              })}
-              <button type="button" onClick={() => update({ rooms: [...form.rooms, emptyRoom()] })} className="rounded-md border border-stone-300 bg-surface px-3 py-1.5 text-sm hover:bg-stone-50">
-                + Add room type
-              </button>
-            </div>
-          </Card>
-
-          <Card title="Extra charges" description="Anything students pay on top of rent. Honest charges help students compare true costs.">
-            <div className="space-y-4">
-              {form.charges.length === 0 && <p className="text-sm text-stone-600">No extra charges.</p>}
-              {form.charges.map((charge, i) => {
-                const setCharge = (patch: Partial<ChargeForm>) =>
-                  update({ charges: form.charges.map((c) => (c.key === charge.key ? { ...c, ...patch } : c)) });
-                return (
-                  <fieldset key={charge.key} className="rounded-md border border-stone-200 p-4">
-                    <legend className="px-1 text-sm font-medium text-stone-700">Charge {i + 1}</legend>
-                    <div className="grid gap-3 sm:grid-cols-3">
-                      <SelectField label="Type" value={charge.chargeType} onChange={(v) => setCharge({ chargeType: v as ChargeType })} options={optionsFrom(CHARGE_TYPE_LABELS)} />
-                      <TextField label="Amount (₹)" value={charge.amount} onChange={(v) => setCharge({ amount: v })} inputMode="numeric" error={fieldErrors[`charges[${i}].amount`]} />
-                      <SelectField label="How often" value={charge.frequency} onChange={(v) => setCharge({ frequency: v as ChargeFrequency })} options={optionsFrom(CHARGE_FREQUENCY_LABELS)} />
-                    </div>
-                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                      <TextField label="Note (optional)" value={charge.description} onChange={(v) => setCharge({ description: v })} maxLength={100} />
-                      <label className="flex items-center gap-2 self-end pb-2 text-sm text-stone-800">
-                        <input type="checkbox" checked={charge.mandatory} onChange={(e) => setCharge({ mandatory: e.target.checked })} />
-                        Every tenant must pay this
-                      </label>
-                    </div>
-                    <button type="button" onClick={() => update({ charges: form.charges.filter((c) => c.key !== charge.key) })} className="mt-3 text-sm text-red-700 hover:underline">
-                      Remove this charge
-                    </button>
-                  </fieldset>
-                );
-              })}
-              <button type="button" onClick={() => update({ charges: [...form.charges, emptyCharge()] })} className="rounded-md border border-stone-300 bg-surface px-3 py-1.5 text-sm hover:bg-stone-50">
-                + Add charge
-              </button>
-            </div>
-          </Card>
-
-          <Card title="Short stays" description="Can a student stay a few nights or weeks while they wait for a room elsewhere? Students planning a gap stay will see your nightly rate.">
-            <label className="flex items-center gap-2 text-sm text-stone-800">
-              <input type="checkbox" checked={form.shortStay} onChange={(e) => update({ shortStay: e.target.checked })} className="h-4 w-4" />
-              I accept short stays
-            </label>
-            {form.shortStay && (
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                <TextField label="Rate (₹ per night)" value={form.shortStayRate} onChange={(v) => update({ shortStayRate: v })} inputMode="numeric" error={fieldErrors.shortStayNightlyRate} hint="₹100 to ₹20,000" />
-                <TextField label="Minimum nights" value={form.shortStayMinNights} onChange={(v) => update({ shortStayMinNights: v })} inputMode="numeric" error={fieldErrors.shortStayMinNights} hint="1 to 60" />
-              </div>
-            )}
-          </Card>
-
-          <Card title="Amenities" description="Items marked * must be answered before you can submit. Add a condition if an answer is only partly true, e.g. hot water only in the morning.">
-            <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
-              {listing.amenities.map((a) => (
-                <fieldset key={a.amenityId} className="border-b border-stone-100 pb-2">
-                  <legend className="sr-only">{a.name}</legend>
-                  <div className="flex items-center justify-between gap-3">
-                  <span aria-hidden="true" className="text-sm text-stone-800">{a.name}{a.core && " *"}</span>
-                  <div className="flex gap-1 text-xs">
-                    {(["yes", "no", "unknown"] as Answer[]).map((answer) => {
-                      const checked = (form.amenities[a.amenityId] ?? "unknown") === answer;
-                      return (
-                        <label key={answer} className={`cursor-pointer rounded border px-2 py-1 ${checked ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-surface text-stone-700"}`}>
-                          <input
-                            type="radio"
-                            name={`amenity-${a.amenityId}`}
-                            value={answer}
-                            checked={checked}
-                            onChange={() => update({ amenities: { ...form.amenities, [a.amenityId]: answer } })}
-                            className="sr-only"
+          {shown("Rooms and rent") && (
+            <Card title="Rooms and rent" description="Add each type of room you offer. Rent is per person per month.">
+              <div className="space-y-4">
+                {form.rooms.length === 0 && <p className="text-sm text-stone-600">No rooms yet.</p>}
+                {form.rooms.map((room, i) => {
+                  const setRoom = (patch: Partial<RoomForm>) =>
+                    update({ rooms: form.rooms.map((r) => (r.key === room.key ? { ...r, ...patch } : r)) });
+                  const err = (field: string) => fieldErrors[`rooms[${i}].${field}`];
+                  return (
+                    <fieldset key={room.key} className="rounded-md border border-stone-200 p-4">
+                      <legend className="px-1 text-sm font-medium text-stone-700">Room type {i + 1}</legend>
+                      <div className="grid gap-3 sm:grid-cols-3">
+                        <SelectField label="Type" value={room.roomType} onChange={(v) => setRoom({ roomType: v as RoomType })} options={optionsFrom(ROOM_TYPE_LABELS)} />
+                        <TextField label="People per room" value={room.sharingCapacity} onChange={(v) => setRoom({ sharingCapacity: v })} inputMode="numeric" error={err("sharingCapacity")} />
+                        <TextField label="Rent (₹/month)" value={room.monthlyRent} onChange={(v) => setRoom({ monthlyRent: v })} inputMode="numeric" error={err("monthlyRent")} />
+                        <TextField label="Deposit (₹, optional)" value={room.securityDeposit} onChange={(v) => setRoom({ securityDeposit: v })} inputMode="numeric" error={err("securityDeposit")} />
+                        <TextField label="Total beds" value={room.bedsTotal} onChange={(v) => setRoom({ bedsTotal: v })} inputMode="numeric" error={err("bedsTotal")} />
+                        <TextField label="Free beds now" value={room.bedsAvailable} onChange={(v) => setRoom({ bedsAvailable: v })} inputMode="numeric" error={err("bedsAvailable") ?? err("bedsConsistent")} />
+                        {room.bedsAvailable.trim() === "0" && (
+                          <TextField
+                            label="Next bed free on (optional)"
+                            type="date"
+                            value={room.nextFreeOn}
+                            onChange={(v) => setRoom({ nextFreeOn: v })}
+                            error={err("nextFreeOn") ?? fieldErrors.nextFreeOn}
+                            hint="Students waiting for this room can plan a short stay until then."
                           />
-                          {answer === "yes" ? "Yes" : answer === "no" ? "No" : "Not sure"}
-                        </label>
-                      );
-                    })}
-                  </div>
-                  </div>
-                  {(form.amenities[a.amenityId] ?? "unknown") !== "unknown" && (
-                    <input
-                      id={`amenity-note-${a.amenityId}`}
-                      aria-label={`Condition for ${a.name} (optional)`}
-                      value={form.amenityNotes[a.amenityId] ?? ""}
-                      onChange={(e) => update({ amenityNotes: { ...form.amenityNotes, [a.amenityId]: e.target.value } })}
-                      maxLength={120}
-                      placeholder={form.amenities[a.amenityId] === "yes" ? "Condition (optional), e.g. 6–9 am only" : "Note (optional), e.g. coming in January"}
-                      className="mt-2 w-full rounded-md border border-stone-300 px-2 py-1 text-sm"
-                    />
-                  )}
-                </fieldset>
-              ))}
-            </div>
-          </Card>
+                        )}
+                      </div>
+                      <button type="button" onClick={() => update({ rooms: form.rooms.filter((r) => r.key !== room.key) })} className="mt-3 text-sm text-red-700 hover:underline">
+                        Remove this room type
+                      </button>
+                    </fieldset>
+                  );
+                })}
+                <button type="button" onClick={() => update({ rooms: [...form.rooms, emptyRoom()] })} className="rounded-md border border-stone-300 bg-surface px-3 py-1.5 text-sm hover:bg-stone-50">
+                  + Add room type
+                </button>
+              </div>
+            </Card>
+          )}
 
-          <div className="flex flex-wrap items-center gap-3">
+          {shown("Extra charges") && (
+            <Card title="Extra charges" description="Anything students pay on top of rent. Honest charges help students compare true costs.">
+              <div className="space-y-4">
+                {form.charges.length === 0 && <p className="text-sm text-stone-600">No extra charges.</p>}
+                {form.charges.map((charge, i) => {
+                  const setCharge = (patch: Partial<ChargeForm>) =>
+                    update({ charges: form.charges.map((c) => (c.key === charge.key ? { ...c, ...patch } : c)) });
+                  return (
+                    <fieldset key={charge.key} className="rounded-md border border-stone-200 p-4">
+                      <legend className="px-1 text-sm font-medium text-stone-700">Charge {i + 1}</legend>
+                      <div className="grid gap-3 sm:grid-cols-3">
+                        <SelectField label="Type" value={charge.chargeType} onChange={(v) => setCharge({ chargeType: v as ChargeType })} options={optionsFrom(CHARGE_TYPE_LABELS)} />
+                        <TextField label="Amount (₹)" value={charge.amount} onChange={(v) => setCharge({ amount: v })} inputMode="numeric" error={fieldErrors[`charges[${i}].amount`]} />
+                        <SelectField label="How often" value={charge.frequency} onChange={(v) => setCharge({ frequency: v as ChargeFrequency })} options={optionsFrom(CHARGE_FREQUENCY_LABELS)} />
+                      </div>
+                      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                        <TextField label="Note (optional)" value={charge.description} onChange={(v) => setCharge({ description: v })} maxLength={100} />
+                        <label className="flex items-center gap-2 self-end pb-2 text-sm text-stone-800">
+                          <input type="checkbox" checked={charge.mandatory} onChange={(e) => setCharge({ mandatory: e.target.checked })} />
+                          Every tenant must pay this
+                        </label>
+                      </div>
+                      <button type="button" onClick={() => update({ charges: form.charges.filter((c) => c.key !== charge.key) })} className="mt-3 text-sm text-red-700 hover:underline">
+                        Remove this charge
+                      </button>
+                    </fieldset>
+                  );
+                })}
+                <button type="button" onClick={() => update({ charges: [...form.charges, emptyCharge()] })} className="rounded-md border border-stone-300 bg-surface px-3 py-1.5 text-sm hover:bg-stone-50">
+                  + Add charge
+                </button>
+              </div>
+            </Card>
+          )}
+
+          {shown("Short stays") && (
+            <Card title="Short stays" description="Can a student stay a few nights or weeks while they wait for a room elsewhere? Students planning a gap stay will see your nightly rate.">
+              <label className="flex items-center gap-2 text-sm text-stone-800">
+                <input type="checkbox" checked={form.shortStay} onChange={(e) => update({ shortStay: e.target.checked })} className="h-4 w-4" />
+                I accept short stays
+              </label>
+              {form.shortStay && (
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <TextField label="Rate (₹ per night)" value={form.shortStayRate} onChange={(v) => update({ shortStayRate: v })} inputMode="numeric" error={fieldErrors.shortStayNightlyRate} hint="₹100 to ₹20,000" />
+                  <TextField label="Minimum nights" value={form.shortStayMinNights} onChange={(v) => update({ shortStayMinNights: v })} inputMode="numeric" error={fieldErrors.shortStayMinNights} hint="1 to 60" />
+                </div>
+              )}
+            </Card>
+          )}
+
+          {shown("Amenities") && (
+            <Card title="Amenities" description="Items marked * must be answered before you can submit. Add a condition if an answer is only partly true, e.g. hot water only in the morning.">
+              <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                {listing.amenities.map((a) => (
+                  <fieldset key={a.amenityId} className="border-b border-stone-100 pb-2">
+                    <legend className="sr-only">{a.name}</legend>
+                    <div className="flex items-center justify-between gap-3">
+                    <span aria-hidden="true" className="text-sm text-stone-800">{a.name}{a.core && " *"}</span>
+                    <div className="flex gap-1 text-xs">
+                      {(["yes", "no", "unknown"] as Answer[]).map((answer) => {
+                        const checked = (form.amenities[a.amenityId] ?? "unknown") === answer;
+                        return (
+                          <label key={answer} className={`cursor-pointer rounded border px-2 py-1 ${checked ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-surface text-stone-700"}`}>
+                            <input
+                              type="radio"
+                              name={`amenity-${a.amenityId}`}
+                              value={answer}
+                              checked={checked}
+                              onChange={() => update({ amenities: { ...form.amenities, [a.amenityId]: answer } })}
+                              className="sr-only"
+                            />
+                            {answer === "yes" ? "Yes" : answer === "no" ? "No" : "Not sure"}
+                          </label>
+                        );
+                      })}
+                    </div>
+                    </div>
+                    {(form.amenities[a.amenityId] ?? "unknown") !== "unknown" && (
+                      <input
+                        id={`amenity-note-${a.amenityId}`}
+                        aria-label={`Condition for ${a.name} (optional)`}
+                        value={form.amenityNotes[a.amenityId] ?? ""}
+                        onChange={(e) => update({ amenityNotes: { ...form.amenityNotes, [a.amenityId]: e.target.value } })}
+                        maxLength={120}
+                        placeholder={form.amenities[a.amenityId] === "yes" ? "Condition (optional), e.g. 6–9 am only" : "Note (optional), e.g. coming in January"}
+                        className="mt-2 w-full rounded-md border border-stone-300 px-2 py-1 text-sm"
+                      />
+                    )}
+                  </fieldset>
+                ))}
+              </div>
+            </Card>
+          )}
+
+          <div className={`flex flex-wrap items-center gap-3 ${wizard ? "hidden" : ""}`}>
             <SubmitButton pending={pending === "save"}>Save changes</SubmitButton>
             {listing.status === "DRAFT" && !confirmDelete && (
               <button type="button" onClick={() => setConfirmDelete(true)} className="text-sm text-red-700 hover:underline">
@@ -516,7 +574,7 @@ export default function ListingEditor() {
         </form>
       )}
 
-      {listing.ownerCanEdit && (
+      {listing.ownerCanEdit && shown("Photos") && (
         <PhotosPanel
           listing={listing}
           onChanged={(l) => setListing(l)}
@@ -524,7 +582,7 @@ export default function ListingEditor() {
         />
       )}
 
-      {canSubmit && (
+      {canSubmit && shown("Check and submit") && (
         <Card title="Submit for review">
           {listing.missingForSubmission.length > 0 ? (
             <>
@@ -550,6 +608,24 @@ export default function ListingEditor() {
         </Card>
       )}
 
+      {wizard && (
+        <div className="flex flex-wrap items-center gap-3">
+          {step > 0 && (
+            <button type="button" onClick={() => void goTo(step - 1)} disabled={pending !== null}
+              className="rounded-md border border-stone-300 bg-surface px-4 py-2 font-medium text-stone-800 hover:bg-stone-50 disabled:opacity-60">
+              Back
+            </button>
+          )}
+          {step < steps.length - 1 && (
+            <button type="button" onClick={() => void goTo(step + 1)} disabled={pending !== null}
+              className="rounded-md bg-brand-700 px-5 py-2 font-medium text-white hover:bg-brand-800 disabled:opacity-60">
+              {pending === "save" ? "Saving…" : `Save and continue: ${steps[step + 1]}`}
+            </button>
+          )}
+          <span className="text-sm text-stone-500">Each step is saved, so you can stop and come back later.</span>
+        </div>
+      )}
+
       <details className="rounded-lg border border-stone-200 bg-surface p-5">
         <summary className="cursor-pointer font-semibold text-stone-900">History</summary>
         <div className="mt-4">
@@ -559,6 +635,9 @@ export default function ListingEditor() {
     </div>
   );
 }
+
+// B5: the order of the step-by-step mode. "Check and submit" appears only while the listing can be submitted.
+const STEPS = ["Basics", "Location", "Rooms and rent", "Extra charges", "Short stays", "Amenities", "Photos", "Check and submit"] as const;
 
 function Card({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
