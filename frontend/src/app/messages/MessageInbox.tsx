@@ -47,7 +47,7 @@ export default function MessageInbox() {
                 <div className="text-sm text-stone-600">{e.listingTitle}</div>
                 <div className="mt-0.5 flex items-center gap-2 text-sm text-stone-700">
                   {e.waitingForMyReply && <span className="rounded bg-amber-50 px-1.5 py-0.5 text-xs font-medium text-amber-800">Awaiting your reply</span>}
-                  <span className="truncate">{e.lastMessage}</span>
+                  <span translate="no" className="truncate">{e.lastMessage}</span>
                 </div>
               </Link>
             </li>

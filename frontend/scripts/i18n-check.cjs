@@ -37,6 +37,31 @@ function scan(file) {
 }
 walk(root);
 let failed = false;
+
+// The matcher itself (src/lib/i18n/match.ts), compiled on the fly with the TypeScript compiler we already use.
+const vm = require("vm");
+const compiled = ts.transpileModule(fs.readFileSync(path.join(root, "lib", "i18n", "match.ts"), "utf8"),
+  { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
+const mod = { exports: {} };
+vm.runInNewContext(compiled, { module: mod, exports: mod.exports });
+const m = mod.exports.buildMatcher({
+  "Log in": "लॉग इन करें", "VJTI": "वीजेटीआई", "about {0}": "लगभग {0}", "{0} bed{1} free": "{0} बेड खाली",
+  "· {0} km from {1}": "· {1} से {0} किमी", "{0} (for moving your things)": "{0} (सामान के लिए)",
+});
+const checks = [
+  [" Log in ", " लॉग इन करें "],                      // exact, spaces kept
+  ["· 0.4 km from VJTI", "· वीजेटीआई से 0.4 किमी"],     // blanks in a different order; a blank that is itself in the dictionary
+  ["3 beds free", "3 बेड खाली"],                       // a short suffix is a value
+  ["Kurla (for moving your things)", "Kurla (सामान के लिए)"], // brackets in a key are matched literally
+  ["about the deposit, is it refundable?", null],       // people's own words are left alone
+  ["Something else entirely", null],
+];
+for (const [input, want] of checks) {
+  if (m(input) !== want) {
+    console.error(`matcher: ${JSON.stringify(input)} gave ${JSON.stringify(m(input))}, expected ${JSON.stringify(want)}`);
+    failed = true;
+  }
+}
 for (const lang of ["hi", "mr"]) {
   const dict = JSON.parse(fs.readFileSync(path.join(root, "lib", "i18n", lang + ".json"), "utf8"));
   for (const [en, tr] of Object.entries(dict)) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { buildMatcher, type Dict } from "@/lib/i18n/match";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 /**
@@ -19,7 +20,6 @@ export const LANGS: { code: Lang; name: string }[] = [
 const STORAGE_KEY = "campusnest.lang";
 const ATTRS = ["placeholder", "aria-label", "title", "alt"];
 const SKIP = "script, style, code, pre, textarea, [translate='no']";
-type Dict = Record<string, string>;
 
 const LangContext = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({ lang: "en", setLang: () => {} });
 export const useLang = () => useContext(LangContext);
@@ -31,8 +31,7 @@ function reactOwns(node: Node): boolean {
 }
 
 class DomTranslator {
-  private exact: Dict = {};
-  private patterns: { re: RegExp; out: string }[] = [];
+  private translate: (text: string) => string | null = () => null;
   private enabled = false;
   private readonly original = new WeakMap<Node, string>();
   private readonly written = new WeakMap<Node, string>();
@@ -40,34 +39,7 @@ class DomTranslator {
 
   use(dict: Dict | null) {
     this.enabled = dict !== null;
-    this.exact = {};
-    this.patterns = [];
-    for (const [en, tr] of Object.entries(dict ?? {})) {
-      if (/\{\d+\}/.test(en)) {
-        const re = "^" + en.split(/\{\d+\}/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("(.+?)") + "$";
-        this.patterns.push({ re: new RegExp(re), out: tr });
-      } else {
-        this.exact[en] = tr;
-      }
-    }
-  }
-
-  /** The translation of a piece of text, keeping its surrounding spaces; null if there is none. */
-  private translate(text: string): string | null {
-    const core = text.replace(/\s+/g, " ").trim();
-    if (!core) return null;
-    const lead = /^\s/.test(text) ? " " : "";
-    const trail = /\s$/.test(text) ? " " : "";
-    const hit = this.exact[core] ?? this.byPattern(core);
-    return hit === null || hit === undefined ? null : lead + hit + trail;
-  }
-
-  private byPattern(core: string): string | null {
-    for (const p of this.patterns) {
-      const m = core.match(p.re);
-      if (m) return p.out.replace(/\{(\d+)\}/g, (_, i) => this.exact[m[Number(i) + 1]] ?? m[Number(i) + 1]);
-    }
-    return null;
+    this.translate = dict ? buildMatcher(dict) : () => null;
   }
 
   private skipped(el: Element | null) {
