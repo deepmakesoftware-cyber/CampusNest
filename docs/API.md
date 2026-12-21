@@ -32,7 +32,7 @@ Every error has the same shape. `error` is a stable code for programs; `message`
 | 401 | (empty body when simply not logged in), `INVALID_CREDENTIALS`, `ACCOUNT_SUSPENDED`, `SESSION_ENDED` (the password was changed after this session logged in) | Not logged in / login failed |
 | 403 | `FORBIDDEN`, `CSRF_TOKEN_INVALID` | Logged in but wrong role, or missing CSRF token |
 | 404 | `*_NOT_FOUND` | Does not exist **or** is not yours |
-| 409 | `EMAIL_TAKEN`, `ALREADY_VERIFIED`, `CONCURRENT_UPDATE`, `CONFLICT`, invalid state changes | Conflicts with current data |
+| 409 | `EMAIL_TAKEN`, `ALREADY_VERIFIED`, `NOT_AN_OWNER`, `OWNER_IN_CHARGE`, `CONCURRENT_UPDATE`, `CONFLICT`, invalid state changes | Conflicts with current data |
 | 413 | `FILE_TOO_LARGE` | Photo over 5 MB |
 | 429 | `TOO_MANY_ATTEMPTS`, `TOO_MANY_SEARCHES` (30 address lookups per person per 10 minutes), `TOO_MANY_EMAILS` (3 verification emails per hour) | 5 failed logins (or wrong current passwords when changing it) for this email in 15 minutes |
 | 503 | — (health shows `DEGRADED`), `GEOCODING_UNAVAILABLE` | Database unreachable; address search cannot reach OpenStreetMap |

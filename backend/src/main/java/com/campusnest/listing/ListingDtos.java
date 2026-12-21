@@ -129,7 +129,9 @@ public final class ListingDtos {
             List<String> missingForSubmission,
             boolean ownerCanEdit,
             List<StatusChangeView> history,
-            ShortStayView shortStay) {
+            ShortStayView shortStay,
+            /** B7: when CampusNest staff prepared this listing for the owner; null otherwise. */
+            Instant preparedByCampusNestAt) {
     }
 
     /** B15: null when the listing does not offer short stays. */

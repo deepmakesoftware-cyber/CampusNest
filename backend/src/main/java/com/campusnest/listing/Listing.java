@@ -105,6 +105,17 @@ public class Listing {
     @Column(name = "is_sample_data", nullable = false)
     private boolean sampleData;
 
+    // B7: set when CampusNest staff prepared this listing for the owner.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assisted_by")
+    private UserAccount assistedBy;
+
+    @Column(name = "assisted_at")
+    private Instant assistedAt;
+
+    @Column(name = "assisted_consent_note", length = 300)
+    private String assistedConsentNote;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -131,6 +142,29 @@ public class Listing {
     private List<ListingImage> images = new ArrayList<>();
 
     protected Listing() {
+    }
+
+    /** B7: staff prepared this listing on the owner's behalf. */
+    void markAssisted(UserAccount staff, String consentNote) {
+        this.assistedBy = staff;
+        this.assistedAt = Instant.now();
+        this.assistedConsentNote = consentNote.trim();
+    }
+
+    public boolean isAssisted() {
+        return assistedAt != null;
+    }
+
+    public Instant getAssistedAt() {
+        return assistedAt;
+    }
+
+    public UserAccount getAssistedBy() {
+        return assistedBy;
+    }
+
+    public String getAssistedConsentNote() {
+        return assistedConsentNote;
     }
 
     Listing(UserAccount owner, String title) {

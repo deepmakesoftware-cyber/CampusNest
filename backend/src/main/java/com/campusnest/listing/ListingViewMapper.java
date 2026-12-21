@@ -55,7 +55,8 @@ public class ListingViewMapper {
                         .map(h -> new StatusChangeView(h.getFromStatus(), h.getToStatus(), h.getReason(),
                                 h.getCreatedAt(), h.getActor() == null ? null : h.getActor().getRole()))
                         .toList(),
-                ShortStayView.of(l));
+                ShortStayView.of(l),
+                l.getAssistedAt());
     }
 
     public ListingSummary toSummary(Listing l) {

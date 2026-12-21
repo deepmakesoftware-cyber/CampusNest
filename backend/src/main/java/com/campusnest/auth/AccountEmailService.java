@@ -129,6 +129,50 @@ public class AccountEmailService {
         token.getUser().markEmailVerified(now);
     }
 
+    // ---------- B7 ----------
+
+    static final Duration WELCOME_LIFETIME = Duration.ofDays(7);
+
+    /** Tells an owner that CampusNest staff prepared a listing for them; a new account also gets a set-password link. */
+    @Transactional
+    public void sendAssistedListing(UserAccount owner, boolean newAccount, String title, long listingId) {
+        String listingLink = frontendUrl + "/owner/listings/" + listingId;
+        String body;
+        if (newAccount) {
+            String raw = AccountToken.newRawToken();
+            tokens.save(new AccountToken(owner, AccountToken.Purpose.RESET_PASSWORD, raw, WELCOME_LIFETIME));
+            body = """
+                    Hello %s,
+
+                    As agreed with you, CampusNest has prepared a listing draft for your accommodation, "%s",
+                    and created a CampusNest account for you with this email address.
+
+                    1. Choose your password (this link works once, for 7 days):
+                       %s/reset-password?token=%s
+                    2. Log in, check every detail of the draft, add photos, and press "Submit for review":
+                       %s
+
+                    Nothing is shown to students until you submit it and CampusNest has reviewed it.
+                    If you did not agree to this, ignore this email; the draft stays private.
+
+                    CampusNest
+                    """.formatted(owner.getDisplayName(), title, frontendUrl, raw, listingLink);
+        } else {
+            body = """
+                    Hello %s,
+
+                    As agreed with you, CampusNest has prepared a listing draft for your accommodation, "%s".
+                    Please log in, check every detail, and press "Submit for review":
+                    %s
+
+                    Nothing is shown to students until you submit it and CampusNest has reviewed it.
+
+                    CampusNest
+                    """.formatted(owner.getDisplayName(), title, listingLink);
+        }
+        mailer.send(owner.getEmail(), "CampusNest has prepared a listing for you", body, "ASSISTED_LISTING");
+    }
+
     // ---------- shared ----------
 
     private boolean tooMany(UserAccount user, AccountToken.Purpose purpose) {

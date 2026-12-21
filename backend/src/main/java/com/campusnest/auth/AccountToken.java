@@ -66,7 +66,7 @@ public class AccountToken {
     }
 
     /** 32 random bytes as URL-safe text (43 characters). */
-    static String newRawToken() {
+    public static String newRawToken() {
         byte[] bytes = new byte[32];
         RANDOM.nextBytes(bytes);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);

@@ -171,7 +171,13 @@ const emptyCharge = (): ChargeForm => ({
 
 // ---------- Page ----------
 
-export default function ListingEditor() {
+/**
+ * The listing form. Owners use it at /owner/listings/[id]. B7: CampusNest staff use the same form for listings
+ * they prepare for an owner ("assist" mode, admin API); staff cannot submit, only the owner can.
+ */
+export default function ListingEditor({ assist = false }: { assist?: boolean }) {
+  const base = assist ? "/api/v1/admin/assisted-listings" : "/api/v1/owner/listings";
+  const home = assist ? "/admin/assisted" : "/owner";
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const [listing, setListing] = useState<ListingDetail | null>(null);
@@ -186,13 +192,13 @@ export default function ListingEditor() {
   const [step, setStep] = useState(0);
 
   useEffect(() => {
-    api<ListingDetail>(`/api/v1/owner/listings/${id}`)
+    api<ListingDetail>(`${base}/${id}`)
       .then((l) => {
         setListing(l);
         setForm(toForm(l));
       })
       .catch((e) => setLoadError(errorMessage(e)));
-  }, [id]);
+  }, [id, base]);
 
   if (loadError) return <FormMessage kind="error">{loadError}</FormMessage>;
   if (!listing || !form) return <p className="text-stone-600">Loading…</p>;
@@ -213,7 +219,7 @@ export default function ListingEditor() {
     });
   const canSubmit = listing.status === "DRAFT" || listing.status === "CHANGES_REQUESTED";
   const wizard = listing.ownerCanEdit && (wizardChoice ?? listing.status === "DRAFT");
-  const steps = canSubmit ? STEPS : STEPS.slice(0, -1);
+  const steps = canSubmit && !assist ? STEPS : STEPS.slice(0, -1);
   const shown = (name: (typeof STEPS)[number]) => !wizard || steps[step] === name;
 
   async function goTo(next: number) {
@@ -231,7 +237,7 @@ export default function ListingEditor() {
     setMessage(null);
     setFieldErrors({});
     try {
-      const saved = await api<ListingDetail>(`/api/v1/owner/listings/${id}`, { method: "PUT", json: toRequest(form!) });
+      const saved = await api<ListingDetail>(`${base}/${id}`, { method: "PUT", json: toRequest(form!) });
       setListing(saved);
       setForm(toForm(saved));
       return saved;
@@ -276,8 +282,8 @@ export default function ListingEditor() {
   async function handleDelete() {
     setPending("delete");
     try {
-      await api<void>(`/api/v1/owner/listings/${id}`, { method: "DELETE" });
-      router.push("/owner");
+      await api<void>(`${base}/${id}`, { method: "DELETE" });
+      router.push(home);
     } catch (e) {
       setMessage({ kind: "error", text: errorMessage(e) });
       setPending(null);
@@ -287,14 +293,16 @@ export default function ListingEditor() {
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/owner" className="text-sm text-brand-700 underline underline-offset-4">
-          ← Your listings
+        <Link href={home} className="text-sm text-brand-700 underline underline-offset-4">
+          {assist ? "← Listings prepared for owners" : "← Your listings"}
         </Link>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold text-stone-900">{listing.title}</h1>
           <ListingStatusBadge status={listing.status} />
         </div>
-        <p className="mt-1 text-stone-600">{STATUS_EXPLANATIONS[listing.status]}</p>
+        <p className="mt-1 text-stone-600">
+          {assist && listing.status === "DRAFT" ? "A draft: only CampusNest staff and the owner can see it." : STATUS_EXPLANATIONS[listing.status]}
+        </p>
         {listing.statusReason && (
           <div className="mt-3 rounded-md border border-orange-200 bg-orange-50 px-3 py-2 text-sm text-orange-900">
             <span className="font-medium">Message from CampusNest:</span> {listing.statusReason}
@@ -303,6 +311,14 @@ export default function ListingEditor() {
       </div>
 
       {message && <FormMessage kind={message.kind}>{message.text}</FormMessage>}
+
+      {listing.preparedByCampusNestAt && (
+        <p className="rounded-md border border-brand-200 bg-brand-50 px-3 py-2 text-sm text-brand-900">
+          {assist
+            ? "You are preparing this listing for the owner. Only the owner can submit it for review: they get an email with a link."
+            : `CampusNest prepared this listing for you on ${new Date(listing.preparedByCampusNestAt).toLocaleDateString("en-IN")}, as agreed with you. Please check every detail: it is only sent for review when you submit it.`}
+        </p>
+      )}
 
       {listing.ownerCanEdit && (
         <div className="rounded-lg border border-stone-200 bg-surface p-4">
@@ -576,13 +592,14 @@ export default function ListingEditor() {
 
       {listing.ownerCanEdit && shown("Photos") && (
         <PhotosPanel
+          base={base}
           listing={listing}
           onChanged={(l) => setListing(l)}
           onError={(text) => setMessage({ kind: "error", text })}
         />
       )}
 
-      {canSubmit && shown("Check and submit") && (
+      {canSubmit && !assist && shown("Check and submit") && (
         <Card title="Submit for review">
           {listing.missingForSubmission.length > 0 ? (
             <>
@@ -649,7 +666,7 @@ function Card({ title, description, children }: { title: string; description?: s
   );
 }
 
-function PhotosPanel({ listing, onChanged, onError }: { listing: ListingDetail; onChanged: (l: ListingDetail) => void; onError: (text: string) => void }) {
+function PhotosPanel({ base, listing, onChanged, onError }: { base: string; listing: ListingDetail; onChanged: (l: ListingDetail) => void; onError: (text: string) => void }) {
   const [uploading, setUploading] = useState(false);
 
   async function upload(file: File) {
@@ -657,7 +674,7 @@ function PhotosPanel({ listing, onChanged, onError }: { listing: ListingDetail; 
     const data = new FormData();
     data.append("file", file);
     try {
-      onChanged(await api<ListingDetail>(`/api/v1/owner/listings/${listing.id}/images`, { method: "POST", formData: data }));
+      onChanged(await api<ListingDetail>(`${base}/${listing.id}/images`, { method: "POST", formData: data }));
     } catch (e) {
       onError(errorMessage(e));
     } finally {
@@ -667,7 +684,7 @@ function PhotosPanel({ listing, onChanged, onError }: { listing: ListingDetail; 
 
   async function remove(imageId: number) {
     try {
-      onChanged(await api<ListingDetail>(`/api/v1/owner/listings/${listing.id}/images/${imageId}`, { method: "DELETE" }));
+      onChanged(await api<ListingDetail>(`${base}/${listing.id}/images/${imageId}`, { method: "DELETE" }));
     } catch (e) {
       onError(errorMessage(e));
     }

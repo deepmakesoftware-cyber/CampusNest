@@ -42,7 +42,7 @@ chk "GET simulate a week with the first roommate match (student)" 200 "$(code -b
 for u in /api/v1/owner/profile /api/v1/owner/listings /api/v1/owner/enquiries; do
   chk "GET $u (owner)" 200 "$(code -b "$D/o" "$B$u")"
 done
-for u in /api/v1/admin/overview /api/v1/admin/users "/api/v1/admin/reports?status=OPEN" "/api/v1/admin/owners?status=PENDING" /api/v1/admin/rail /api/v1/admin/outbox; do
+for u in /api/v1/admin/overview /api/v1/admin/users "/api/v1/admin/reports?status=OPEN" "/api/v1/admin/owners?status=PENDING" /api/v1/admin/rail /api/v1/admin/outbox /api/v1/admin/assisted-listings; do
   chk "GET $u (admin)" 200 "$(code -b "$D/a" "$B$u")"
 done
 chk "student cannot use admin API" 403 "$(code -b "$D/s" "$B/api/v1/admin/users")"
@@ -50,7 +50,7 @@ chk "owner cannot use student API" 403 "$(code -b "$D/o" "$B/api/v1/student/reco
 chk "anonymous cannot use owner API" 401 "$(code "$B/api/v1/owner/listings")"
 
 for p in / /listings "/listings/$L1" /login /register /student /student/recommendations "/student/compare?ids=$L1,$L2" \
-         /student/roommates /student/roommates/households /student/roommates/simulate /student/agreements /student/gap-stay /student/recovery /messages /owner /admin /admin/listings /admin/reports /admin/owners /admin/fares /admin/rail /admin/outbox /forgot-password /status; do
+         /student/roommates /student/roommates/households /student/roommates/simulate /student/agreements /student/gap-stay /student/recovery /messages /owner /admin /admin/listings /admin/reports /admin/owners /admin/fares /admin/rail /admin/outbox /admin/assisted /forgot-password /status; do
   chk "page $p" 200 "$(code "$B$p")"
 done
 

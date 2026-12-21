@@ -24,6 +24,7 @@ migration is added. **Never edit an applied migration — add a new one.**
 | `V16__credentials_changed_at.sql` (B2/B3) | `users.credentials_changed_at`: when the password last changed; sessions that logged in earlier are ended | Implemented & tested |
 | `V17__rail_network.sql` (B9) | 43 more stations (`stations.osm_type` node/way); `rail_lines`, `rail_line_stops` (curated order), `rail_segment_times` (admin-measured minutes), `rail_interchanges`, `rail_settings` | Implemented & tested |
 | `V18__email_and_account_tokens.sql` (B3/B4) | `users.email_verified_at`; `account_tokens` (one-time links, SHA-256 only, purpose RESET_PASSWORD / VERIFY_EMAIL, expiry, used_at); `email_outbox` (every email; body kept only without SMTP) | Implemented & tested |
+| `V19__assisted_listings.sql` (B7) | `listings.assisted_by`, `assisted_at`, `assisted_consent_note` (staff prepared it; how the owner agreed) | Implemented & tested |
 
 Phase 6 difference from the proposal: commute estimates are computed on request from stations + fare rules rather
 than stored in a `commute_estimates` table (they are cheap to compute and would go stale when fares change).

@@ -86,6 +86,35 @@ public class AccountService {
         return UserResponse.from(user);
     }
 
+    /** B7: an owner account found by email, or created for an owner whom staff are helping (created = true). */
+    public record AssistedOwner(UserAccount user, boolean created) {
+    }
+
+    /**
+     * B7: finds the owner account for this email, or creates one. A created account gets a random password
+     * nobody knows; the owner chooses their own through the link in the welcome email.
+     */
+    @Transactional
+    public AssistedOwner findOrCreateOwner(String email, String displayName, String phone) {
+        String normalized = UserAccount.normalizeEmail(email);
+        UserAccount existing = users.findByEmail(normalized).orElse(null);
+        if (existing != null) {
+            if (existing.getRole() != Role.OWNER) {
+                throw ApiException.conflict("NOT_AN_OWNER", "This email belongs to a " + existing.getRole().name().toLowerCase()
+                        + " account, not a property owner.");
+            }
+            if (!existing.isActive()) {
+                throw ApiException.conflict("ACCOUNT_SUSPENDED", "This owner's account is suspended.");
+            }
+            return new AssistedOwner(existing, false);
+        }
+        UserAccount user = users.save(new UserAccount(normalized,
+                passwordEncoder.encode(AccountToken.newRawToken()), Role.OWNER, displayName));
+        user.updateContactDetails(displayName, phone);
+        ownerProfiles.save(new OwnerProfile(user));
+        return new AssistedOwner(user, true);
+    }
+
     /**
      * Change password while logged in. The current password must be given, so someone using a
      * session left open on a shared computer cannot take over the account. Wrong current passwords

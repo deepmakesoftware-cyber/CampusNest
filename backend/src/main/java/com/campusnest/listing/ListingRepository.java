@@ -15,6 +15,9 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
     /** Loads a listing only if it belongs to this owner: the core ownership (anti-IDOR) check. */
     Optional<Listing> findByIdAndOwnerId(Long id, Long ownerId);
 
+    /** B7: listings CampusNest staff prepared, newest first. */
+    List<Listing> findByAssistedAtIsNotNullOrderByAssistedAtDesc();
+
     Page<Listing> findByStatus(ListingStatus status, Pageable pageable);
 
     Page<Listing> findByStatusNot(ListingStatus status, Pageable pageable);

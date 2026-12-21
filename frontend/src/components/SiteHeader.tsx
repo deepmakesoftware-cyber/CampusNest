@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import {
-  BadgeCheck, Building2, Flag, Home, Mail, LayoutDashboard, LogOut, MessageSquare, Search, Sparkles, Star,
+  BadgeCheck, Building2, Flag, HandHelping, Home, Mail, LayoutDashboard, LogOut, MessageSquare, Search, Sparkles, Star,
   TrainFront, UserRound, Users, Wallet, type LucideIcon,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
@@ -35,12 +35,13 @@ const NAV: Record<Role | "ANON", NavItem[]> = {
     { href: "/messages", label: "Messages", icon: MessageSquare },
   ],
   ADMIN: [
-    { href: "/admin/listings", label: "Listing review", icon: BadgeCheck },
+    { href: "/admin/listings", label: "Review", icon: BadgeCheck },
     { href: "/admin/reports", label: "Reports", icon: Flag },
     { href: "/admin/owners", label: "Owners", icon: UserRound },
+    { href: "/admin/assisted", label: "For owners", icon: HandHelping },
     { href: "/admin", label: "Users", icon: Users, exact: true },
     { href: "/admin/fares", label: "Fares", icon: Wallet },
-    { href: "/admin/rail", label: "Train times", icon: TrainFront },
+    { href: "/admin/rail", label: "Trains", icon: TrainFront },
     { href: "/admin/outbox", label: "Emails", icon: Mail },
   ],
 };
@@ -83,7 +84,7 @@ export default function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium ${
+                className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium 2xl:gap-2 2xl:px-2.5 ${
                   active ? "bg-brand-50 text-brand-800" : "text-stone-700 hover:bg-stone-100 hover:text-stone-900"
                 }`}
               >

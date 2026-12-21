@@ -147,6 +147,8 @@ export type ListingDetail = {
   ownerCanEdit: boolean;
   history: StatusChangeView[];
   shortStay: ShortStay | null;
+  /** B7: when CampusNest staff prepared this listing for the owner; null otherwise. */
+  preparedByCampusNestAt: string | null;
 };
 
 export type ListingSummary = {
@@ -765,4 +767,17 @@ export type OutboxEmail = {
   createdAt: string;
   sentAt: string | null;
   failure: string | null;
+};
+
+/** B7: a listing CampusNest staff prepared for an owner (admin list). */
+export type AssistedListing = {
+  id: number;
+  title: string;
+  status: ListingStatus;
+  ownerName: string;
+  ownerEmail: string;
+  preparedAt: string;
+  preparedBy: string | null;
+  consentNote: string;
+  staffCanEdit: boolean;
 };
