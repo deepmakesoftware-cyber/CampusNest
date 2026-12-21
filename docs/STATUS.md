@@ -208,7 +208,7 @@ Next.js proxy — 27 checks, 0 failures.
 | T19 | Suitability weights and commute speed assumptions are documented hypotheses, not validated | Short survey of ~20 VJTI students (planned for documentation phase) |
 | T20 | Recommendations are computed on every request (fine for hundreds of listings) | Cache per student if listings grow large |
 | T21 | **No local-train pass fares entered** — train cost shows "not available" | An admin enters MONTHLY_PASS_SLAB rules from an official source (RailOne app / booking counter) at `/admin/fares` |
-| T22 | Train model ignores lines and transfers; bus model cannot check that a route exists | Needs GTFS/timetable data (not freely available for Mumbai) — documented as estimates |
+| T22 | Bus model cannot check that a route exists; train times are estimates without a timetable (B9 follows the lines and changes, but ignores fast trains) | Needs GTFS/timetable data (not freely available for Mumbai); admins can enter measured train times at `/admin/rail` |
 | T23 | Auto/bus/train speeds are assumptions | Validate against a few real trips during the student survey |
 
 Resolved in Phase 2: T1 (generated default password log), T6 (Flyway "no migrations" warning).

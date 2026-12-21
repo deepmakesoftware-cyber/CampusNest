@@ -27,7 +27,7 @@ chk "admin login" 200 "$(login "$D/a" "$AE" "$AP")"
 L1=$(curl -s "$B/api/v1/listings?q=Green%20Nest" | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2)
 L2=$(curl -s "$B/api/v1/listings?q=Chembur" | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2)
 
-for u in "/api/v1/listings?collegeId=1" "/api/v1/listings/$L1" "/api/v1/listings/$L1/reviews" /api/v1/colleges /api/v1/amenities /api/v1/fare-rules; do
+for u in "/api/v1/listings?collegeId=1" "/api/v1/listings/$L1" "/api/v1/listings/$L1/reviews" /api/v1/colleges /api/v1/amenities /api/v1/fare-rules "/api/v1/rail/nearest?lat=19.0222&lng=72.8562"; do
   chk "GET $u (public)" 200 "$(code "$B$u")"
 done
 for u in /api/v1/student/profile /api/v1/student/recommendations "/api/v1/student/compare?ids=$L1,$L2" /api/v1/student/saved \
@@ -42,7 +42,7 @@ chk "GET simulate a week with the first roommate match (student)" 200 "$(code -b
 for u in /api/v1/owner/profile /api/v1/owner/listings /api/v1/owner/enquiries; do
   chk "GET $u (owner)" 200 "$(code -b "$D/o" "$B$u")"
 done
-for u in /api/v1/admin/overview /api/v1/admin/users "/api/v1/admin/reports?status=OPEN" "/api/v1/admin/owners?status=PENDING"; do
+for u in /api/v1/admin/overview /api/v1/admin/users "/api/v1/admin/reports?status=OPEN" "/api/v1/admin/owners?status=PENDING" /api/v1/admin/rail; do
   chk "GET $u (admin)" 200 "$(code -b "$D/a" "$B$u")"
 done
 chk "student cannot use admin API" 403 "$(code -b "$D/s" "$B/api/v1/admin/users")"
@@ -50,7 +50,7 @@ chk "owner cannot use student API" 403 "$(code -b "$D/o" "$B/api/v1/student/reco
 chk "anonymous cannot use owner API" 401 "$(code "$B/api/v1/owner/listings")"
 
 for p in / /listings "/listings/$L1" /login /register /student /student/recommendations "/student/compare?ids=$L1,$L2" \
-         /student/roommates /student/roommates/households /student/roommates/simulate /student/agreements /student/gap-stay /student/recovery /messages /owner /admin /admin/listings /admin/reports /admin/owners /admin/fares /status; do
+         /student/roommates /student/roommates/households /student/roommates/simulate /student/agreements /student/gap-stay /student/recovery /messages /owner /admin /admin/listings /admin/reports /admin/owners /admin/fares /admin/rail /status; do
   chk "page $p" 200 "$(code "$B$p")"
 done
 

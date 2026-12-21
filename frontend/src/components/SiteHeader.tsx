@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import {
   BadgeCheck, Building2, Flag, Home, LayoutDashboard, LogOut, MessageSquare, Search, Sparkles, Star,
-  UserRound, Users, Wallet, type LucideIcon,
+  TrainFront, UserRound, Users, Wallet, type LucideIcon,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { ROLE_LABELS, type Role } from "@/lib/types";
@@ -40,6 +40,7 @@ const NAV: Record<Role | "ANON", NavItem[]> = {
     { href: "/admin/owners", label: "Owners", icon: UserRound },
     { href: "/admin", label: "Users", icon: Users, exact: true },
     { href: "/admin/fares", label: "Fares", icon: Wallet },
+    { href: "/admin/rail", label: "Train times", icon: TrainFront },
   ],
 };
 

@@ -199,11 +199,11 @@ paying."*
 | Walk | road km (straight × 1.3) at 4.5 km/h | ₹0 | — |
 | Auto-rickshaw | road km at 18 km/h + 5 min waiting | (₹27 for first 1.5 km + ₹18.22/km) × 2 trips × college days | MMRTA tariff effective 1 Sep 2026 (reported by Time Out Mumbai citing Mid-Day) |
 | BEST bus (non-AC) | road km at 13 km/h + 10 min waiting; **assumes a direct route exists** | slab fare (₹10 ≤ 5 km, ₹15 ≤ 10, ₹20 ≤ 15, ₹30 ≤ 20, ₹35 ≤ 25) × trips | BEST revision of 9 May 2025 (Free Press Journal) |
-| Local train | walk to nearest station + 8 min wait + rail (straight line between stations × 1.2 at 30 km/h) + walk from the station nearest the college. Not offered if same station, rail < 2 km, or walk to station > 25 min | monthly pass from admin-entered fare slabs | **None entered**: no current official table could be verified on 2026-11-01, so pass cost shows "not available" |
+| Local train | **B9 route search** (section below): walk to one of the 3 nearest stations + wait + trains along the real lines, with changes + walk from a station near the college | monthly pass from admin-entered fare slabs, by distance along the track | **None entered**: no current official table could be verified on 2026-11-01, so pass cost shows "not available" |
 
-- Stations: 59 Mumbai suburban stations from OpenStreetMap (© OpenStreetMap contributors, ODbL), extracted
-  2026-11-01. Line labels in OSM are not reliable, so the model ignores lines (no transfer logic) — a known
-  simplification.
+- Stations: 59 stations from OpenStreetMap (2026-11-01) plus 43 more (2026-12-21) for the full Western, Central,
+  Harbour and Trans-Harbour lines (© OpenStreetMap contributors, ODbL). Since B9 the order of stations on each line
+  is curated by CampusNest and journeys follow the lines, with changes.
 - Fare rules live in `fare_rules`, each with source and "applies from" date; admins add/remove them at
   `/admin/fares`. CampusNest never invents a fare: no rule → "not available".
 - **Suggested mode** for the overall total: among available modes within the student's commute limit, the cheapest
@@ -451,4 +451,40 @@ version, so others' signatures stay valid. Status: *not signed* (none), *being s
 adding a clause, or rebuilding. The agreement records when and whose change cleared them, and the page says so.
 Before editing a signed version, the page warns how many signatures the change will clear. A person can withdraw
 their own signature.
+
+## Local-train commute planner (B9, added 2026-12-21)
+
+Replaces the old straight-line train estimate. Code: `RailNetwork` (plain Java), `RailNetworkService`, V17.
+
+**Network.** 102 stations on 8 service patterns, stops in running order: Western (Churchgate–Virar); Central
+(CSMT–Kalyan, CSMT–Karjat, CSMT–Kasara, modelled as far as Asangaon); Harbour (CSMT–Panvel, CSMT–Goregaon via
+Vadala Road); Trans-Harbour (Thane–Vashi, Thane–Panvel). Station positions come from OpenStreetMap; the order is
+ours. Dadar Central/Western and the two Jogeshwari stations are joined by interchange walks (5 and 3 min).
+Not modelled: fast trains, Kasara beyond Asangaon, Dahanu, the Uran line, Vasai–Diva–Panvel, metro, monorail.
+
+**Graph.** A node is "on line L at station S". Edges: ride to the next or previous stop of L; change to
+another line at the same station (`change` minutes, default 6); interchange walk + `change` minutes.
+
+**Hop time** (one stop to the next): a measured time if an administrator entered one for that stretch of track
+(used by every line on it); otherwise the line's minutes per stop (default 2.5), but never faster than 45 km/h
+between stops, so long gaps such as Mankhurd–Vashi (7 km, about 10 min) or Badlapur–Vangani take longer.
+
+**Search: multi-source Dijkstra.** Sources: up to 3 stations nearest the listing within the walking limit (default
+25 min), each costing walk + first wait (default 8 min). Targets: up to 3 stations nearest the college within the
+walking limit, each adding the walk from the station. The cheapest total wins. A journey must ride at least one hop
+and end at a different station from where it started, so "walk to a station and walk away" or "one stop out and
+back" never counts. Ties between parallel lines prefer the main line (a 0.0001-minute preference per line rank).
+A journey with under 2 km of rail is not offered (walking or an auto is better).
+
+**Output.** Legs ("Central line towards Mumbai CSMT, Ghatkopar → Matunga, 4 stops, 13 min"), changes with their
+minutes, total minutes and rail km. Rail km (sum of the straight lines between consecutive stops along the path)
+picks the monthly-pass fare slab. Example: from Thane to VJTI is the Central line to Matunga; from Virar it is the
+Western line, then a change at Mahim to the Harbour line for Vadala Road or King's Circle.
+
+**Admin.** `/admin/rail`: first wait, change time, longest walk; minutes per stop per line; a measured time for any
+stretch between two neighbouring stations (or back to the estimate). Changes apply at once (the network is cached
+and rebuilt after each change is committed).
+
+**Limits.** Every time is an estimate until measured; there is no timetable, so the wait is an average, and fast
+trains (often quicker for long trips) are ignored. Pass fares still need an official source (T21).
 

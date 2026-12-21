@@ -10,7 +10,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.campusnest.college.College;
 import com.campusnest.common.geo.GeoDistance;
-import com.campusnest.commute.CommuteModel.TrainJourney;
 import com.campusnest.commute.FareCalculator.Fare;
 import com.campusnest.listing.Listing;
 
@@ -24,11 +23,11 @@ public class CommuteService {
 
     public static final int DEFAULT_DAYS_PER_MONTH = 22;
 
-    private final StationRepository stations;
+    private final RailNetworkService rail;
     private final FareRuleRepository fareRules;
 
-    public CommuteService(StationRepository stations, FareRuleRepository fareRules) {
-        this.stations = stations;
+    public CommuteService(RailNetworkService rail, FareRuleRepository fareRules) {
+        this.rail = rail;
         this.fareRules = fareRules;
     }
 
@@ -37,9 +36,10 @@ public class CommuteService {
      *
      * @param monthlyCost estimated cost for 2 trips per college day, or null when no sourced fare is available
      * @param costNote    how the cost was calculated (or why it is not available)
+     * @param trainJourney for the local train: the route, leg by leg (B9); null for other modes
      */
     public record CommuteOption(TravelMode mode, boolean available, int minutes, double distanceKm, Integer monthlyCost,
-            String costNote, String method, String unavailableReason) {
+            String costNote, String method, String unavailableReason, RailNetwork.Journey trainJourney) {
     }
 
     /** All four modes for one listing. Loads stations and fares itself; for many listings use {@link #context()}. */
@@ -49,12 +49,12 @@ public class CommuteService {
     }
 
     /** Reference data loaded once and reused for a whole batch of listings. */
-    public record Context(List<Station> stations, FareCalculator fares) {
+    public record Context(RailNetwork rail, FareCalculator fares) {
     }
 
     @Transactional(readOnly = true)
     public Context context() {
-        return new Context(stations.findAll(), new FareCalculator(fareRules.findAll()));
+        return new Context(rail.network(), new FareCalculator(fareRules.findAll()));
     }
 
     public List<CommuteOption> options(Context ctx, Listing listing, College college, int daysPerMonth) {
@@ -73,7 +73,7 @@ public class CommuteService {
         // Walk
         int walk = CommuteModel.walkMinutes(straight);
         result.add(new CommuteOption(TravelMode.WALK, true, walk, road, 0, "Free",
-                "Walking " + road + " km at an assumed 4.5 km/h.", null));
+                "Walking " + road + " km at an assumed 4.5 km/h.", null, null));
 
         // Auto-rickshaw
         CommuteEstimate auto = ApproximateCommute.estimate(fromLat, fromLng, toLat, toLng, TravelMode.AUTO_RICKSHAW);
@@ -82,7 +82,7 @@ public class CommuteService {
                 autoFare.map(f -> f.rupees() * trips).orElse(null),
                 autoFare.map(f -> "₹" + f.rupees() + " per trip × " + trips + " trips (" + f.rule() + "; " + f.source() + ")")
                         .orElse("Fare not available: no auto-rickshaw fare rule entered."),
-                auto.method() + ".", null));
+                auto.method() + ".", null, null));
 
         // Bus
         Optional<Fare> busFare = ctx.fares().busTrip(road);
@@ -91,26 +91,40 @@ public class CommuteService {
                 busFare.map(f -> "₹" + f.rupees() + " per trip × " + trips + " trips (" + f.rule() + "; " + f.source() + ")")
                         .orElse("Fare not available for this distance."),
                 "Road distance at an assumed 13 km/h plus 10 min waiting. Assumes a direct BEST route; check the route before relying on it.",
-                busFare.isPresent() ? null : "No bus fare rule covers " + road + " km."));
+                busFare.isPresent() ? null : "No bus fare rule covers " + road + " km.", null));
 
-        // Local train
-        Optional<TrainJourney> journey = CommuteModel.train(ctx.stations(), fromLat, fromLng, toLat, toLng);
+        // Local train (B9: route through the line graph)
+        Optional<RailNetwork.Journey> journey = ctx.rail().route(fromLat, fromLng, toLat, toLng);
         if (journey.isEmpty()) {
             result.add(new CommuteOption(TravelMode.LOCAL_TRAIN, false, 0, 0, null, "—", null,
-                    "No useful train journey: the nearest stations are the same, or the station is too far to walk."));
+                    "No useful train journey: the nearest stations are the same, or a station is too far to walk.", null));
         } else {
-            TrainJourney j = journey.get();
+            RailNetwork.Journey j = journey.get();
             Optional<Fare> pass = ctx.fares().trainMonthlyPass(j.railKm());
             result.add(new CommuteOption(TravelMode.LOCAL_TRAIN, true, j.totalMinutes(), j.railKm(),
                     pass.map(Fare::rupees).orElse(null),
-                    pass.map(f -> "Monthly pass (" + f.rule() + "; " + f.source() + ")")
+                    pass.map(f -> "Monthly pass for " + j.railKm() + " km (" + f.rule() + "; " + f.source() + ")")
                             .orElse("Pass cost not available: no verified local-train fare has been entered yet."),
-                    "Walk " + j.walkToStationMinutes() + " min to " + j.fromStation() + ", about " + j.waitMinutes()
-                            + " min wait, " + j.rideMinutes() + " min to " + j.toStation() + " (" + j.railKm()
-                            + " km by rail, assumed 30 km/h), walk " + j.walkFromStationMinutes() + " min.",
-                    null));
+                    describe(j), null, j));
         }
         return result;
+    }
+
+    /** "Walk 6 min to Matunga, wait about 8 min, Central line towards Kalyan to Thane (8 stops, 20 min), ..." */
+    static String describe(RailNetwork.Journey j) {
+        StringBuilder b = new StringBuilder("Walk " + j.walkToStationMinutes() + " min to " + j.fromStation()
+                + ", wait about " + j.waitMinutes() + " min");
+        for (RailNetwork.Leg leg : j.legs()) {
+            if (leg.changeMinutesBefore() > 0) {
+                b.append(", change at ").append(leg.fromStation()).append(" (about ").append(leg.changeMinutesBefore())
+                        .append(" min)");
+            }
+            b.append(", ").append(leg.lineName()).append(" towards ").append(leg.towards()).append(" to ")
+                    .append(leg.toStation()).append(" (").append(leg.stops()).append(leg.stops() == 1 ? " stop, " : " stops, ")
+                    .append(leg.minutes()).append(" min)");
+        }
+        return b.append(", walk ").append(j.walkFromStationMinutes()).append(" min. Train times are estimates (")
+                .append(j.railKm()).append(" km by rail).").toString();
     }
 
     /**

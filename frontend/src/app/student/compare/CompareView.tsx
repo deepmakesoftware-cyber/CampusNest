@@ -1,5 +1,6 @@
 "use client";
 
+import TrainRoute from "@/components/TrainRoute";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -302,7 +303,11 @@ export default function CompareView() {
                             <span className="text-stone-600"> · {o.monthlyCost !== null ? `≈ ${formatRupees(o.monthlyCost)}` : "cost n/a"}</span>
                             {isSuggested && <span className="ml-1 rounded bg-brand-50 px-1 text-xs text-brand-800">suggested</span>}
                           </summary>
-                          <p className="mt-1 text-xs text-stone-500">{o.method}</p>
+                          {o.trainJourney ? (
+                            <div className="mt-1"><TrainRoute journey={o.trainJourney} /></div>
+                          ) : (
+                            <p className="mt-1 text-xs text-stone-500">{o.method}</p>
+                          )}
                           <p className="mt-1 text-xs text-stone-500">{o.costNote}</p>
                         </details>
                       )}

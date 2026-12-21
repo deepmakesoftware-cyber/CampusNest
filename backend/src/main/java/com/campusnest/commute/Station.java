@@ -33,11 +33,8 @@ public class Station {
     protected Station() {
     }
 
-    /** For unit tests. */
-    Station(String name, double latitude, double longitude) {
-        this.name = name;
-        this.latitude = BigDecimal.valueOf(latitude);
-        this.longitude = BigDecimal.valueOf(longitude);
+    public Long getId() {
+        return id;
     }
 
     public String getName() {

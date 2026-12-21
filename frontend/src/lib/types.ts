@@ -295,6 +295,46 @@ export type CommuteOption = {
   costNote: string;
   method: string | null;
   unavailableReason: string | null;
+  /** B9: the train route, leg by leg (local train only). */
+  trainJourney: RailJourney | null;
+};
+
+// ---------------- Local-train planner (B9) ----------------
+
+export type RailLeg = {
+  lineCode: string;
+  lineName: string;
+  towards: string;
+  fromStation: string;
+  toStation: string;
+  stops: number;
+  minutes: number;
+  km: number;
+  changeMinutesBefore: number;
+};
+
+export type RailJourney = {
+  fromStation: string;
+  toStation: string;
+  walkToStationMinutes: number;
+  waitMinutes: number;
+  legs: RailLeg[];
+  walkFromStationMinutes: number;
+  railKm: number;
+};
+
+export type NearbyStation = { name: string; distanceKm: number; walkMinutes: number; lines: string[] };
+
+export type RailSettings = { firstWaitMinutes: number; changeMinutes: number; maxWalkMinutes: number };
+
+export type RailAdmin = {
+  settings: RailSettings;
+  lines: {
+    code: string;
+    name: string;
+    minutesPerStop: number;
+    stops: { stationId: number; station: string; minutesToNext: number | null; measured: boolean }[];
+  }[];
 };
 
 export type ComparedListing = {

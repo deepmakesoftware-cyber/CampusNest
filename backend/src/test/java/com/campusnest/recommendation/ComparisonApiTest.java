@@ -79,9 +79,9 @@ class ComparisonApiTest extends ListingTestSupport {
     void totalIsHiddenWhenTheChosenModeHasNoKnownCost() {
         // Pure check of the suggestion rule: only a train within the limit, with unknown cost.
         var train = new com.campusnest.commute.CommuteService.CommuteOption(com.campusnest.commute.TravelMode.LOCAL_TRAIN,
-                true, 30, 8, null, "Pass cost not available", "m", null);
+                true, 30, 8, null, "Pass cost not available", "m", null, null);
         var walk = new com.campusnest.commute.CommuteService.CommuteOption(com.campusnest.commute.TravelMode.WALK,
-                true, 120, 8, 0, "Free", "m", null);
+                true, 120, 8, 0, "Free", "m", null, null);
         assertThat(ComparisonService.suggest(List.of(train, walk), 45).mode())
                 .isEqualTo(com.campusnest.commute.TravelMode.LOCAL_TRAIN);
     }

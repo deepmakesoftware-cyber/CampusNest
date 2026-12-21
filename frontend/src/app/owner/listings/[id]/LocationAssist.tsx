@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import LocationMap from "@/components/LocationMap";
 import { api, errorMessage } from "@/lib/api";
 import { distanceKm, formatKm } from "@/lib/geo";
-import type { College, Place } from "@/lib/types";
+import type { College, NearbyStation, Place } from "@/lib/types";
 
 type Props = {
   latitude: number | null;
@@ -34,10 +34,23 @@ export default function LocationAssist({ latitude, longitude, addressLine, local
   const [mapPlace, setMapPlace] = useState<Place | null>(null);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [colleges, setColleges] = useState<College[]>([]);
+  const [stations, setStations] = useState<{ key: string; list: NearbyStation[] } | null>(null);
 
   useEffect(() => {
     api<College[]>("/api/v1/colleges").then(setColleges).catch(() => setColleges([]));
   }, []);
+
+  // B22: nearest railway stations for the pin (from the B9 station list; no internet needed).
+  const pinKey = latitude !== null && longitude !== null ? `${latitude},${longitude}` : null;
+  useEffect(() => {
+    if (!pinKey) return;
+    let stale = false;
+    api<NearbyStation[]>(`/api/v1/rail/nearest?lat=${latitude}&lng=${longitude}`)
+      .then((list) => { if (!stale) setStations({ key: pinKey, list }); })
+      .catch(() => { if (!stale) setStations(null); });
+    return () => { stale = true; };
+  }, [pinKey, latitude, longitude]);
+  const nearStations = stations && stations.key === pinKey ? stations.list : [];
 
   async function lookup(lat: number, lng: number) {
     setStatus({ kind: "busy", text: "Finding the address at the pin…" });
@@ -186,9 +199,9 @@ export default function LocationAssist({ latitude, longitude, addressLine, local
         )}
       </div>
 
-      {nearest.length > 0 && (
-        <div className="rounded-md border border-stone-200 bg-stone-50 px-3 py-2">
-          <p className="text-sm font-medium text-stone-800">Distance to colleges (straight line, filled in automatically)</p>
+      {(nearest.length > 0 || nearStations.length > 0) && (
+        <div className="space-y-2 rounded-md border border-stone-200 bg-stone-50 px-3 py-2">
+          {nearest.length > 0 && <p className="text-sm font-medium text-stone-800">Distance to colleges (straight line, filled in automatically)</p>}
           <ul className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-sm text-stone-700">
             {nearest.map(({ college, km }) => (
               <li key={college.id}>
@@ -196,6 +209,18 @@ export default function LocationAssist({ latitude, longitude, addressLine, local
               </li>
             ))}
           </ul>
+          {nearStations.length > 0 && (
+            <>
+              <p className="text-sm font-medium text-stone-800">Nearest railway stations (filled in automatically)</p>
+              <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-stone-700">
+                {nearStations.map((st) => (
+                  <li key={st.name}>
+                    {st.name} <span className="text-stone-500">· {st.walkMinutes} min walk · {st.lines.join(", ")}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
       )}
     </div>
