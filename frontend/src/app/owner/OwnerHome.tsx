@@ -1,5 +1,6 @@
 "use client";
 
+import VerifyEmailBanner from "@/components/VerifyEmailBanner";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
@@ -57,6 +58,8 @@ export default function OwnerHome() {
         <h1 className="text-2xl font-semibold text-stone-900">Hi, {name}</h1>
         <p className="mt-1 text-stone-600">Manage your accommodation listings on CampusNest.</p>
       </div>
+
+      <VerifyEmailBanner />
 
       {error && <FormMessage kind="error">{error}</FormMessage>}
 

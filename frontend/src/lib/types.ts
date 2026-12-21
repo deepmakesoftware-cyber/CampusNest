@@ -10,6 +10,8 @@ export type CurrentUser = {
   displayName: string;
   phone: string | null;
   role: Role;
+  /** B4: the person has confirmed their email address. */
+  emailVerified: boolean;
 };
 
 /** CollegeController.CollegeResponse */
@@ -751,4 +753,16 @@ export type Place = {
   pincode: string | null;
   latitude: number;
   longitude: number;
+};
+
+/** B3/B4: an email in the outbox (admin). body is null when real email is sent. */
+export type OutboxEmail = {
+  id: number;
+  to: string;
+  subject: string;
+  body: string | null;
+  purpose: string;
+  createdAt: string;
+  sentAt: string | null;
+  failure: string | null;
 };

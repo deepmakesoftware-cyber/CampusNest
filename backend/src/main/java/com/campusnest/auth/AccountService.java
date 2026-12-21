@@ -27,14 +27,17 @@ public class AccountService {
     private final OwnerProfileRepository ownerProfiles;
     private final PasswordEncoder passwordEncoder;
     private final LoginAttemptService loginAttempts;
+    private final AccountEmailService accountEmails;
 
     public AccountService(UserAccountRepository users, StudentProfileRepository studentProfiles,
-            OwnerProfileRepository ownerProfiles, PasswordEncoder passwordEncoder, LoginAttemptService loginAttempts) {
+            OwnerProfileRepository ownerProfiles, PasswordEncoder passwordEncoder, LoginAttemptService loginAttempts,
+            AccountEmailService accountEmails) {
         this.users = users;
         this.studentProfiles = studentProfiles;
         this.ownerProfiles = ownerProfiles;
         this.passwordEncoder = passwordEncoder;
         this.loginAttempts = loginAttempts;
+        this.accountEmails = accountEmails;
     }
 
     /**
@@ -60,6 +63,7 @@ public class AccountService {
         } else {
             ownerProfiles.save(new OwnerProfile(user));
         }
+        accountEmails.sendVerification(user.getId(), false); // B4
         return UserResponse.from(user);
     }
 

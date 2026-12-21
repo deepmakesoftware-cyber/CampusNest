@@ -58,6 +58,10 @@ public class UserAccount {
     @Column(name = "credentials_changed_at")
     private Instant credentialsChangedAt;
 
+    // B4: when the person proved they read mail at this address; null = not verified.
+    @Column(name = "email_verified_at")
+    private Instant emailVerifiedAt;
+
     /** Required by JPA. */
     protected UserAccount() {
     }
@@ -85,6 +89,16 @@ public class UserAccount {
     public void changePassword(String newPasswordHash, Instant when) {
         this.passwordHash = newPasswordHash;
         this.credentialsChangedAt = when;
+    }
+
+    public void markEmailVerified(Instant when) {
+        if (emailVerifiedAt == null) {
+            emailVerifiedAt = when;
+        }
+    }
+
+    public boolean isEmailVerified() {
+        return emailVerifiedAt != null;
     }
 
     public void recordLogin(Instant when) {

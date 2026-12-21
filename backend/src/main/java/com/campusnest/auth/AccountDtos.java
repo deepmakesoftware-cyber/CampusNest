@@ -34,10 +34,11 @@ public final class AccountDtos {
     }
 
     /** What the frontend learns about the logged-in user. Never contains the password hash. */
-    public record UserResponse(Long id, String email, String displayName, String phone, Role role) {
+    public record UserResponse(Long id, String email, String displayName, String phone, Role role, boolean emailVerified) {
 
         public static UserResponse from(UserAccount u) {
-            return new UserResponse(u.getId(), u.getEmail(), u.getDisplayName(), u.getPhone(), u.getRole());
+            return new UserResponse(u.getId(), u.getEmail(), u.getDisplayName(), u.getPhone(), u.getRole(),
+                    u.isEmailVerified());
         }
     }
 }

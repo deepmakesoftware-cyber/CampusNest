@@ -1,5 +1,6 @@
 "use client";
 
+import VerifyEmailBanner from "@/components/VerifyEmailBanner";
 import Link from "next/link";
 import { CalendarClock, MessageSquare, Scale, Search, SlidersHorizontal, Sparkles, Star, TriangleAlert, Users } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -29,6 +30,8 @@ export default function StudentHome() {
         <h1 className="text-2xl font-semibold text-stone-900">Hi, {name}</h1>
         <p className="mt-1 text-stone-600">Your CampusNest student dashboard.</p>
       </div>
+
+      <VerifyEmailBanner />
 
       {error && <FormMessage kind="error">{error}</FormMessage>}
 

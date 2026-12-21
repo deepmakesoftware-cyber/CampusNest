@@ -49,6 +49,9 @@ export default function LoginForm() {
         required
       />
       <SubmitButton pending={pending}>Log in</SubmitButton>
+      <p className="text-sm">
+        <Link href="/forgot-password" className="text-brand-700 underline underline-offset-4">Forgot your password?</Link>
+      </p>
       <p className="text-sm text-stone-600">
         New to CampusNest?{" "}
         <Link href="/register" className="text-brand-700 underline underline-offset-4">

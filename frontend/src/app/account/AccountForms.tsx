@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "@/components/Toast";
+import VerifyEmailBanner from "@/components/VerifyEmailBanner";
 import { FormMessage, SelectField, SubmitButton, TextField } from "@/components/form";
 import { ApiError, api, errorMessage } from "@/lib/api";
 import { ROLE_HOME, useAuth } from "@/lib/auth";
@@ -14,6 +15,7 @@ export default function AccountForms() {
   const { user } = state;
   return (
     <div className="mt-6 space-y-8">
+      <VerifyEmailBanner />
       <AccountDetailsForm user={user} />
       <ChangePasswordForm />
       {user.role === "STUDENT" && <StudentProfileForm />}
@@ -77,7 +79,8 @@ function AccountDetailsForm({ user }: { user: CurrentUser }) {
   return (
     <Section title="Account details">
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        <TextField label="Email" value={user.email} onChange={() => {}} disabled hint="Email cannot be changed." />
+        <TextField label="Email" value={user.email} onChange={() => {}} disabled
+          hint={user.emailVerified ? "Confirmed. Email cannot be changed." : "Not confirmed yet. Email cannot be changed."} />
         <TextField label="Full name" value={displayName} onChange={setDisplayName} maxLength={60} error={save.fieldErrors.displayName} />
         <TextField
           label="Phone (optional)"

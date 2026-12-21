@@ -50,7 +50,8 @@ public class SecurityConfig {
                         // Published listings are public (the service only ever returns published ones).
                         .requestMatchers(HttpMethod.GET, "/api/v1/listings", "/api/v1/listings/*",
                                 "/api/v1/listings/*/reviews").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/register").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/password-reset/request",
+                                "/api/v1/auth/password-reset/confirm", "/api/v1/auth/verify-email").permitAll()
                         .requestMatchers("/api/v1/student/**").hasRole("STUDENT")
                         .requestMatchers("/api/v1/owner/**").hasRole("OWNER")
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")

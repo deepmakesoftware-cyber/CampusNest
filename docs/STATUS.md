@@ -197,7 +197,7 @@ Next.js proxy — 27 checks, 0 failures.
 | T8 | Login attempt counters are in memory: reset on restart, per-server only | Acceptable for a single server; move to the database if CampusNest ever runs multiple servers |
 | T9 | Per-email lockout lets someone who knows an email lock that user out for 15 minutes | Documented trade-off vs. password guessing; could add per-IP limits later |
 | T10 | Registration says "email already exists" (reveals that an account exists) | Common UX trade-off; revisit with email verification in a later release |
-| T11 | No password change / reset, no email verification | Tracked as backlog items B2–B4 |
+| T11 | ~~No password change / reset, no email verification~~ | Resolved 2026-12-21 (B2–B4). Real email needs SMTP settings in `.env`; without them emails appear at `/admin/outbox` |
 | T12 | Suspensions are recorded only as the latest status + reason on the user row (no full history) | Add an audit log table with the moderation work in Phase 8 |
 
 | T13 | A material edit sends a published listing back to review, which hides it from students until re-approved | Simple and safe for v1; a later version could keep the approved version live while edits are reviewed |
