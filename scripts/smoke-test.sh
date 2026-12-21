@@ -27,7 +27,7 @@ chk "admin login" 200 "$(login "$D/a" "$AE" "$AP")"
 L1=$(curl -s "$B/api/v1/listings?q=Green%20Nest" | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2)
 L2=$(curl -s "$B/api/v1/listings?q=Chembur" | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2)
 
-for u in "/api/v1/listings?collegeId=1" "/api/v1/listings/$L1" "/api/v1/listings/$L1/reviews" /api/v1/colleges /api/v1/amenities /api/v1/fare-rules "/api/v1/rail/nearest?lat=19.0222&lng=72.8562"; do
+for u in "/api/v1/listings?collegeId=1" "/api/v1/listings/$L1" "/api/v1/listings/$L1/reviews" /api/v1/colleges /api/v1/amenities /api/v1/fare-rules "/api/v1/rail/nearest?lat=19.0222&lng=72.8562" /api/v1/auth/google; do
   chk "GET $u (public)" 200 "$(code "$B$u")"
 done
 for u in /api/v1/student/profile /api/v1/student/recommendations "/api/v1/student/compare?ids=$L1,$L2" /api/v1/student/saved \

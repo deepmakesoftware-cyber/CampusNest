@@ -99,6 +99,7 @@ enforced in `SecurityConfig`. Inside an area, services additionally check that a
 | Train planner (B9) | `GET /rail/nearest?lat=&lng=` (public: 3 nearest stations with walk and lines) ✔; `GET /admin/rail`, `PUT /admin/rail/settings`, `PUT /admin/rail/lines/{code}`, `PUT /admin/rail/segments` ✔ | public / ADMIN |
 | Email (B3/B4) | `POST /auth/password-reset/request` (always 202), `POST /auth/password-reset/confirm`, `POST /auth/verify-email` (public) ✔; `POST /users/me/verification-email` ✔; `GET /admin/outbox` ✔ | public / logged-in / ADMIN |
 | Assisted listings (B7) | `POST/GET /admin/assisted-listings`, `GET/PUT/DELETE /admin/assisted-listings/{id}`, `POST/DELETE …/{id}/images` (no submit: only the owner submits) ✔ | ADMIN |
+| Google sign-in (B1) | `GET /auth/google` (is it set up), `GET /auth/google/pending`, `POST /auth/google/complete` (choose role) ✔; Spring Security's `/oauth2/authorization/google` and `/login/oauth2/code/google`, proxied by Next.js ✔ | public |
 | Colleges | `GET /colleges` ✔ | public |
 | Student | `GET/PUT /student/profile` ✔, `GET/PUT /student/preferences` ✔ (GET = 204 if not set), `GET /student/recommendations` ✔ (409 `COLLEGE_REQUIRED` / `PREFERENCES_REQUIRED`), `GET /student/recommendations/listings/{id}` ✔ (breakdown or exclusion reasons), `GET /student/compare?ids=1,2,3&daysPerMonth=22` ✔ (2–6 listings) | STUDENT |
 | Fare rules | `GET /fare-rules` ✔ (public, with sources), `POST /admin/fare-rules` ✔ (source + date required), `DELETE /admin/fare-rules/{id}` ✔ | public / ADMIN |

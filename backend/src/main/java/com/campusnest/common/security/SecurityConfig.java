@@ -2,6 +2,7 @@ package com.campusnest.common.security;
 
 import java.util.List;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -10,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
@@ -40,7 +42,12 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, JsonAuthenticationHandlers handlers,
-            LoginAttemptService loginAttempts, UserAccountRepository users, JsonResponseWriter json) throws Exception {
+            LoginAttemptService loginAttempts, UserAccountRepository users, JsonResponseWriter json,
+            ObjectProvider<ClientRegistrationRepository> googleClients, GoogleLoginHandler google) throws Exception {
+        // B1: "Continue with Google" only when a Google client is configured (spring.security.oauth2.client.*).
+        if (googleClients.getIfAvailable() != null) {
+            http.oauth2Login(o -> o.loginPage("/login").successHandler(google).failureHandler(google));
+        }
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/api/v1/health", "/api/v1/colleges", "/api/v1/amenities",
@@ -51,7 +58,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/listings", "/api/v1/listings/*",
                                 "/api/v1/listings/*/reviews").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/password-reset/request",
-                                "/api/v1/auth/password-reset/confirm", "/api/v1/auth/verify-email").permitAll()
+                                "/api/v1/auth/password-reset/confirm", "/api/v1/auth/verify-email",
+                                "/api/v1/auth/google/complete").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/auth/google", "/api/v1/auth/google/pending").permitAll()
                         .requestMatchers("/api/v1/student/**").hasRole("STUDENT")
                         .requestMatchers("/api/v1/owner/**").hasRole("OWNER")
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")

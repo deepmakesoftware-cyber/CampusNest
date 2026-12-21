@@ -14,6 +14,8 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
 
     boolean existsByEmail(String email);
 
+    Optional<UserAccount> findByGoogleSubject(String googleSubject);
+
     Page<UserAccount> findByRole(Role role, Pageable pageable);
 
     /** Lightweight check used on every authenticated request (see ActiveAccountFilter). */

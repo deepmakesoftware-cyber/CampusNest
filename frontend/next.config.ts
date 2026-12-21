@@ -25,6 +25,15 @@ const nextConfig: NextConfig = {
         source: "/api/:path*",
         destination: `${backendUrl}/api/:path*`,
       },
+      // B1: Google sign-in goes through Spring Security; Google sends the browser back to this site.
+      {
+        source: "/oauth2/:path*",
+        destination: `${backendUrl}/oauth2/:path*`,
+      },
+      {
+        source: "/login/oauth2/:path*",
+        destination: `${backendUrl}/login/oauth2/:path*`,
+      },
     ];
   },
 };

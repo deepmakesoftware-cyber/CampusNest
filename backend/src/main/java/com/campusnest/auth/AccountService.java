@@ -67,6 +67,32 @@ public class AccountService {
         return UserResponse.from(user);
     }
 
+    /**
+     * B1: a new account for someone who signed in with Google. Google confirmed the email, so it counts as
+     * verified; the password is random (they can set one later with "Forgot your password?").
+     */
+    @Transactional
+    public UserAccount registerFromGoogle(String email, String displayName, Role role, String googleSubject) {
+        if (role == Role.ADMIN) {
+            throw ApiException.badRequest("ROLE_NOT_ALLOWED", "You can register as a student or a property owner.");
+        }
+        String normalized = UserAccount.normalizeEmail(email);
+        if (users.existsByEmail(normalized)) {
+            throw ApiException.conflict("EMAIL_TAKEN", "An account with this email already exists.");
+        }
+        String name = displayName == null || displayName.isBlank() ? normalized.substring(0, normalized.indexOf('@')) : displayName.trim();
+        UserAccount user = users.save(new UserAccount(normalized, passwordEncoder.encode(AccountToken.newRawToken()), role,
+                name.length() > 60 ? name.substring(0, 60) : name));
+        user.linkGoogle(googleSubject);
+        user.markEmailVerified(Instant.now());
+        if (role == Role.STUDENT) {
+            studentProfiles.save(new StudentProfile(user));
+        } else {
+            ownerProfiles.save(new OwnerProfile(user));
+        }
+        return user;
+    }
+
     @Transactional
     public UserResponse recordSuccessfulLogin(Long userId) {
         UserAccount user = load(userId);
