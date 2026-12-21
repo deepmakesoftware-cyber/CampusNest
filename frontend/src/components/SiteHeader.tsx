@@ -7,6 +7,7 @@ import {
   BadgeCheck, Building2, Flag, HandHelping, Home, Mail, LayoutDashboard, LogOut, MessageSquare, Search, Sparkles, Star,
   TrainFront, UserRound, Users, Wallet, type LucideIcon,
 } from "lucide-react";
+import { LanguageSwitcher } from "@/components/Translator";
 import { useAuth } from "@/lib/auth";
 import { ROLE_LABELS, type Role } from "@/lib/types";
 
@@ -96,6 +97,7 @@ export default function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-1 sm:gap-2">
+          <LanguageSwitcher />
           {state.status === "anonymous" && (
             <>
               <Link href="/login" className="whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100 sm:px-3">Log in</Link>

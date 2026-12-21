@@ -77,7 +77,7 @@ export default function ReviewsSection({ listingId }: { listingId: number }) {
                 <span className="font-medium text-stone-800">{r.reviewerName}</span>
                 <span className="text-xs text-stone-500">{formatDate(r.createdAt)} · stay not verified</span>
               </div>
-              {r.comment && <p className="mt-1 whitespace-pre-line text-stone-700">{r.comment}</p>}
+              {r.comment && <p translate="no" className="mt-1 whitespace-pre-line text-stone-700">{r.comment}</p>}
               {loggedIn && <ReportButton targetType="REVIEW" targetId={r.id} label="Report review" />}
             </li>
           ))}

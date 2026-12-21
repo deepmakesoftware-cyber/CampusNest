@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { CompareBar } from "@/components/CompareControls";
 import SiteHeader from "@/components/SiteHeader";
 import { Toaster } from "@/components/Toast";
+import { TranslationProvider } from "@/components/Translator";
 import { AuthProvider } from "@/lib/auth";
 import "./globals.css";
 
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <AuthProvider>
+          <TranslationProvider>
           {/* the header reads the current URL (active link), which Cache Components requires inside <Suspense> */}
           <Suspense fallback={<div className="h-16 border-b border-stone-200 bg-surface" />}>
             <SiteHeader />
@@ -40,6 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <CompareBar />
           </Suspense>
           <Toaster />
+          </TranslationProvider>
         </AuthProvider>
       </body>
     </html>

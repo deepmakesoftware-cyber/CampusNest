@@ -210,6 +210,7 @@ Next.js proxy — 27 checks, 0 failures.
 | T21 | **No local-train pass fares entered** — train cost shows "not available" | An admin enters MONTHLY_PASS_SLAB rules from an official source (RailOne app / booking counter) at `/admin/fares` |
 | T22 | Bus model cannot check that a route exists; train times are estimates without a timetable (B9 follows the lines and changes, but ignores fast trains) | Needs GTFS/timetable data (not freely available for Mumbai); admins can enter measured train times at `/admin/rail` |
 | T23 | Auto/bus/train speeds are assumptions | Validate against a few real trips during the student survey |
+| T24 | Hindi and Marathi wording was written by the developer, not a native-speaker translator; sentences built from pieces can read stiffly | Team members who speak each language review `frontend/src/lib/i18n/*.json` |
 
 Resolved in Phase 2: T1 (generated default password log), T6 (Flyway "no migrations" warning).
 Resolved 2026-11-01: T15 (E2E test accounts and listings removed from the local dev database; admin kept).

@@ -34,7 +34,7 @@ export default function ListingDetailsView({
           {PROPERTY_TYPE_LABELS[listing.propertyType]} · {GENDER_POLICY_LABELS[listing.genderPolicy]}
           {listing.sampleData && <span className="ml-2 rounded bg-purple-50 px-1.5 py-0.5 text-xs text-purple-800">Sample listing</span>}
         </p>
-        {listing.description && <p className="mt-3 whitespace-pre-line text-stone-700">{listing.description}</p>}
+        {listing.description && <p translate="no" className="mt-3 whitespace-pre-line text-stone-700">{listing.description}</p>}
       </section>
 
       {listing.images.length > 0 && (

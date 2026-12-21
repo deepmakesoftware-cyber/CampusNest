@@ -143,3 +143,22 @@ login attempts.
 | Nominatim | (Optional) address search | ~1 request/s, identifying User-Agent, no autocomplete | Owner drops a pin on the map instead |
 
 No service requires payment, an API key or a credit card. The application runs fully without any of them.
+
+## Languages (B6, added 2026-12-21)
+
+The interface is written in English. Hindi and Marathi come from a translation layer in the browser
+(`frontend/src/components/Translator.tsx`):
+
+- The header's language menu stores the choice in the browser (`localStorage`) and sets `<html lang>`.
+- After React has put text on the screen, the layer replaces known English text with the chosen language,
+  using `frontend/src/lib/i18n/hi.json` / `mr.json` (keys are the English text exactly as shown; `{0}` in a
+  key matches a changing value, e.g. "· {0} km away"). Unknown text stays English.
+- Only text that React already owns is changed (so React and the translation never disagree during
+  hydration); a `MutationObserver` translates whatever React changes later. Text inside `pre`, `code`,
+  `textarea` and anything marked `translate="no"` (messages, listing descriptions, reviews) is left alone.
+- Why not `t("...")` calls everywhere: about 1,400 strings in 100 files would have to be wrapped by hand,
+  and server messages (errors, explanations) would still be English. The layer covers both with no change to
+  the screens. Trade-offs: the first paint is English for a moment, and sentences built from several pieces
+  are translated piece by piece.
+- `npm run i18n:check` reports new English text without a translation and broken `{n}` placeholders.
+

@@ -68,7 +68,7 @@ export default function MessageThread() {
           <li key={m.id} className={`flex ${m.fromMe ? "justify-end" : "justify-start"}`}>
             <div className={`max-w-[85%] rounded-lg px-3 py-2 ${m.fromMe ? "bg-brand-700 text-white" : "border border-stone-200 bg-surface text-stone-800"}`}>
               {/* Message text is rendered as plain text by React, so it can never run as HTML. */}
-              <p className="whitespace-pre-line break-words">{m.body}</p>
+              <p translate="no" className="whitespace-pre-line break-words">{m.body}</p>
               <p className={`mt-1 text-xs ${m.fromMe ? "text-brand-100" : "text-stone-500"}`}>
                 {m.fromMe ? "You" : m.senderName} · {formatDateTime(m.at)}
               </p>
