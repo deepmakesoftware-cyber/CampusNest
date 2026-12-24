@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { FormMessage, SubmitButton, TextField } from "@/components/form";
 import { ApiError, api, errorMessage } from "@/lib/api";
 
 /** B3. The answer is the same whether or not the email has an account. */
 export default function ForgotPasswordForm() {
-  const [email, setEmail] = useState("");
+  // Starts with the email typed on the login page, so the link goes where the person expects.
+  const [email, setEmail] = useState(useSearchParams().get("email") ?? "");
   const [pending, setPending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
